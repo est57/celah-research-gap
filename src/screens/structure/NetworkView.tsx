@@ -7,6 +7,7 @@ import type { CouplingUnit, Unit } from "../../lib/structureTypes";
 import { ClusterPanel, isWeakBridge } from "./ClusterPanel";
 import { NetworkGraph } from "./NetworkGraph";
 import { ChartExport } from "../../components/ChartExport";
+import { NetworkFileExport } from "./NetworkFileExport";
 import { t, tk } from "../../i18n";
 
 const NODE_OPTIONS = [30, 50, 80, 120];
@@ -65,6 +66,7 @@ export function NetworkView({ version, unit: chosen, extra, onDataChanged }: { v
           <div className="muted net-caption">
             {t("Ukuran node = {size}. Tebal garis = kekuatan hubungan (normalisasi association). Klik node untuk menyorot cluster-nya.", { size: t(SIZE[unit]) })}
           </div>
+          <NetworkFileExport params={{ unit, nodes }} />
         </section>
       </div>
     );

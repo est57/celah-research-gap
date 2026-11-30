@@ -19,6 +19,8 @@ export interface SourcesDetail {
 }
 
 export interface AuthorRow {
+  /** Merged name key, used to export the author's documents. */
+  key: string;
   label: string;
   documents: number;
   /** Documents split equally among their authors. */

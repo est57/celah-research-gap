@@ -14,6 +14,8 @@ const MAX_ROWS: usize = 20_000;
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AuthorRow {
+    /// Merged name key, used to export the author's documents.
+    pub key: String,
     pub label: String,
     pub documents: usize,
     pub fractional: f64,
@@ -47,13 +49,14 @@ pub fn compute(conn: &Connection) -> AppResult<Vec<AuthorRow>> {
         e.papers.push((r.get(2)?, r.get(3)?));
     }
     let mut out: Vec<AuthorRow> = acc
-        .into_values()
-        .map(|a| {
+        .into_iter()
+        .map(|(key, a)| {
             let cites: Vec<i64> = a.papers.iter().map(|p| p.1).collect();
             let (h, g) = h_g(&cites);
             let years = a.papers.iter().filter_map(|p| p.0);
             let first_year = years.clone().min();
             AuthorRow {
+                key,
                 label: a.label,
                 documents: a.papers.len(),
                 fractional: a.fractional,

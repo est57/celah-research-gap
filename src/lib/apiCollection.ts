@@ -102,3 +102,8 @@ export function cancelRestore(): Promise<void> {
 export function restoreBackup(): Promise<{ documents: number; safetyFile: string }> {
   return call<{ documents: number; safetyFile: string }>("restore_backup");
 }
+
+/** Saves the documents of the chosen authors (name keys) or countries (ISO codes); null when cancelled. */
+export function exportDocumentsOf(kind: "authors" | "countries", format: "bibtex" | "ris", keys: string[]): Promise<{ file: string; count: number } | null> {
+  return call<{ file: string; count: number } | null>("export_documents_of", { kind, format, keys });
+}

@@ -135,7 +135,7 @@ async fn live_report() {
         crate::db::reviews::set(&conn, &g.key, "accepted", "", &g.title).unwrap();
     }
     for (style, lang) in [("apa", "id"), ("ieee", "en")] {
-        let p = crate::report::ReportParams { style: style.into(), language: lang.into(), include_verification: true };
+        let p = crate::report::ReportParams { style: style.into(), language: lang.into(), include_verification: true, refs_per_gap: 5 };
         let r = crate::report::build(&conn, &p).unwrap();
         println!("\n===== {style} / {lang} =====\n{}", r.markdown.chars().take(2600).collect::<String>());
     }

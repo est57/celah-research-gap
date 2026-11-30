@@ -40,15 +40,5 @@ pub(super) fn draft(ctx: &Ctx, i: usize, j: usize, observed: i64, expected: f64,
             tab: None,
         }],
         evidence,
-        questions: vec![
-            tr!(
-                format!("Bagaimana pendekatan yang umum pada studi {a} dapat diterapkan untuk {b}?"),
-                format!("How can approaches common in {a} studies be applied to {b}?")
-            ),
-            tr!(
-                format!("Apa yang berubah jika {a} dan {b} diteliti dalam satu desain studi?"),
-                format!("What changes when {a} and {b} are studied in one study design?")
-            ),
-        ],
     }
 }

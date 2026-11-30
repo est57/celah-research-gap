@@ -9,6 +9,7 @@ import { formatInt } from "../../lib/format";
 import { opportunities } from "../../lib/opportunity";
 import { ThematicMap } from "../conceptual/ThematicMap";
 import { OpportunityCard } from "./OpportunityCard";
+import { OwnThemes } from "./OwnThemes";
 
 const TABS: TabDef<"themes">[] = [{ id: "themes", label: tk("Tema peluang") }];
 
@@ -41,6 +42,7 @@ export function OpportunityScreen({ version, onJump }: { version: number; onJump
               onSelect={() => setSelected(o.theme.id)} onJump={onJump} />
           ))}
         </ol>
+        <OwnThemes />
         <section className="pnl">
           <div className="ph">
             {t("Posisi di peta tematik")}

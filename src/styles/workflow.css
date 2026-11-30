@@ -111,3 +111,29 @@
   gap: 6px;
   margin-top: 2px;
 }
+
+/* Each step card opens its first screen. */
+.wf-step {
+  cursor: pointer;
+}
+
+.wf-step:hover {
+  border-color: var(--accent);
+}
+
+.wf-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wf-open:hover:not(:disabled) {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+

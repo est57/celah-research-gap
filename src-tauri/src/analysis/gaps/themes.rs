@@ -106,16 +106,6 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
                 tab: None,
             }],
             evidence,
-            questions: {
-                let main = main_lead.clone().filter(|m| *m != lead).unwrap_or_else(|| tr!("tema-tema utama", "the main themes").into());
-                vec![
-                    tr!(format!("Bagaimana {lead} dapat dikaitkan dengan {main}?"), format!("How can {lead} be linked to {main}?")),
-                    tr!(
-                        format!("Apa yang dibutuhkan agar temuan tentang {lead} dapat diterapkan pada {main}?"),
-                        format!("What is needed for findings on {lead} to apply to {main}?")
-                    ),
-                ]
-            },
         });
     }
     out

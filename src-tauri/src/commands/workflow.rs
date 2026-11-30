@@ -23,3 +23,10 @@ pub fn workflow_status(state: State<'_, AppState>) -> AppResult<Workflow> {
     (w.gaps, w.core_listed, w.core_missing) = (gaps, listed, missing);
     Ok(w)
 }
+
+/// Marks a workflow step done by hand (or clears it) with an optional short note.
+#[tauri::command(async)]
+pub fn set_workflow_mark(state: State<'_, AppState>, step: i64, done: bool, note: String) -> AppResult<()> {
+    let conn = state.db.lock().map_err(|_| AppError::Internal)?;
+    crate::db::workflow_marks::set(&conn, step, done, &note)
+}

@@ -93,6 +93,14 @@ pub fn question(lang: Lang, kind: Kind, terms: &[String]) -> String {
     }
 }
 
+/// Sentence citing further relevant studies from the collection.
+pub fn others(lang: Lang, cites: &str) -> String {
+    match lang {
+        Lang::Id => format!("Studi lain yang relevan dengan persoalan ini antara lain {cites}."),
+        Lang::En => format!("Other studies relevant to this issue include {cites}."),
+    }
+}
+
 fn capitalize(s: &str) -> String {
     let mut chars = s.chars();
     chars.next().map(|f| f.to_uppercase().chain(chars).collect()).unwrap_or_default()

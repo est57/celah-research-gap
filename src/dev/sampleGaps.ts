@@ -12,7 +12,11 @@ const gap = (key: string, kind: GapKind, title: string, score: number, statement
   parts: [{ label: "Kebaruan", value: Math.min(1, score + 0.08) }, { label: "Bukti", value: score - 0.15 }, { label: "Momentum", value: score - 0.05 }],
   signals: [{ analysis: kind === "explicit" ? "Kalimat celah di abstrak" : kind === "front" ? "Peta kopling" : "Peta tematik", finding: "Contoh temuan analisis", screen,
     tab: kind === "front" ? "coupling" : undefined }],
-  questions: ["Bagaimana pendekatan dari tema pertama dapat diterapkan pada tema kedua?", "Apa yang berubah jika keduanya diteliti dalam satu desain studi?"],
+  framing: {
+    problem: "Contoh: kedua topik sama-sama banyak diteliti, tetapi jarang diteliti bersama, sehingga belum diketahui bagaimana keduanya dapat saling melengkapi.",
+    objectives: [1, 2, 3, 4, 5].map((n) => `Contoh tujuan penelitian ${n}.`),
+    questions: [1, 2, 3, 4, 5].map((n) => `Bagaimana contoh pertanyaan penelitian ${n}?`),
+  },
   terms: key.split(":").slice(1).map((t) => t.replace(/-/g, " ")).concat("tuberculosis"),
   check: null,
   status: "",

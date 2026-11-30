@@ -2,6 +2,7 @@
 import { IDEAS } from "./ideas";
 import { LABELS } from "./labels";
 import { PRISMA } from "./prisma";
+import { OWN_THEMES } from "./ownThemes";
 
 const EXPLORER: Record<string, string> = {
   "Kandidat celah": "Gap candidates",
@@ -26,15 +27,11 @@ const EXPLORER: Record<string, string> = {
 
   // Gap detail
   "Kepercayaan": "Confidence",
-  "RQ": "RQ",
   "Dibangun dari sinyal analisis": "Built from analysis signals",
   "Buka": "Open",
   "Bukti dari dokumen": "Evidence from documents",
   "{n} sitasi": "{n} citations",
   "Verifikasi terhadap literatur terbaru": "Verification against recent literature",
-  "Saran pertanyaan riset": "Suggested research questions",
-  "Pertanyaan ini dibuat dari pola data sebagai titik awal. Periksa dan rumuskan ulang sesuai konteks riset Anda.":
-    "These questions are generated from data patterns as a starting point. Check them and rephrase them for your research context.",
 
   // Check result
   "{m} dari {n} paper baru memuat semua kata kunci · dicek {time}": "{m} of {n} new papers contain all keywords · checked {time}",
@@ -82,4 +79,4 @@ const EXPLORER: Record<string, string> = {
   "Hapus review": "Delete review",
 };
 
-export const DICT: Record<string, string> = { ...EXPLORER, ...IDEAS, ...LABELS, ...PRISMA };
+export const DICT: Record<string, string> = { ...EXPLORER, ...IDEAS, ...LABELS, ...PRISMA, ...OWN_THEMES };

@@ -18,6 +18,8 @@ pub mod gaps;
 pub mod historiograph;
 pub mod idea;
 pub mod journals;
+pub mod collaborators;
+pub mod own_theme;
 mod louvain;
 pub mod lotka;
 pub mod main_info;

@@ -6,7 +6,8 @@
 //!   matching document counts twice;
 //! - quartile bonus: 1.2 for Q1, 1.1 for Q2, 1.0 otherwise (or without an SJR list).
 //!
-//! Journals without a matching document are left out.
+//! Journals without a matching document are listed last with score 0; the page hides them
+//! unless the researcher asks to see every journal of the collection.
 
 use super::{matcher, GapTerms, JournalPick};
 use crate::db::sjr::{QUARTILE_SQL, SJR_SQL};
@@ -14,7 +15,8 @@ use crate::error::AppResult;
 use rusqlite::Connection;
 use std::collections::{BTreeSet, HashMap};
 
-const TOP: usize = 30;
+/// Safety cap only; the page lists every journal with a matching document.
+const TOP: usize = 5_000;
 /// The newest year of the collection and the two before it.
 const RECENT_YEARS: i32 = 3;
 
@@ -85,7 +87,6 @@ pub fn rank(conn: &Connection, gaps: &[GapTerms]) -> AppResult<Ranked> {
 
     let mut journals: Vec<JournalPick> = by_source
         .into_values()
-        .filter(|(j, _)| j.matching > 0)
         .map(|(mut j, set)| {
             j.gaps = set.into_iter().map(|g| gaps[g].title.clone()).collect();
             j.score = (((j.matching + j.recent) as f64 * bonus(&j.quartile)) * 100.0).round() / 100.0;

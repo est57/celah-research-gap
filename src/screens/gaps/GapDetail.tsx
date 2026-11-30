@@ -3,6 +3,8 @@ import { t } from "../../i18n";
 import { KIND_INFO, type Gap } from "../../lib/gapTypes";
 import type { ScreenId } from "../../nav";
 import { CheckResult } from "./CheckResult";
+import { Collaborators } from "./Collaborators";
+import { FramingSection } from "./FramingSection";
 import { kindLabel } from "./labels";
 import { OpenDocButton } from "../../components/OpenDocButton";
 import { useDocLinks } from "../../hooks/useDocLinks";
@@ -66,15 +68,8 @@ export function GapDetail({ gap, onNavigate }: Props) {
         </section>
       ) : null}
 
-      <section className="gap-section">
-        <h2>{t("Saran pertanyaan riset")}</h2>
-        {gap.questions.map((q) => (
-          <div key={q} className="rq"><span className="num muted">{t("RQ")}</span><span>{q}</span></div>
-        ))}
-        <p className="muted gap-caveat">
-          {t("Pertanyaan ini dibuat dari pola data sebagai titik awal. Periksa dan rumuskan ulang sesuai konteks riset Anda.")}
-        </p>
-      </section>
+      <FramingSection framing={gap.framing} />
+      <Collaborators gapKey={gap.key} />
     </article>
   );
 }

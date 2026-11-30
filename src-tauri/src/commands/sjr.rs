@@ -43,3 +43,12 @@ pub fn quartiles(state: State<'_, AppState>) -> AppResult<Quartiles> {
 pub fn journal_targets(state: State<'_, AppState>) -> AppResult<crate::analysis::journals::JournalTargets> {
     with_analysis(&state, crate::analysis::journals::compute)
 }
+
+/// Authors who publish on the gap with `key`. The key is checked for length and charset.
+#[tauri::command(async)]
+pub fn gap_collaborators(state: State<'_, AppState>, key: String) -> AppResult<crate::analysis::collaborators::Collaborators> {
+    if key.is_empty() || key.len() > 300 || key.chars().any(char::is_control) {
+        return Err(crate::error::AppError::Invalid(crate::tr!("kunci celah tidak sah", "invalid gap key").into()));
+    }
+    with_analysis(&state, |conn| crate::analysis::collaborators::compute(conn, &key))
+}

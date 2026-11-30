@@ -27,6 +27,8 @@ pub struct Workflow {
     pub accepted: i64,
     /// Accepted gaps with a verification result.
     pub verified: i64,
+    /// The researcher's own marks on steps.
+    pub marks: Vec<super::workflow_marks::Mark>,
 }
 
 fn count(conn: &Connection, sql: &str) -> AppResult<i64> {
@@ -51,6 +53,7 @@ pub fn status(conn: &Connection) -> AppResult<Workflow> {
         reviewed: count(conn, "SELECT COUNT(*) FROM gap_reviews")?,
         accepted: count(conn, "SELECT COUNT(*) FROM gap_reviews WHERE status = 'accepted'")?,
         verified: count(conn, "SELECT COUNT(*) FROM gap_reviews r JOIN gap_checks c ON c.gap_key = r.gap_key WHERE r.status = 'accepted'")?,
+        marks: super::workflow_marks::list(conn)?,
     })
 }
 

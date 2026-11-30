@@ -12,6 +12,7 @@ pub enum Source {
     Pubmed,
     EuropePmc,
     Arxiv,
+    Scopus,
 }
 
 impl Source {
@@ -23,6 +24,7 @@ impl Source {
             Source::Pubmed => "PubMed",
             Source::EuropePmc => "Europe PMC",
             Source::Arxiv => "arXiv",
+            Source::Scopus => "Scopus",
         }
     }
 
@@ -32,6 +34,7 @@ impl Source {
             Source::Openalex => Some(Service::Openalex),
             Source::SemanticScholar => Some(Service::SemanticScholar),
             Source::Pubmed => Some(Service::Ncbi),
+            Source::Scopus => Some(Service::Scopus),
             Source::Crossref | Source::EuropePmc | Source::Arxiv => None,
         }
     }

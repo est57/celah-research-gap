@@ -25,6 +25,11 @@ fn esc(text: &str) -> String {
     out
 }
 
+/// A bold run line in the body style, used for the framing labels.
+fn label(text: &str) -> String {
+    format!(r#"<w:p><w:pPr><w:keepNext/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">{}</w:t></w:r></w:p>"#, esc(text))
+}
+
 fn para(style: &str, text: &str) -> String {
     format!(r#"<w:p><w:pPr><w:pStyle w:val="{style}"/></w:pPr><w:r><w:t xml:space="preserve">{}</w:t></w:r></w:p>"#, esc(text))
 }
@@ -36,6 +41,16 @@ fn body(title: &str, lead: &str, paragraphs: &[ReportParagraph], refs_title: &st
     for (i, p) in paragraphs.iter().enumerate() {
         out.push_str(&para("Heading2", &format!("{}. {}", i + 1, p.heading)));
         out.push_str(&para("Normal", &p.text));
+        if let Some(f) = &p.framing {
+            let (problem, objectives, questions) = super::framing_text::labels();
+            let (ro, rq) = super::framing_text::numbered(f);
+            out.push_str(&label(problem));
+            out.push_str(&para("Normal", &f.problem));
+            for (title, items) in [(objectives, ro), (questions, rq)] {
+                out.push_str(&label(title));
+                items.iter().for_each(|x| out.push_str(&para("Reference", x)));
+            }
+        }
     }
     out.push_str(&para("Heading1", refs_title));
     // APA uses a hanging indent; IEEE entries already carry their number.

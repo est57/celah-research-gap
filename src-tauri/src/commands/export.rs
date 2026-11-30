@@ -14,7 +14,7 @@ pub struct Saved {
 
 /// Native save dialog opened from the backend, so the frontend never supplies a path.
 /// The chosen path always ends in `ext`.
-fn ask_path(app: &AppHandle, title: &str, name: String, label: &str, ext: &str) -> AppResult<Option<PathBuf>> {
+pub(super) fn ask_path(app: &AppHandle, title: &str, name: String, label: &str, ext: &str) -> AppResult<Option<PathBuf>> {
     let picked = app.dialog().file().set_title(title).set_file_name(name).add_filter(label, &[ext]).blocking_save_file();
     let Some(picked) = picked else { return Ok(None) };
     let mut path = picked.into_path().map_err(|_| AppError::Invalid(crate::tr!("lokasi file tidak didukung", "unsupported file location").into()))?;
@@ -24,7 +24,7 @@ fn ask_path(app: &AppHandle, title: &str, name: String, label: &str, ext: &str) 
     Ok(Some(path))
 }
 
-fn file_name(path: &std::path::Path) -> String {
+pub(super) fn file_name(path: &std::path::Path) -> String {
     path.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_string()
 }
 

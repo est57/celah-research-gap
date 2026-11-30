@@ -8,6 +8,9 @@ use tauri::State;
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ListInput {
     filter: Option<String>,
+    /// One of the researcher's tags, exact match.
+    #[serde(default)]
+    tag: Option<String>,
     limit: u32,
     offset: u32,
 }
@@ -23,7 +26,8 @@ pub fn list_papers(state: State<'_, AppState>, input: ListInput) -> AppResult<Pa
     let filter = validate::filter(input.filter.as_deref())?;
     let (limit, offset) = validate::page(input.limit, input.offset)?;
     let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-    let (items, total) = papers::list(&conn, filter.as_deref(), limit, offset)?;
+    let tag = validate::filter(input.tag.as_deref())?;
+    let (items, total) = papers::list(&conn, filter.as_deref(), tag.as_deref(), limit, offset)?;
     Ok(PaperPage { items, total })
 }
 

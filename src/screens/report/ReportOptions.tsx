@@ -41,6 +41,9 @@ export function ReportOptions({ params, headings, canExport, busy, status, onCha
           onPick={(style) => onChange({ ...params, style })} />
         <Choice<ReportLanguage> label={t("Bahasa draf")} value={params.language} options={[["id", "Indonesia"], ["en", "English"]]}
           onPick={(language) => onChange({ ...params, language })} />
+        <Choice<string> label={t("Rujukan per celah")} value={String(params.refsPerGap)} options={[["5", "5"], ["8", "8"], ["12", "12"]]}
+          onPick={(v) => onChange({ ...params, refsPerGap: Number(v) as ReportParams["refsPerGap"] })} />
+        <p className="muted opt-hint">{t("Lebih dari 5: Celah menambahkan dokumen koleksi yang paling relevan dan paling banyak disitasi, beserta daftar pustakanya.")}</p>
         <label className="opt-check">
           <input type="checkbox" checked={params.includeVerification}
             onChange={(e) => onChange({ ...params, includeVerification: e.target.checked })} />

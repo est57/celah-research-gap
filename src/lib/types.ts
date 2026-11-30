@@ -1,6 +1,6 @@
 export type DocType = "article" | "review" | "preprint" | "book-chapter" | "proceedings";
-export type SourceId = "openalex" | "semantic_scholar" | "crossref" | "pubmed" | "europe_pmc" | "arxiv";
-export type ServiceId = "openalex" | "semantic_scholar" | "ncbi" | "unpaywall";
+export type SourceId = "openalex" | "semantic_scholar" | "crossref" | "pubmed" | "europe_pmc" | "arxiv" | "scopus";
+export type ServiceId = "openalex" | "semantic_scholar" | "ncbi" | "unpaywall" | "scopus" | "scopus_token";
 
 export interface SearchInput {
   query: string;
@@ -37,6 +37,9 @@ export interface PaperRow {
   docType: string | null;
   citedBy: number;
   origin: string;
+  /** The researcher's tags, "a; b", and whether a note is written. */
+  tags: string | null;
+  hasNote: boolean;
 }
 
 export interface PaperPage {
@@ -46,6 +49,8 @@ export interface PaperPage {
 
 export interface ListInput {
   filter: string | null;
+  /** One of the researcher's tags, exact match. */
+  tag: string | null;
   limit: number;
   offset: number;
 }

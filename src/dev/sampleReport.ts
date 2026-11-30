@@ -16,6 +16,11 @@ export const SAMPLE_REPORT: Report = {
       key: "matrix:transformer:cough-sound",
       heading: "transformer dan cough sound jarang diteliti bersama",
       text: "Meskipun transformer dan cough sound sama-sama banyak diteliti, studi yang menggabungkan keduanya masih jarang (Chen et al., 2024). Studi yang paling dekat (Rahman et al., 2025) belum menjawab persoalan ini secara langsung. Penelusuran literatur terbaru menemukan 1 studi yang mulai menyentuh aspek ini dan perlu dikaji lebih lanjut. Oleh karena itu, penelitian ini dapat diarahkan untuk menjawab bagaimana temuan dan pendekatan pada transformer dapat diterapkan untuk cough sound.",
+      framing: {
+        problem: "transformer dan cough sound sama-sama banyak diteliti, tetapi jarang diteliti bersama, sehingga belum diketahui bagaimana keduanya dapat saling melengkapi.",
+        objectives: [1, 2, 3, 4, 5].map((n) => `Contoh tujuan penelitian ${n}.`),
+        questions: [1, 2, 3, 4, 5].map((n) => `Bagaimana contoh pertanyaan penelitian ${n}?`),
+      },
     },
     {
       key: "niche:drug-resistant-tuberculosis",

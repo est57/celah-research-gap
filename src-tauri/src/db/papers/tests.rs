@@ -38,10 +38,10 @@ fn filter_treats_wildcards_literally() {
     let mut conn = open_memory();
     let items = vec![paper("a", None, "100% recall", 2024), paper("b", None, "Other title", 2024)];
     insert_many(&mut conn, &items, "Test").unwrap();
-    let (rows, total) = list(&conn, Some("%"), 50, 0).unwrap();
+    let (rows, total) = list(&conn, Some("%"), None, 50, 0).unwrap();
     assert_eq!(total, 1);
     assert_eq!(rows[0].title, "100% recall");
-    let (_, all) = list(&conn, None, 50, 0).unwrap();
+    let (_, all) = list(&conn, None, None, 50, 0).unwrap();
     assert_eq!(all, 2);
 }
 

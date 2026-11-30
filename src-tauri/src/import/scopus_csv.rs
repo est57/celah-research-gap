@@ -34,7 +34,9 @@ fn to_paper<'a>(get: &dyn Fn(&str) -> Option<&'a str>) -> Option<NewPaper> {
         (None, Some(d)) => format!("doi:{d}"),
         (None, None) => return None,
     };
-    let names = get("authors").map(|a| split_list(a, ';', 2_000, 120)).unwrap_or_default();
+    // "Author full names" ("Liu, Xiaoming (57203456789); ...") beats the initials in "Authors".
+    let full = get("author full names").map(full_names).filter(|n| !n.is_empty());
+    let names = full.unwrap_or_else(|| get("authors").map(|a| split_list(a, ';', 2_000, 120)).unwrap_or_default());
     let refs = get("references").map(|r| split_list(r, ';', MAX_REFS, MAX_REF_LEN)).unwrap_or_default();
     let keywords = |col: &str| get(col).and_then(|k| join_list(&split_list(k, ';', 100, 80), MAX_FIELD));
     let (countries, corresponding_country) = geo::from_list(get("affiliations"), get("correspondence address"));
@@ -67,6 +69,18 @@ fn to_paper<'a>(get: &dyn Fn(&str) -> Option<&'a str>) -> Option<NewPaper> {
     })
 }
 
+/// Names without the trailing Scopus author id: "Liu, Xiaoming (57203456789)" -> "Liu, Xiaoming".
+fn full_names(raw: &str) -> Vec<String> {
+    split_list(raw, ';', 2_000, 160)
+        .into_iter()
+        .map(|n| match n.rfind(" (") {
+            Some(i) if n.ends_with(')') && n[i + 2..n.len() - 1].chars().all(|c| c.is_ascii_digit()) => n[..i].trim().to_string(),
+            _ => n,
+        })
+        .filter(|n| !n.is_empty())
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     const SAMPLE: &str = "\u{feff}Authors,Title,Year,Source title,Cited by,DOI,Affiliations,Abstract,\
@@ -89,5 +103,13 @@ Author Keywords,Index Keywords,References,Document Type,EID
         assert_eq!(p.abstract_text, None);
         assert_eq!(p.keywords.as_deref(), Some("cough; audio"));
         assert_eq!(p.doc_type.as_deref(), Some("article"));
+    }
+
+    #[test]
+    fn prefers_author_full_names_without_ids() {
+        let text = "Authors,Author full names,Title,EID\n\"Liu X.; Wang Y.\",\"Liu, Xiaoming (57203456789); Wang, Yan (12345)\",T,2-s2.0-1\n";
+        let p = &super::parse(text)[0];
+        assert_eq!(p.author_names, vec!["Liu, Xiaoming", "Wang, Yan"]);
+        assert_eq!(super::full_names("Doe, J. (abc)"), vec!["Doe, J. (abc)"], "only numeric ids are removed");
     }
 }

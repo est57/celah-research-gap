@@ -13,10 +13,11 @@ const origins = ["OpenAlex", "Scopus", "PubMed"];
 const ROWS: PaperRow[] = titles.map((title, i) => ({
   id: i + 1, title, authors: "Rahman M; Chen L; +2", year: 2018 + (i % 8), sourceName: "Contoh Jurnal",
   docType: "article", citedBy: 120 - i * 13, origin: origins[i % 3],
+  tags: i === 0 ? "bab 2; sudah dibaca" : i === 3 ? "bab 2" : null, hasNote: i === 0,
 }));
 
-export function samplePapers(filter: string): PaperPage {
+export function samplePapers(filter: string, tag: string | null = null): PaperPage {
   const f = filter.trim().toLowerCase();
-  const items = f ? ROWS.filter((r) => r.title.toLowerCase().includes(f)) : ROWS;
+  const items = ROWS.filter((r) => (!f || r.title.toLowerCase().includes(f)) && (!tag || (r.tags ?? "").split("; ").includes(tag)));
   return { items, total: items.length };
 }

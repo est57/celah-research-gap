@@ -26,5 +26,7 @@ export const SAMPLE_JOURNALS: JournalTargets = {
     pick("Sensors and Actuators A", 5, 3, 2, 22, "Q1", 0.88, [NOISE]),
     pick("Indian Journal of Tuberculosis", 9, 4, 1, 37, "Q3", 0.4, [COUGH, LOW]),
     pick("Jurnal Contoh Nasional", 6, 2, 2, 3, "", null, [LOW]),
+    pick("Contoh Jurnal Radiologi", 48, 0, 0, 0, "Q2", 0.71, []),
+    pick("Contoh Jurnal Kesehatan Masyarakat", 22, 0, 0, 0, "", null, []),
   ],
 };

@@ -68,9 +68,17 @@ export interface Gap {
   parts: ScorePart[];
   signals: GapSignal[];
   evidence: GapEvidence[];
-  questions: string[];
+  /** Research problem, objectives and questions built from the gap's kind and terms. */
+  framing: Framing;
   status: ReviewStatus;
   note: string;
+}
+
+export interface Framing {
+  problem: string;
+  objectives: string[];
+  /** Five questions, each starting with "Bagaimana" (How). */
+  questions: string[];
 }
 
 export interface GapList {

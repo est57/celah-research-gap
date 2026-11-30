@@ -19,3 +19,6 @@ src-tauri/gen/schemas/
 *.mobileprovision
 test-results/
 playwright-report/
+
+# HKI filing documents (personal data), kept local only.
+hki/

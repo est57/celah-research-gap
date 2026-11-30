@@ -73,15 +73,5 @@ fn draft(c: &CouplingCluster, main: &CouplingCluster, a: &str, b: &str, momentum
             tab: Some("coupling"),
         }],
         evidence,
-        questions: vec![
-            tr!(
-                format!("Apakah pendekatan dari front {a} dapat menjawab masalah di front {b}?"),
-                format!("Can approaches from the {a} front address problems in the {b} front?")
-            ),
-            tr!(
-                format!("Mengapa studi {a} jarang merujuk literatur yang sama dengan studi {b}?"),
-                format!("Why do {a} studies rarely cite the same literature as {b} studies?")
-            ),
-        ],
     }
 }

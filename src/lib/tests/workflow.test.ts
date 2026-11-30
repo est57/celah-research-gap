@@ -3,7 +3,7 @@ import { steps, type WorkflowStatus } from "../workflow";
 
 const base: WorkflowStatus = {
   documents: 0, origins: 0, withAbstract: 0, withKeywords: 0, duplicates: 0, synonymSuggestions: 0, synonyms: 0,
-  nameSuggestions: 0, nameMerges: 0, gaps: 0, coreListed: 0, coreMissing: 0, reviewed: 0, accepted: 0, verified: 0,
+  nameSuggestions: 0, nameMerges: 0, gaps: 0, coreListed: 0, coreMissing: 0, reviewed: 0, accepted: 0, verified: 0, marks: [],
 };
 
 describe("workflow steps", () => {

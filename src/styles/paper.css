@@ -90,3 +90,16 @@
     overflow: visible;
   }
 }
+
+/* Research problem, objectives and questions under each gap. */
+.paper-list {
+  margin: 0 0 12px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.paper-list li {
+  margin-bottom: 4px;
+  padding-left: 2.2em;
+  text-indent: -2.2em;
+}

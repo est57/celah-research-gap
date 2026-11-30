@@ -17,6 +17,10 @@ pub enum Service {
     Ncbi,
     /// Contact email Unpaywall asks every caller for (not a key, but kept with them).
     Unpaywall,
+    /// Elsevier API key for the Scopus Search API.
+    Scopus,
+    /// Elsevier institutional token, for Scopus access from outside the campus network.
+    ScopusToken,
 }
 
 impl Service {
@@ -26,6 +30,8 @@ impl Service {
             Service::SemanticScholar => "semantic-scholar-api-key",
             Service::Ncbi => "ncbi-api-key",
             Service::Unpaywall => "unpaywall-email",
+            Service::Scopus => "scopus-api-key",
+            Service::ScopusToken => "scopus-insttoken",
         }
     }
 }

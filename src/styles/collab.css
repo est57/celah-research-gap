@@ -1,0 +1,27 @@
+/* Gap Explorer: possible collaborators for the selected gap. */
+
+.collab-note {
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+
+.collab-list {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.collab-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.framing-problem {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}

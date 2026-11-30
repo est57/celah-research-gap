@@ -75,16 +75,6 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
                     screen: "conceptual",
                     tab: None,
                 }],
-                questions: vec![
-                    tr!(
-                        format!("Apakah metode atau temuan dari kelompok {name_a} dapat menjawab masalah di kelompok {name_b}?"),
-                        format!("Can methods or findings from the {name_a} cluster address problems in the {name_b} cluster?")
-                    ),
-                    tr!(
-                        format!("Apa hambatan yang membuat studi {name_a} dan {name_b} jarang bertemu?"),
-                        format!("What keeps {name_a} and {name_b} studies from meeting?")
-                    ),
-                ],
                 parts,
                 evidence: evidence.into_iter().take(6).collect(),
             })

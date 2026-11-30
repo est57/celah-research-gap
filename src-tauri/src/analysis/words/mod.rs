@@ -1,7 +1,7 @@
 //! Word analysis: the most frequent keywords, title or abstract words, and how often the
 //! top ones appear per year (bibliometrix Most Frequent Words and Words' Frequency over Time).
 
-mod stop;
+pub(crate) mod stop;
 pub(crate) mod text;
 #[cfg(test)]
 mod tests;

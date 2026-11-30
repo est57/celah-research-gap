@@ -91,11 +91,11 @@ pub fn build(conn: &Connection, p: &SummaryParams) -> AppResult<Summary> {
         Lang::En => (["Data and methods", "Publication performance", "Influential documents and historical roots"], "Bibliometric methods and results", "References"),
     };
     let mut sections = vec![
-        ReportParagraph { key: "method".into(), heading: heads[0].into(), text: text::method(lang, &f, &tools) },
-        ReportParagraph { key: "performance".into(), heading: heads[1].into(), text: text::performance(lang, &f) },
+        ReportParagraph { key: "method".into(), heading: heads[0].into(), text: text::method(lang, &f, &tools), framing: None },
+        ReportParagraph { key: "performance".into(), heading: heads[1].into(), text: text::performance(lang, &f), framing: None },
     ];
     if let Some(t) = text::influence(lang, &f, &top, &rpys) {
-        sections.push(ReportParagraph { key: "influence".into(), heading: heads[2].into(), text: t });
+        sections.push(ReportParagraph { key: "influence".into(), heading: heads[2].into(), text: t, framing: None });
     }
     let (references, owned) = citations::references(&cites);
     let lead = match lang {

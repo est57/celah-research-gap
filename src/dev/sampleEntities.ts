@@ -27,7 +27,8 @@ export const SAMPLE_SOURCES: SourcesDetail = {
 const names = ["Rahman M", "Chen L", "Okafor C", "Silva R", "Putri A", "Lee J", "Kumar S", "Nguyen T", "Mensah K", "Santos P", "Hartono B", "Wijaya D"];
 export const SAMPLE_AUTHORS: AuthorRow[] = names.flatMap((n, i) => [0, 1, 2].map((k) => {
   const documents = Math.max(1, 14 - i - k * 4);
-  return { label: k ? `${n.split(" ")[0]}${k} ${n.split(" ")[1]}` : n, documents, fractional: documents / (2.5 + k), citations: documents * (40 - i * 2), h: Math.max(1, Math.round(documents * 0.6)), g: documents, m: 0.4 + (i % 4) / 10, firstYear: 2016 + (i % 6), lastYear: 2025 };
+  const label = k ? `${n.split(" ")[0]}${k} ${n.split(" ")[1]}` : n;
+  return { key: label.toLowerCase(), label, documents, fractional: documents / (2.5 + k), citations: documents * (40 - i * 2), h: Math.max(1, Math.round(documents * 0.6)), g: documents, m: 0.4 + (i % 4) / 10, firstYear: 2016 + (i % 6), lastYear: 2025 };
 }));
 
 const inst: [string, string, number][] = [["Universitas Contoh", "ID", 31], ["Contoh Institute of Technology", "IN", 24], ["Contoh Medical University", "KR", 19],

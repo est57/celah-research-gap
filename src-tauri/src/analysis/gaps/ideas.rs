@@ -48,13 +48,6 @@ pub fn detect(conn: &Connection) -> AppResult<Vec<Draft>> {
                 tab: None,
             }],
             evidence,
-            questions: vec![
-                tr!(format!("Bagaimana {a} dapat diterapkan untuk {b}?"), format!("How can {a} be applied to {b}?")),
-                tr!(
-                    format!("Apa yang berubah bila {a} dan {b} diteliti dalam satu desain studi?"),
-                    format!("What changes when {a} and {b} are studied in one study design?")
-                ),
-            ],
         });
     }
     Ok(out)
@@ -87,7 +80,7 @@ mod tests {
         assert!(gap.parts[0].value > 0.5, "1 document against an expectation of about 4 is novel");
 
         reviews::set(&conn, &key, "accepted", "", &gap.title).unwrap();
-        let report = build(&conn, &ReportParams { style: "apa".into(), language: "id".into(), include_verification: false }).unwrap();
+        let report = build(&conn, &ReportParams { style: "apa".into(), language: "id".into(), include_verification: false, refs_per_gap: 5 }).unwrap();
         assert!(report.paragraphs[0].text.contains("vision transformer") && report.paragraphs[0].text.contains("sputum smear"));
 
         ideas::remove(&conn, &key).unwrap();

@@ -1,7 +1,7 @@
 //! Target journal recommendation: which journals in the (filtered) collection publish work
 //! on the gaps the researcher accepted, recently and often.
 
-mod matcher;
+pub(crate) mod matcher;
 mod rank;
 
 use crate::db::sjr::{self, SjrStatus};

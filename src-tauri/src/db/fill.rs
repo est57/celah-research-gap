@@ -44,6 +44,8 @@ pub fn fill(conn: &Connection, id: i64, p: &NewPaper) -> AppResult<bool> {
         ("UPDATE papers SET keywords_plus = ?2 WHERE id = ?1 AND COALESCE(keywords_plus, '') = ''", p.keywords_plus.as_deref()),
         ("UPDATE papers SET doi = ?2 WHERE id = ?1 AND doi IS NULL", p.doi.as_deref()),
     ];
+    // Full names from a later export replace stored initials.
+    added += super::full_names::upgrade(conn, id, &p.author_names)?;
     for (sql, value) in empty_fill {
         if let Some(v) = value.filter(|v| !v.trim().is_empty()) {
             added += conn.execute(sql, params![id, v])?;

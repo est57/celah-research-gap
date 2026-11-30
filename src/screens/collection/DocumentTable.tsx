@@ -1,22 +1,28 @@
 import { docTypeLabel, formatInt } from "../../lib/format";
-import { PAGE_SIZE } from "../../hooks/usePapers";
-import type { PaperPage } from "../../lib/types";
+import { PAGE_SIZES } from "../../hooks/usePapers";
+import type { PaperPage, PaperRow } from "../../lib/types";
 import { NumText } from "./NumText";
 import { t } from "../../i18n";
 
 interface Props {
   data: PaperPage;
   page: number;
+  /** Rows per page. */
+  size: number;
+  onSize: (n: number) => void;
   loading: boolean;
   error: string | null;
   onPage: (page: number) => void;
   selected: Set<number>;
   onSelect: (ids: number[], on: boolean) => void;
+  /** The document shown in the side panel, and opening one. */
+  openId: number | null;
+  onOpen: (row: PaperRow) => void;
 }
 
-export function DocumentTable({ data, page, loading, error, onPage, selected, onSelect }: Props) {
-  const pages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
-  const start = page * PAGE_SIZE;
+export function DocumentTable({ data, page, size, onSize, loading, error, onPage, selected, onSelect, openId, onOpen }: Props) {
+  const pages = Math.max(1, Math.ceil(data.total / size));
+  const start = page * size;
   const pageIds = data.items.map((p) => p.id);
   const allPicked = pageIds.length > 0 && pageIds.every((id) => selected.has(id));
 
@@ -51,7 +57,10 @@ export function DocumentTable({ data, page, loading, error, onPage, selected, on
                 onChange={(e) => onSelect([p.id], e.target.checked)} />
               {start + i + 1}
             </label>
-            <span className="cell" title={p.title}>{p.title}</span>
+            <span className="cell doc-title-cell">
+              <button type="button" className="doc-title" data-open={openId === p.id} title={p.title} onClick={() => onOpen(p)}>{p.title}</button>
+              {p.tags || p.hasNote ? <span className="doc-tags muted" title={p.tags ?? undefined}>{[p.hasNote ? t("catatan") : "", p.tags ?? ""].filter(Boolean).join(" · ")}</span> : null}
+            </span>
             <span className="cell col-authors" style={{ color: "var(--ink-2)" }}>{p.authors || "-"}</span>
             <span className="num">{p.year ?? "-"}</span>
             <span className="cell cell-source col-source">{p.sourceName ?? "-"}</span>
@@ -65,6 +74,12 @@ export function DocumentTable({ data, page, loading, error, onPage, selected, on
         <span className="muted">
           <NumText text={t("Halaman {page} dari {pages}")} vars={{ page: page + 1, pages }} />
         </span>
+        <label className="pager-size muted">
+          {t("Baris per halaman")}
+          <select className="input" value={size} onChange={(e) => onSize(Number(e.target.value))}>
+            {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </label>
         <button type="button" className="btn" style={{ marginLeft: "auto" }}
           disabled={page === 0 || loading} onClick={() => onPage(page - 1)}>
           {t("Sebelumnya")}

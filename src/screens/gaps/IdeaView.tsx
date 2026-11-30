@@ -6,6 +6,7 @@ import { CheckResult } from "./CheckResult";
 import { IdeaResult } from "./IdeaResult";
 import { SavedIdeas } from "./SavedIdeas";
 import { useSavedIdeas } from "../../hooks/useSavedIdeas";
+import { OwnThemes } from "./OwnThemes";
 
 /** A researcher's own gap idea: two concepts tested against the collection and recent literature. */
 interface Props {
@@ -80,6 +81,7 @@ export function IdeaView({ onOpen, onChanged, initialA = "" }: Props) {
         </section>
       ) : null}
       <SavedIdeas ideas={store.ideas} onOpen={onOpen} onRemove={(k) => void store.remove(k)} />
+      <OwnThemes onSaved={store.reload} />
     </div>
   );
 }

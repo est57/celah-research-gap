@@ -5,6 +5,9 @@ import type { AuthorRow } from "../../lib/entityTypes";
 import { formatDecimal, formatInt } from "../../lib/format";
 import { EntityTable, type Column } from "./EntityTable";
 import { AuthorNamesPanel } from "./AuthorNamesPanel";
+import { PickedExport } from "./PickedExport";
+import { FullNamesPanel } from "./FullNamesPanel";
+import { usePicked } from "../../hooks/usePicked";
 import { t, tk } from "../../i18n";
 
 const COLUMNS: Column<AuthorRow>[] = [
@@ -19,6 +22,7 @@ const COLUMNS: Column<AuthorRow>[] = [
 
 export function AuthorsTab({ version, query, onDataChanged }: { version: number; query?: string; onDataChanged: () => void }) {
   const { data, sample, error, loading } = useAuthorTable(version);
+  const pick = usePicked();
   let body: ReactNode;
   if (error) body = <ScreenMessage><span role="alert">{error}</span></ScreenMessage>;
   else if (!data) body = <ScreenMessage>{loading ? t("Menghitung produktivitas penulis...") : ""}</ScreenMessage>;
@@ -26,10 +30,13 @@ export function AuthorsTab({ version, query, onDataChanged }: { version: number;
   else {
     body = (
       <>
+        <FullNamesPanel onChanged={onDataChanged} />
         <AuthorNamesPanel version={version} onChanged={onDataChanged} />
         <section className="pnl">
           <div className="ph">{t("Semua penulis")}<span className="ph-aside">{t("klik judul kolom untuk mengurutkan")}</span></div>
-          <EntityTable id="aut" label={t("Penulis")} rows={data} name={(r) => r.label} columns={COLUMNS} initialSort={0} initialQuery={query} />
+          <PickedExport kind="authors" picked={pick.picked} onClear={pick.clear} />
+          <EntityTable id="aut" label={t("Penulis")} rows={data} name={(r) => r.label} columns={COLUMNS} initialSort={0} initialQuery={query}
+            select={{ key: (r) => r.key, picked: pick.picked, onPick: pick.onPick }} />
           <p className="muted ent-note">{t("Terfraksi: tiap dokumen dibagi rata ke semua penulisnya, sehingga penulis di tim besar tidak tampak lebih produktif dari yang sebenarnya. Ejaan nama yang berbeda antar sumber dihitung terpisah sampai disatukan di panel Satukan nama penulis.")}</p>
         </section>
       </>

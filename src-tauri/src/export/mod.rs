@@ -2,6 +2,7 @@
 
 pub mod csv_out;
 pub mod image;
+pub mod network;
 pub mod restore;
 #[cfg(test)]
 mod tests;
@@ -19,6 +20,11 @@ const CHUNK: usize = 900;
 fn works(conn: &Connection) -> AppResult<Vec<Work>> {
     let mut stmt = conn.prepare("SELECT id FROM papers ORDER BY year IS NULL, year, id")?;
     let ids: Vec<i64> = stmt.query_map([], |r| r.get(0))?.collect::<Result<_, _>>()?;
+    works_of(conn, &ids)
+}
+
+/// Works for the given ids, in that order; unknown ids are skipped.
+fn works_of(conn: &Connection, ids: &[i64]) -> AppResult<Vec<Work>> {
     let mut out = Vec::with_capacity(ids.len());
     for chunk in ids.chunks(CHUNK) {
         let mut found = cite::load(conn, chunk)?;
@@ -41,6 +47,16 @@ pub fn build(conn: &Connection, format: &str) -> AppResult<(Vec<u8>, &'static st
         }
         _ => return Err(AppError::Invalid(crate::tr!("format ekspor tidak dikenal", "unknown export format").into())),
     })
+}
+
+/// BibTeX or RIS for the given documents only, with the file extension and the count.
+pub fn build_ids(conn: &Connection, ids: &[i64], format: &str) -> AppResult<(Vec<u8>, &'static str, usize)> {
+    let list = works_of(conn, ids)?;
+    match format {
+        "bibtex" => Ok((bibtex::bibtex(&list).into_bytes(), "bib", list.len())),
+        "ris" => Ok((bibtex::ris(&list).into_bytes(), "ris", list.len())),
+        _ => Err(AppError::Invalid(crate::tr!("format ekspor tidak dikenal", "unknown export format").into())),
+    }
 }
 
 /// A consistent copy of the whole database at `target` (VACUUM INTO), written next to it

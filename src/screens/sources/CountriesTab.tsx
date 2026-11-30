@@ -7,6 +7,8 @@ import type { CountryRow } from "../../lib/entityTypes";
 import { formatDecimal, formatInt, formatPct } from "../../lib/format";
 import { DynamicsChart } from "./DynamicsChart";
 import { EntityTable, type Column } from "./EntityTable";
+import { PickedExport } from "./PickedExport";
+import { usePicked } from "../../hooks/usePicked";
 import { t, tk } from "../../i18n";
 
 const COLUMNS: Column<CountryRow>[] = [
@@ -21,6 +23,7 @@ const COLUMNS: Column<CountryRow>[] = [
 /** Production, impact and collaboration per country, with the top countries over time. */
 export function CountriesTab({ version }: { version: number }) {
   const { data, sample, error, loading } = useCountryTable(version);
+  const pick = usePicked();
   let body: ReactNode;
   if (error) body = <ScreenMessage><span role="alert">{error}</span></ScreenMessage>;
   else if (!data) body = <ScreenMessage>{loading ? t("Menghitung produksi negara...") : ""}</ScreenMessage>;
@@ -45,7 +48,9 @@ export function CountriesTab({ version }: { version: number }) {
         </section>
         <section className="pnl">
           <div className="ph">{t("Negara paling produktif dan paling disitasi")}<span className="ph-aside">{t("urutkan dengan klik judul kolom")}</span></div>
-          <EntityTable id="cty" label={t("Negara")} rows={data.rows} name={(r) => countryName(r.code)} columns={COLUMNS} initialSort={0} />
+          <PickedExport kind="countries" picked={pick.picked} onClear={pick.clear} />
+          <EntityTable id="cty" label={t("Negara")} rows={data.rows} name={(r) => countryName(r.code)} columns={COLUMNS} initialSort={0}
+            select={{ key: (r) => r.code, picked: pick.picked, onPick: pick.onPick }} />
           <p className="muted ent-note">
             {t("Dok dan sitasi menghitung dokumen dengan minimal satu penulis dari negara itu. Kores. (dokumen dengan penulis korespondensi dari negara itu) dan MCP (publikasi multi-negara) memakai negara penulis korespondensi, seperti bibliometrix. MCP rendah berarti negara itu jarang memimpin kolaborasi internasional.")}
           </p>

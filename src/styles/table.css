@@ -52,11 +52,23 @@
 
 .pager {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
   border-top: 1px solid var(--line-soft);
   font-size: 12px;
+}
+
+.pager-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pager-size .input {
+  height: 26px;
+  padding: 0 6px;
 }
 
 /* Columns follow the width of the table area, not the window,

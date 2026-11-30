@@ -86,10 +86,6 @@ pub fn detect(conn: &Connection, ctx: &Ctx) -> AppResult<Vec<Draft>> {
                     .take(4)
                     .map(|(d, q)| EvidenceRef { paper_id: net.paper_ids[*d], role: "mendukung", quote: Some(q.clone()) })
                     .collect(),
-                questions: vec![tr!(
-                    format!("Pertanyaan apa tentang {kw} yang disebut belum terjawab oleh studi-studi ini, dan bagaimana mengujinya?"),
-                    format!("Which questions about {kw} do these studies leave open, and how could they be tested?")
-                )],
             }
         })
         .collect();

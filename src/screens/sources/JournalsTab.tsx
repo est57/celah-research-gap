@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { EmptyCollection, ScreenMessage } from "../../components/ScreenMessage";
 import { useJournalTargets } from "../../hooks/useJournalTargets";
 import type { Jump } from "../../lib/commands";
@@ -15,6 +15,7 @@ interface Props {
 /** Target journals: journals of the collection that publish work on the accepted gaps. */
 export function JournalsTab({ version, onJump, onOpenSjr }: Props) {
   const { data, sample, error, loading } = useJournalTargets(version);
+  const [showAll, setShowAll] = useState(false);
   let body: ReactNode;
   if (error) body = <ScreenMessage><span role="alert">{error}</span></ScreenMessage>;
   else if (!data) body = <ScreenMessage>{loading ? t("Mencari jurnal yang cocok dengan celah...") : ""}</ScreenMessage>;
@@ -45,10 +46,14 @@ export function JournalsTab({ version, onJump, onOpenSjr }: Props) {
             {t("Peringkat jurnal tujuan")}
             <span className="ph-aside">{data.recentFrom !== null ? t("terbaru = {year} atau sesudahnya", { year: data.recentFrom }) : ""}</span>
           </div>
-          {data.journals.length ? <JournalTable rows={data.journals} /> : (
+          <label className="jr-all">
+            <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+            {t("Tampilkan juga jurnal tanpa dokumen cocok ({n})", { n: formatInt(data.journals.filter((j) => j.matching === 0).length) })}
+          </label>
+          {data.journals.length ? <JournalTable rows={showAll ? data.journals : data.journals.filter((j) => j.matching > 0)} /> : (
             <p className="muted ent-empty">{t("Belum ada jurnal di koleksi yang memuat istilah celah ini.")}</p>
           )}
-          <p className="muted ent-note">{t("Skor = (dokumen cocok + dokumen cocok terbaru) x bonus kuartil (Q1 1,2; Q2 1,1). Jurnal tanpa dokumen cocok tidak ditampilkan. Periksa ruang lingkup dan kebijakan setiap jurnal sebelum mengirim.")}</p>
+          <p className="muted ent-note">{t("Skor = (dokumen cocok + dokumen cocok terbaru) x bonus kuartil (Q1 1,2; Q2 1,1). Jurnal tanpa dokumen cocok disembunyikan kecuali dicentang di atas. Periksa ruang lingkup dan kebijakan setiap jurnal sebelum mengirim.")}</p>
           {data.status.journals ? null : (
             <div className="jr-hint">
               <span className="muted">{t("Kuartil tampil \"-\" karena daftar SJR belum diimpor.")}</span>

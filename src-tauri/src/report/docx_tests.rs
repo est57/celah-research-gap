@@ -12,7 +12,7 @@ fn part(bytes: &[u8], name: &str) -> String {
 
 #[test]
 fn writes_a_word_package_with_escaped_text() {
-    let paragraphs = vec![ReportParagraph { key: "k".into(), heading: "A & B <rare>".into(), text: "Studi \"X\" (Chen et al., 2024).\u{1}".into() }];
+    let paragraphs = vec![ReportParagraph { key: "k".into(), heading: "A & B <rare>".into(), text: "Studi \"X\" (Chen et al., 2024).\u{1}".into(), framing: None }];
     let refs = vec!["Chen, L. (2024). Cough audio. Contoh Jurnal.".to_string()];
     let bytes = render("Celah penelitian", "Draf otomatis.", &paragraphs, "Daftar pustaka", &refs, Style::Apa).unwrap();
     let names: Vec<String> = zip::ZipArchive::new(Cursor::new(&bytes[..])).unwrap().file_names().map(|n| n.unwrap().to_string()).collect();

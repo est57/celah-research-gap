@@ -5,9 +5,13 @@ pub mod collection;
 pub mod duplicates;
 pub mod enrich;
 pub mod export;
+pub mod export_by;
 pub mod filter;
+pub mod full_names;
 pub mod idea;
+pub mod notes;
 pub mod oa;
+pub mod own_theme;
 pub mod import;
 pub mod projects;
 pub mod report;
@@ -38,6 +42,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
     tauri::generate_handler![
         search::search_sources,
         workflow::workflow_status,
+        workflow::set_workflow_mark,
         projects::list_projects,
         projects::create_project,
         projects::rename_project,
@@ -103,6 +108,17 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         report::report_summary,
         report::export_summary,
         export::export_collection,
+        export_by::export_documents_of,
+        export_by::export_network,
+        notes::document_detail,
+        notes::save_document_note,
+        notes::document_tags,
+        sjr::gap_collaborators,
+        full_names::author_names_pending,
+        full_names::complete_author_names,
+        own_theme::import_own_theme,
+        own_theme::own_themes,
+        own_theme::delete_own_theme,
         export::backup_database,
         export::save_image,
         restore::choose_backup,

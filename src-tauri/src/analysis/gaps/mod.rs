@@ -1,6 +1,7 @@
 //! Gap Explorer: gap candidates from several detectors, each backed by documents.
 
 mod evidence;
+pub mod framing;
 mod ctx;
 mod explicit;
 mod fronts;
@@ -92,10 +93,11 @@ pub fn compute(conn: &Connection) -> AppResult<GapList> {
             }
             let s = (s * 100.0).round() / 100.0;
             let (status, note) = reviews.get(&d.key).cloned().unwrap_or_default();
+            let framing = framing::frame(d.kind, d.terms.first().map_or("", String::as_str), d.terms.get(1).map(String::as_str));
             Gap {
                 confidence: confidence(s, ev.len()),
                 key: d.key, kind: d.kind, title: d.title, statement: d.statement, terms: d.terms, score: s,
-                parts: d.parts, signals: d.signals, evidence: ev, questions: d.questions, status, note, check,
+                parts: d.parts, signals: d.signals, evidence: ev, framing, status, note, check,
             }
         })
         .collect();

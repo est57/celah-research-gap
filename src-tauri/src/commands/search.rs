@@ -1,7 +1,7 @@
 use crate::db::insert;
 use crate::error::{AppError, AppResult};
 use crate::search::{SearchQuery, Source};
-use crate::{arxiv, crossref, europepmc, openalex, pubmed, secrets, semantic_scholar, validate, AppState};
+use crate::{arxiv, crossref, europepmc, openalex, pubmed, scopus, secrets, semantic_scholar, validate, AppState};
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
@@ -65,6 +65,12 @@ pub async fn run_source(state: &AppState, source: Source, q: &SearchQuery) -> Ap
             .map_err(|_| AppError::Internal)??,
         None => None,
     };
+    let token = match source {
+        Source::Scopus => tauri::async_runtime::spawn_blocking(|| secrets::get(secrets::Service::ScopusToken))
+            .await
+            .map_err(|_| AppError::Internal)??,
+        _ => None,
+    };
     let items = match source {
         Source::Openalex => openalex::search(&state.http, q, key.as_deref()).await?,
         Source::SemanticScholar => semantic_scholar::search(&state.http, q, key.as_deref()).await?,
@@ -72,6 +78,7 @@ pub async fn run_source(state: &AppState, source: Source, q: &SearchQuery) -> Ap
         Source::Pubmed => pubmed::search(&state.http, q, key.as_deref()).await?,
         Source::EuropePmc => europepmc::search(&state.http, q).await?,
         Source::Arxiv => arxiv::search(&state.http, q).await?,
+        Source::Scopus => scopus::search(&state.http, q, key.as_deref(), token.as_deref()).await?,
     };
     let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
     // Ids only grow and the lock is held, so the new documents are those above the old maximum.

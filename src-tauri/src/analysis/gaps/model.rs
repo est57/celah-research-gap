@@ -70,7 +70,6 @@ pub struct Draft {
     pub parts: Vec<ScorePart>,
     pub signals: Vec<Signal>,
     pub evidence: Vec<EvidenceRef>,
-    pub questions: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -85,7 +84,8 @@ pub struct Gap {
     pub parts: Vec<ScorePart>,
     pub signals: Vec<Signal>,
     pub evidence: Vec<Evidence>,
-    pub questions: Vec<String>,
+    /// Research problem, objectives and questions built from the kind and terms.
+    pub framing: super::framing::Framing,
     /// "accepted", "check", "rejected" or "" when not reviewed.
     pub status: String,
     pub note: String,

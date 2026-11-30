@@ -5,7 +5,9 @@ pub mod cite;
 mod citations;
 pub mod docx;
 mod docx_parts;
+mod framing_text;
 mod markdown;
+mod more_refs;
 pub(crate) mod names;
 pub mod summary;
 mod text;
@@ -29,6 +31,13 @@ pub struct ReportParams {
     /// "id" or "en".
     pub language: String,
     pub include_verification: bool,
+    /// References cited per gap: 5 (core evidence), 8 or 12 (more from the collection).
+    #[serde(default = "core_refs")]
+    pub refs_per_gap: u32,
+}
+
+fn core_refs() -> u32 {
+    more_refs::CHOICES[0]
 }
 
 #[derive(Serialize)]
@@ -36,6 +45,9 @@ pub struct ReportParagraph {
     pub key: String,
     pub heading: String,
     pub text: String,
+    /// Research problem, objectives and questions of a gap; absent in the methods draft.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub framing: Option<crate::analysis::gaps::framing::Framing>,
 }
 
 #[derive(Serialize)]
@@ -62,6 +74,7 @@ pub fn build(conn: &Connection, p: &ReportParams) -> AppResult<Report> {
         "en" => Lang::En,
         _ => return Err(AppError::Invalid(crate::tr!("bahasa tidak dikenal", "unknown language").into())),
     };
+    let per_gap = more_refs::check(p.refs_per_gap)?;
     let list = gaps::compute(conn)?;
     let accepted: Vec<&Gap> = list.gaps.iter().filter(|g| g.status == "accepted").collect();
     if accepted.is_empty() {
@@ -73,7 +86,10 @@ pub fn build(conn: &Connection, p: &ReportParams) -> AppResult<Report> {
             .into(),
         ));
     }
-    let ids: Vec<i64> = accepted.iter().flat_map(|g| g.evidence.iter().map(|e| e.paper_id)).collect();
+    let core: Vec<Vec<i64>> = accepted.iter().map(|g| [evidence_ids(g, false, MAIN_CITES), evidence_ids(g, true, NEAR_CITES)].concat()).collect();
+    let extra = more_refs::extras(conn, &accepted, &core, per_gap.saturating_sub(MAIN_CITES + NEAR_CITES))?;
+    let mut ids: Vec<i64> = accepted.iter().flat_map(|g| g.evidence.iter().map(|e| e.paper_id)).collect();
+    ids.extend(extra.iter().flatten());
     let works = cite::load(conn, &ids)?;
     let mut cites = Citations { style, works: &works, order: Vec::new() };
 
@@ -85,6 +101,10 @@ pub fn build(conn: &Connection, p: &ReportParams) -> AppResult<Report> {
             let near = cites.group(&evidence_ids(g, true, NEAR_CITES));
             let mut parts = vec![text::claim(lang, g.kind, &g.terms, &main, i)];
             parts.extend(text::closest(lang, &near));
+            let more: Vec<i64> = extra[i].iter().copied().filter(|id| works.contains_key(id)).collect();
+            if !more.is_empty() {
+                parts.push(text::others(lang, &cites.group(&more)));
+            }
             if p.include_verification {
                 parts.extend(g.check.as_ref().map(|c| text::verification(lang, c)));
             }
@@ -93,7 +113,7 @@ pub fn build(conn: &Connection, p: &ReportParams) -> AppResult<Report> {
                 Lang::Id => g.title.clone(),
                 Lang::En => text::heading_en(&g.terms),
             };
-            ReportParagraph { key: g.key.clone(), heading, text: parts.join(" ") }
+            ReportParagraph { key: g.key.clone(), heading, text: parts.join(" "), framing: Some(g.framing.clone()) }
         })
         .collect();
 

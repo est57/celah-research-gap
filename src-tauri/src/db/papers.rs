@@ -50,6 +50,9 @@ pub struct PaperRow {
     pub doc_type: Option<String>,
     pub cited_by: i64,
     pub origin: String,
+    /// The researcher's tags, "a; b", and whether a note is written.
+    pub tags: Option<String>,
+    pub has_note: bool,
 }
 
 /// Escapes LIKE wildcards so user text is matched literally.
@@ -59,21 +62,25 @@ pub fn like_pattern(text: &str) -> String {
 }
 
 const WHERE_FILTER: &str = "(?1 IS NULL OR title LIKE ?1 ESCAPE '\\'
-    OR authors LIKE ?1 ESCAPE '\\' OR keywords LIKE ?1 ESCAPE '\\')";
+    OR authors LIKE ?1 ESCAPE '\\' OR keywords LIKE ?1 ESCAPE '\\')
+    AND (?2 IS NULL OR id IN (SELECT paper_id FROM paper_tags WHERE tag = ?2))";
 
-pub fn list(conn: &Connection, filter: Option<&str>, limit: u32, offset: u32) -> AppResult<(Vec<PaperRow>, i64)> {
+/// One page of documents, optionally narrowed by text and by one of the researcher's tags.
+pub fn list(conn: &Connection, filter: Option<&str>, tag: Option<&str>, limit: u32, offset: u32) -> AppResult<(Vec<PaperRow>, i64)> {
     let pattern = filter.map(like_pattern);
     let total: i64 = conn.query_row(
         &format!("SELECT COUNT(*) FROM papers WHERE {WHERE_FILTER}"),
-        params![pattern],
+        params![pattern, tag],
         |r| r.get(0),
     )?;
     let mut stmt = conn.prepare(&format!(
-        "SELECT id, title, authors, year, source_name, doc_type, cited_by, origin FROM papers
-         WHERE {WHERE_FILTER} ORDER BY cited_by DESC, id ASC LIMIT ?2 OFFSET ?3"
+        "SELECT id, title, authors, year, source_name, doc_type, cited_by, origin,
+                (SELECT group_concat(tag, '; ') FROM (SELECT tag FROM paper_tags t WHERE t.paper_id = papers.id ORDER BY tag COLLATE NOCASE)),
+                EXISTS (SELECT 1 FROM paper_notes n WHERE n.paper_id = papers.id AND n.note <> '')
+         FROM papers WHERE {WHERE_FILTER} ORDER BY cited_by DESC, id ASC LIMIT ?3 OFFSET ?4"
     ))?;
     let rows = stmt
-        .query_map(params![pattern, limit, offset], |r| {
+        .query_map(params![pattern, tag, limit, offset], |r| {
             Ok(PaperRow {
                 id: r.get(0)?,
                 title: r.get(1)?,
@@ -83,6 +90,8 @@ pub fn list(conn: &Connection, filter: Option<&str>, limit: u32, offset: u32) ->
                 doc_type: r.get(5)?,
                 cited_by: r.get(6)?,
                 origin: r.get(7)?,
+                tags: r.get(8)?,
+                has_note: r.get(9)?,
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;

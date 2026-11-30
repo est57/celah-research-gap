@@ -13,6 +13,8 @@ export const JOURNALS: Record<string, string> = {
   "Skor peringkat": "Ranking score",
   "{gaps} +{n} lainnya": "{gaps} +{n} more",
   "Jurnal dan celah yang cocok": "Journal and matching gaps",
+  "Cari jurnal atau celah": "Search journals or gaps",
+  "Tampilkan juga jurnal tanpa dokumen cocok ({n})": "Also show journals without a matching document ({n})",
   "Mencari jurnal yang cocok dengan celah...": "Finding journals that match the gaps...",
   "Semua kandidat celah": "All gap candidates",
   "Celah yang diterima": "Accepted gaps",
@@ -24,8 +26,8 @@ export const JOURNALS: Record<string, string> = {
   "Peringkat jurnal tujuan": "Target journal ranking",
   "terbaru = {year} atau sesudahnya": "recent = {year} or later",
   "Belum ada jurnal di koleksi yang memuat istilah celah ini.": "No journal in the collection contains the terms of these gaps yet.",
-  "Skor = (dokumen cocok + dokumen cocok terbaru) x bonus kuartil (Q1 1,2; Q2 1,1). Jurnal tanpa dokumen cocok tidak ditampilkan. Periksa ruang lingkup dan kebijakan setiap jurnal sebelum mengirim.":
-    "Score = (matching documents + recent matching documents) x quartile bonus (Q1 1.2; Q2 1.1). Journals without a matching document are not shown. Check each journal's scope and policies before submitting.",
+  "Skor = (dokumen cocok + dokumen cocok terbaru) x bonus kuartil (Q1 1,2; Q2 1,1). Jurnal tanpa dokumen cocok disembunyikan kecuali dicentang di atas. Periksa ruang lingkup dan kebijakan setiap jurnal sebelum mengirim.":
+    "Score = (matching documents + recent matching documents) x quartile bonus (Q1 1.2; Q2 1.1). Journals without a matching document are hidden unless ticked above. Check each journal's scope and policies before submitting.",
   "Kuartil tampil \"-\" karena daftar SJR belum diimpor.": "Quartiles show \"-\" because no SJR list has been imported.",
   "Buka tab Kuartil (SJR)": "Open the Quartiles (SJR) tab",
 };

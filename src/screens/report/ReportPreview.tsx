@@ -34,6 +34,15 @@ export function ReportPreview({ report, view, copyStatus, onView, onCopy }: Prop
               <section key={p.key}>
                 <h2>{`${i + 1}. ${p.heading}`}</h2>
                 <p>{p.text}</p>
+                {p.framing ? (
+                  <div className="paper-framing">
+                    <p><strong>{t("Masalah penelitian")}.</strong> {p.framing.problem}</p>
+                    <p><strong>{t("Tujuan penelitian")}</strong></p>
+                    <ol className="paper-list">{p.framing.objectives.map((o, k) => <li key={o}>{`RO${k + 1}. ${o}`}</li>)}</ol>
+                    <p><strong>{t("Pertanyaan penelitian")}</strong></p>
+                    <ol className="paper-list">{p.framing.questions.map((q, k) => <li key={q}>{`RQ${k + 1}. ${q}`}</li>)}</ol>
+                  </div>
+                ) : null}
               </section>
             ))}
             <h2>{report.referencesTitle}</h2>
@@ -51,6 +60,14 @@ export function ReportPreview({ report, view, copyStatus, onView, onCopy }: Prop
 
 /** Plain text of the draft for pasting into a word processor. */
 export function plainText(r: Report): string {
-  const body = r.paragraphs.map((p, i) => `${i + 1}. ${p.heading}\n\n${p.text}`);
+  const body = r.paragraphs.map((p, i) => {
+    const f = p.framing;
+    const block = f ? [
+      `${t("Masalah penelitian")}. ${f.problem}`,
+      [t("Tujuan penelitian"), ...f.objectives.map((o, k) => `RO${k + 1}. ${o}`)].join("\n"),
+      [t("Pertanyaan penelitian"), ...f.questions.map((q, k) => `RQ${k + 1}. ${q}`)].join("\n"),
+    ] : [];
+    return [`${i + 1}. ${p.heading}`, p.text, ...block].join("\n\n");
+  });
   return [r.title, r.intro, ...body, r.referencesTitle, r.references.join("\n")].join("\n\n");
 }

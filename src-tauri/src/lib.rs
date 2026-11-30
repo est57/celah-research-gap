@@ -34,6 +34,7 @@ mod openalex;
 mod projects;
 mod report;
 mod pubmed;
+mod scopus;
 mod search;
 mod secrets;
 mod semantic_scholar;

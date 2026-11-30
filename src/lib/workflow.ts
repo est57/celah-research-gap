@@ -19,6 +19,14 @@ export interface WorkflowStatus {
   reviewed: number;
   accepted: number;
   verified: number;
+  /** The researcher's own marks on steps (0-based). */
+  marks: StepMark[];
+}
+
+export interface StepMark {
+  step: number;
+  done: boolean;
+  note: string;
 }
 
 export type StepState = "done" | "todo" | "attention" | "ready";

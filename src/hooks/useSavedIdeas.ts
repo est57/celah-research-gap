@@ -31,5 +31,10 @@ export function useSavedIdeas(onChanged: () => void) {
     error,
     save: (a: string, b: string) => run(() => saveIdea(a, b)),
     remove: (key: string) => run(() => removeIdea(key)),
+    /** Reloads after an idea was saved elsewhere (own themes). */
+    reload: () => {
+      setRev((r) => r + 1);
+      onChanged();
+    },
   };
 }

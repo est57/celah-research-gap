@@ -30,7 +30,7 @@ fn setup() -> rusqlite::Connection {
 }
 
 fn params(style: &str, language: &str) -> ReportParams {
-    ReportParams { style: style.into(), language: language.into(), include_verification: true }
+    ReportParams { style: style.into(), language: language.into(), include_verification: true, refs_per_gap: 5 }
 }
 
 #[test]
@@ -55,6 +55,19 @@ fn builds_numbered_ieee_report_in_english() {
     assert!(r.references[0].starts_with("[1] "));
     assert!(r.markdown.contains("## References"));
     assert!(r.ris.contains("TY  - JOUR"));
+}
+
+#[test]
+fn more_references_per_gap_add_cited_collection_documents() {
+    let conn = setup();
+    let core = build(&conn, &params("ieee", "id")).unwrap();
+    let mut more = params("ieee", "id");
+    more.refs_per_gap = 12;
+    let wide = build(&conn, &more).unwrap();
+    assert!(wide.references.len() > core.references.len(), "{} vs {}", wide.references.len(), core.references.len());
+    assert!(wide.paragraphs[0].text.contains("Studi lain yang relevan"));
+    more.refs_per_gap = 7;
+    assert!(build(&conn, &more).is_err(), "only 5, 8 or 12");
 }
 
 #[test]

@@ -7,6 +7,7 @@ export const SOURCES: { id: SourceId; label: string; note: string }[] = [
   { id: "semantic_scholar", label: "Semantic Scholar", note: tk("Perlu kunci API agar tidak cepat dibatasi") },
   { id: "pubmed", label: "PubMed", note: tk("Biomedis dan kesehatan, ada istilah MeSH dan referensi") },
   { id: "europe_pmc", label: "Europe PMC", note: tk("Biomedis, termasuk pra-cetak dan jumlah sitasi") },
+  { id: "scopus", label: "Scopus", note: tk("Perlu kunci API Elsevier dan langganan Scopus institusi; atur di Pengaturan") },
   { id: "arxiv", label: "arXiv", note: tk("Pra-cetak AI, ilmu komputer, fisika, matematika. Lambat: jeda 3 detik per halaman") },
 ];
 

@@ -41,7 +41,9 @@ fn ranks_recent_matching_journals_first_with_quartiles() {
     let r = rank_for(&conn, &gaps, false).unwrap();
     assert_eq!((r.documents, r.recent_from, r.fallback), (10, Some(2022), false));
     let labels: Vec<&str> = r.journals.iter().map(|j| j.label.as_str()).collect();
-    assert_eq!(labels, vec!["Audio Journal", "Old Journal"], "no match and empty names are left out");
+    assert_eq!(&labels[..2], ["Audio Journal", "Old Journal"], "matching journals rank first");
+    assert!(r.journals[2..].iter().all(|j| j.matching == 0 && j.score == 0.0), "no match ranks last with score 0");
+    assert!(!labels.contains(&""), "empty names are left out");
     let top = &r.journals[0];
     assert_eq!((top.documents, top.matching, top.recent, top.citations), (3, 2, 2, 3));
     assert_eq!((top.quartile.as_str(), top.sjr), ("Q1", Some(1.3)));
@@ -81,7 +83,7 @@ fn falls_back_to_all_candidates_until_a_gap_is_accepted() {
     let r = compute(&conn).unwrap();
     assert!(!r.fallback);
     assert_eq!(r.gaps, vec![chosen.title.clone()]);
-    assert!(r.journals.iter().all(|j| j.gaps == vec![chosen.title.clone()]));
+    assert!(r.journals.iter().filter(|j| j.matching > 0).all(|j| j.gaps == vec![chosen.title.clone()]));
 }
 
 #[test]

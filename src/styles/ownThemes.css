@@ -1,0 +1,85 @@
+/* Tema peluang / Gap Explorer: themes from the researcher's own literature. */
+
+.own-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 14px;
+  font-size: 12.5px;
+}
+
+.own-intro {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.own-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel-alt);
+}
+
+.own-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.own-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.own-term {
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.own-stat {
+  margin: 0;
+}
+
+.own-sub {
+  font-weight: 600;
+}
+
+.own-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.own-links li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line-faint);
+}
+
+.own-link-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.own-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
