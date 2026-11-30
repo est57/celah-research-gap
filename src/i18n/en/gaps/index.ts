@@ -1,4 +1,6 @@
 // English texts for the gaps area, keyed by the Indonesian source text.
+import { MATRIX } from "./matrix";
+import { AI } from "./ai";
 import { IDEAS } from "./ideas";
 import { LABELS } from "./labels";
 import { PRISMA } from "./prisma";
@@ -77,6 +79,9 @@ const EXPLORER: Record<string, string> = {
   "Celah ini tidak muncul dengan filter dan koleksi saat ini": "This gap does not appear with the current filter and collection",
   "Buka di Explorer": "Open in Explorer",
   "Hapus review": "Delete review",
+  "bobot {w}%, menyumbang {c}": "weight {w}%, contributes {c}",
+  "pengali skor": "score multiplier",
+  "Skor terutama datang dari {part}.": "The score comes mostly from {part}.",
 };
 
-export const DICT: Record<string, string> = { ...EXPLORER, ...IDEAS, ...LABELS, ...PRISMA, ...OWN_THEMES };
+export const DICT: Record<string, string> = { ...EXPLORER, ...IDEAS, ...LABELS, ...PRISMA, ...OWN_THEMES, ...MATRIX, ...AI };

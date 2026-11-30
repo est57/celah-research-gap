@@ -1,6 +1,7 @@
 //! The fields a three-field plot column can show, and the items each document has.
 
 use super::super::refkey::ref_key;
+use super::super::kwfield::Field as Kw;
 use super::super::terms_with_label;
 use crate::error::{AppError, AppResult};
 use rusqlite::Connection;
@@ -11,6 +12,7 @@ pub enum Field {
     Authors,
     AuthorKeywords,
     KeywordsPlus,
+    TitleTerms,
     Sources,
     Countries,
     References,
@@ -28,6 +30,7 @@ impl Field {
             "authors" => Field::Authors,
             "author_keywords" => Field::AuthorKeywords,
             "keywords_plus" => Field::KeywordsPlus,
+            "title_terms" => Field::TitleTerms,
             "sources" => Field::Sources,
             "countries" => Field::Countries,
             "references" => Field::References,
@@ -40,6 +43,7 @@ impl Field {
             Field::Authors => crate::tr!("Penulis", "Authors"),
             Field::AuthorKeywords => crate::tr!("Kata kunci penulis", "Author keywords"),
             Field::KeywordsPlus => "Keywords Plus",
+            Field::TitleTerms => Kw::TitleTerms.label(),
             Field::Sources => crate::tr!("Sumber", "Sources"),
             Field::Countries => crate::tr!("Negara", "Countries"),
             Field::References => crate::tr!("Referensi tersitasi", "Cited references"),
@@ -52,6 +56,7 @@ impl Field {
             Field::Authors => ("SELECT paper_id, name_key, name FROM paper_authors", |k, l| vec![(k, l)]),
             Field::AuthorKeywords => ("SELECT id, keywords, '' FROM papers WHERE COALESCE(keywords, '') <> ''", |k, _| terms_with_label(Some(&k)).collect()),
             Field::KeywordsPlus => ("SELECT id, keywords_plus, '' FROM papers WHERE COALESCE(keywords_plus, '') <> ''", |k, _| terms_with_label(Some(&k)).collect()),
+            Field::TitleTerms => ("SELECT id, COALESCE(title, '') || char(10) || COALESCE(abstract, ''), '' FROM papers", |k, _| Kw::TitleTerms.terms(Some(&k))),
             Field::Sources => ("SELECT id, lower(trim(source_name)), trim(source_name) FROM papers WHERE trim(COALESCE(source_name, '')) <> ''", |k, l| vec![(k, l)]),
             Field::Countries => ("SELECT paper_id, code, code FROM paper_countries", |k, l| vec![(k, l)]),
             Field::References => ("SELECT paper_id, raw, '' FROM paper_refs", |k, _| ref_key(&k).into_iter().collect()),

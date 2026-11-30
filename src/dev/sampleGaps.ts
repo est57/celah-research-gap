@@ -9,7 +9,11 @@ const ev = (paperId: number, title: string, year: number, role: GapEvidence["rol
 const gap = (key: string, kind: GapKind, title: string, score: number, statement: string, evidence: GapEvidence[], screen: Gap["signals"][number]["screen"]): Gap => ({
   key, kind, title, score, statement, evidence,
   confidence: score >= 0.7 ? "Kuat" : score >= 0.5 ? "Sedang" : "Lemah",
-  parts: [{ label: "Kebaruan", value: Math.min(1, score + 0.08) }, { label: "Bukti", value: score - 0.15 }, { label: "Momentum", value: score - 0.05 }],
+  parts: [
+    { label: "Kebaruan", value: Math.min(1, score + 0.08), weight: 0.5, why: "muncul bersama 3 kali, padahal diharapkan sekitar 11.4" },
+    { label: "Bukti", value: score - 0.15, weight: 0.25, why: "kedua istilah sering dibahas: 64 dan 41 dokumen" },
+    { label: "Momentum", value: score - 0.05, weight: 0.25, why: "48% dokumennya terbit 2023-2025, koleksi secara umum 35%" },
+  ],
   signals: [{ analysis: kind === "explicit" ? "Kalimat celah di abstrak" : kind === "front" ? "Peta kopling" : "Peta tematik", finding: "Contoh temuan analisis", screen,
     tab: kind === "front" ? "coupling" : undefined }],
   framing: {

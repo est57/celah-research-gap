@@ -52,6 +52,16 @@ export function completeReferences(): Promise<EnrichReport> {
   return call<EnrichReport>("complete_references");
 }
 
+/** Documents with a DOI still missing keywords or an abstract, never looked up in OpenAlex. */
+export function metadataPending(): Promise<number> {
+  return call<number>("metadata_pending");
+}
+
+/** Fills missing keywords and abstracts from OpenAlex for up to 1,000 such documents. */
+export function completeMetadata(): Promise<EnrichReport> {
+  return call<EnrichReport>("complete_metadata");
+}
+
 export function textReferencesPending(): Promise<number> {
   return call<number>("text_references_pending");
 }
@@ -103,7 +113,7 @@ export function restoreBackup(): Promise<{ documents: number; safetyFile: string
   return call<{ documents: number; safetyFile: string }>("restore_backup");
 }
 
-/** Saves the documents of the chosen authors (name keys) or countries (ISO codes); null when cancelled. */
-export function exportDocumentsOf(kind: "authors" | "countries", format: "bibtex" | "ris", keys: string[]): Promise<{ file: string; count: number } | null> {
+/** Saves the documents of the chosen authors (name keys), countries (ISO codes) or documents (ids); null when cancelled. */
+export function exportDocumentsOf(kind: "authors" | "countries" | "papers", format: "bibtex" | "ris", keys: string[]): Promise<{ file: string; count: number } | null> {
   return call<{ file: string; count: number } | null>("export_documents_of", { kind, format, keys });
 }

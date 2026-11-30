@@ -11,10 +11,11 @@ interface Props {
   onOpen: () => void;
   onRename(name: string): Promise<boolean>;
   onDelete: () => void;
+  onExport: () => void;
 }
 
 /** One project in the switcher: open it, rename it, or delete it after confirming. */
-export function ProjectRow({ p, busy, only, onOpen, onRename, onDelete }: Props) {
+export function ProjectRow({ p, busy, only, onOpen, onRename, onDelete, onExport }: Props) {
   const [mode, setMode] = useState<"view" | "rename" | "delete">("view");
   const [name, setName] = useState(p.name);
 
@@ -52,6 +53,7 @@ export function ProjectRow({ p, busy, only, onOpen, onRename, onDelete }: Props)
         <div className="proj-actions">
           {!p.current ? <button type="button" className="btn btn-primary" disabled={busy} onClick={onOpen}>{t("Buka")}</button> : null}
           <button type="button" className="btn" onClick={() => setMode("rename")}>{t("Ganti nama")}</button>
+          <button type="button" className="btn" disabled={busy} onClick={onExport} title={t("Simpan proyek sebagai satu file untuk dipindah ke komputer lain")}>{t("Ekspor")}</button>
           <button type="button" className="btn" onClick={() => setMode("delete")}>{t("Hapus")}</button>
         </div>
       )}

@@ -59,3 +59,13 @@
     flex-basis: 100%;
   }
 }
+
+.source-picker .source-combo {
+  flex-basis: 100%;
+  text-align: left;
+  font-size: 12px;
+}
+
+.watch-schedule .input {
+  font-size: 12px;
+}

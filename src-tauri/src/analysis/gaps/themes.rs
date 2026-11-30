@@ -8,6 +8,8 @@ use std::collections::HashMap;
 
 const MIN_PER_THOUSAND: u32 = 5;
 const LABELS: usize = 3;
+/// A theme carried by one or two documents is noise, not a research direction.
+const MIN_DOCS: usize = 3;
 
 fn docs_of(ctx: &Ctx, theme: &Theme, index: &HashMap<&str, usize>) -> Vec<usize> {
     let mut d: Vec<usize> = theme
@@ -39,7 +41,7 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
     for t in &map.themes {
         // A small margin keeps themes that merely match the collection's pace out of the list.
         let emerging = t.quadrant == "emerging" && t.recent_share > map.collection_recent_share + 0.05;
-        if !emerging && t.quadrant != "niche" {
+        if (!emerging && t.quadrant != "niche") || t.documents < MIN_DOCS {
             continue;
         }
         let docs = docs_of(ctx, t, &index);
@@ -95,7 +97,17 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
             terms: std::iter::once(lead.clone()).chain(main_lead.clone().filter(|m| *m != lead)).collect(),
             title,
             statement,
-            parts: vec![part(tr!("Kebaruan", "Novelty"), 1.0 - t.x), part(tr!("Bukti", "Evidence"), t.documents as f64 / 30.0), part("Momentum", ctx.momentum(&docs))],
+            parts: vec![
+                part(tr!("Kebaruan", "Novelty"), 1.0 - t.x).because(tr!(
+                    format!("keterhubungannya dengan tema lain lebih rendah dari {:.0}% tema di peta", (1.0 - t.x) * 100.0),
+                    format!("less linked to other themes than {:.0}% of the themes on the map", (1.0 - t.x) * 100.0)
+                )),
+                part(tr!("Bukti", "Evidence"), t.documents as f64 / 30.0).because(tr!(
+                    format!("{} dokumen di tema ini (penuh pada 30)", t.documents),
+                    format!("{} documents in the theme (full at 30)", t.documents)
+                )),
+                part("Momentum", ctx.momentum(&docs)).because(ctx.momentum_why(&docs)),
+            ],
             signals: vec![Signal {
                 analysis: tr!("Peta tematik", "Thematic map"),
                 finding: tr!(

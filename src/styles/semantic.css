@@ -1,0 +1,97 @@
+/* Semantic topics: toolbar and a responsive grid of topic cards. */
+.sem-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  overflow-y: auto;
+}
+
+.sem-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 12.5px;
+}
+
+.sem-bar > .muted:first-child {
+  margin-right: auto;
+}
+
+.sem-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 10px;
+}
+
+.sem-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 12.5px;
+}
+
+.sem-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.sem-head .num {
+  margin-left: auto;
+}
+
+.sem-rising {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 11px;
+}
+
+.sem-summary,
+.sem-recent {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.sem-samples {
+  margin: 0;
+  padding-left: 16px;
+  line-height: 1.45;
+}
+
+.topic-draft {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-faint);
+}
+
+.topic-draft-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.topic-draft-text p {
+  margin: 0 0 8px;
+  line-height: 1.6;
+  text-align: justify;
+}
+
+.topic-draft-text ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.5;
+}

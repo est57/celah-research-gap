@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { DataGap } from "../../components/DataGap";
 import { ChartExport } from "../../components/ChartExport";
 import { EmptyCollection, ScreenMessage } from "../../components/ScreenMessage";
 import { useCouplingMap } from "../../hooks/useCouplingMap";
@@ -22,7 +23,7 @@ export function CouplingMapView({ version, extra }: { version: number; extra?: R
   if (error) main = <ScreenMessage><span role="alert">{error}</span></ScreenMessage>;
   else if (!data) main = <ScreenMessage>{loading ? t("Menyusun peta kopling...") : ""}</ScreenMessage>;
   else if (data.coupled === 0) {
-    main = <ScreenMessage>{t("Belum ada dua dokumen yang merujuk karya yang sama. Lengkapi rujukan di tab Historiograf, atau impor ekspor Scopus/WoS.")}</ScreenMessage>;
+    main = <ScreenMessage>{t("Belum ada dua dokumen yang merujuk karya yang sama. Lengkapi rujukan di tab Historiograf, atau impor ekspor Scopus/WoS.")} <DataGap need="historiograph" /></ScreenMessage>;
   } else if (clusters.length === 0) main = <EmptyCollection />;
   else {
     main = (

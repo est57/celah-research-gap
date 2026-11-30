@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { t } from "../../i18n";
+import { t, tk } from "../../i18n";
 import { REASON_LABEL, type Decision, type Reason, type ScreenRow } from "../../lib/screeningTypes";
 import type { DocLinks } from "../../lib/apiOa";
 import { OpenDocButton } from "../../components/OpenDocButton";
@@ -10,6 +10,8 @@ interface Props {
   links: DocLinks | undefined;
   onDecide: (decision: Decision | null, reason?: Reason, note?: string) => void;
 }
+
+const AI_LABEL = { include: tk("Masuk"), exclude: tk("Keluar"), unsure: tk("Ragu") } as const;
 
 /** One document to screen: title, abstract and keywords, with Include and Exclude. */
 export function ScreenCard({ row, reason, links, onDecide }: Props) {
@@ -40,6 +42,17 @@ export function ScreenCard({ row, reason, links, onDecide }: Props) {
         </button>
       ) : null}
       {row.keywords ? <span className="muted scr-keys">{row.keywords}</span> : null}
+      {row.ai ? (
+        <div className="scr-ai" data-ai={row.ai}>
+          <span className="scr-ai-pill">{t("Saran AI: {s}", { s: t(AI_LABEL[row.ai]) })}</span>
+          <span className="muted">{row.aiReason}</span>
+          {!row.decision && row.ai !== "unsure" ? (
+            <button type="button" className="opt-link" onClick={() => (row.ai === "include" ? onDecide("include") : onDecide("exclude", "topic", row.aiReason))}>
+              {t("Ikuti saran")}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <div className="scr-actions">
         <button type="button" className="btn" aria-pressed={row.decision === "include"} onClick={() => onDecide("include")}>{t("Masuk")}</button>
         <button type="button" className="btn" aria-pressed={row.decision === "exclude"} onClick={() => onDecide("exclude", reason, note)}>

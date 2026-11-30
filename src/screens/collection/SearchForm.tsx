@@ -100,6 +100,14 @@ export function SearchForm({ onImported }: { onImported: () => void }) {
         {busy ? <span className="message">{t("Mengambil data dari {n} sumber...", { n: sources.length })}</span> : null}
         {error ? <span className="message" data-kind="error">{error}</span> : null}
         {saved && !error ? <span className="message" data-kind="ok">{saved}</span> : null}
+        {reports.length > 1 ? (
+          <span className="message" data-kind="ok">
+            {t("Gabungan: {fetched} rekaman dari {n} sumber menjadi {inserted} dokumen baru; {duplicates} duplikat digabung.", {
+              fetched: formatInt(reports.reduce((s, r) => s + r.fetched, 0)), n: reports.filter((r) => !r.error).length,
+              inserted: formatInt(reports.reduce((s, r) => s + r.inserted, 0)), duplicates: formatInt(reports.reduce((s, r) => s + r.duplicates, 0)),
+            })}
+          </span>
+        ) : null}
         {reports.map((r) => (
           <span key={r.source} className="message" data-kind={r.error ? "error" : "ok"}>
             <strong>{r.source}:</strong>{" "}

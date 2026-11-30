@@ -25,6 +25,8 @@ export const SAMPLE_SCREEN_ROWS: ScreenRow[] = TITLES.map((title, i) => ({
   decision: i === 0 || i === 3 ? "include" : i === 2 ? "exclude" : "",
   reason: i === 2 ? "topic" : "",
   note: i === 2 ? "Kebijakan, bukan deteksi" : "",
+  ai: i === 1 ? "include" : i === 4 ? "unsure" : i === 6 ? "exclude" : "",
+  aiReason: i === 1 ? "Contoh: deteksi TB dari suara batuk, sesuai kriteria." : i === 4 ? "Contoh: tanpa abstrak, tidak bisa dinilai." : i === 6 ? "Contoh: data genomik, bukan citra atau audio." : "",
 }));
 
 export const SAMPLE_PRISMA: Prisma = {

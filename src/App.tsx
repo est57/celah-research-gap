@@ -4,11 +4,14 @@ import { NavSidebar } from "./components/shell/NavSidebar";
 import { StatusBar } from "./components/shell/StatusBar";
 import { useCollectionStats } from "./hooks/useCollectionStats";
 import { useApiKey } from "./hooks/useApiKey";
+import { useAutoMetadata } from "./hooks/useAutoMetadata";
+import { useWatchEvents } from "./hooks/useWatchEvents";
 import { useDisplay } from "./hooks/useDisplay";
 import type { Jump } from "./lib/commands";
 import type { ScreenId } from "./nav";
 import { Routes, type JumpState } from "./Routes";
 import { getLang, onLangChange } from "./i18n";
+import { onDataChanged } from "./lib/dataEvents";
 
 export function App() {
   const [screen, setScreen] = useState<ScreenId>("workflow");
@@ -19,9 +22,12 @@ export function App() {
   const s2Key = useApiKey("semantic_scholar");
   const ncbiKey = useApiKey("ncbi");
   const display = useDisplay();
+  const metaNote = useAutoMetadata(stats.total, refresh);
+  const watchNote = useWatchEvents(refresh);
   // A language switch remounts the shell so every text is read again; the screen state above stays.
   const [lang, setLang] = useState(getLang);
   useEffect(() => onLangChange(setLang), []);
+  useEffect(() => onDataChanged(() => void refresh()), [refresh]);
 
   // Bumped on every stats refresh (imports, merges, filter changes) so analyses reload;
   // 0 means no document passes into the analyses.
@@ -71,6 +77,7 @@ export function App() {
         analyzed={stats.filtered ? stats.analyzed : null}
         sources={stats.origins.map((o) => o.origin)}
         keyConfigured={openalexKey.status.configured}
+        note={metaNote ?? watchNote}
       />
     </div>
   );

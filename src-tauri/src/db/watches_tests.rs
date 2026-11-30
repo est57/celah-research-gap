@@ -28,3 +28,17 @@ fn watches_keep_their_query_and_the_documents_each_run_added() {
     assert_eq!(count(&conn).unwrap(), 0);
     assert!(!delete(&conn, id).unwrap());
 }
+
+#[test]
+fn automatic_watches_come_due_after_their_interval() {
+    let mut conn = open_memory();
+    let id = create(&conn, "cough sound", &[Source::Openalex], None, 2020, 200).unwrap();
+    assert!(super::due(&conn).unwrap().is_empty(), "manual watches never come due");
+    assert!(super::set_auto(&conn, id, 7).unwrap());
+    assert_eq!(super::due(&conn).unwrap(), vec![id], "a watch that never ran is due");
+    record_run(&mut conn, id, &[]).unwrap();
+    assert!(super::due(&conn).unwrap().is_empty());
+    conn.execute("UPDATE watches SET last_run_at = datetime('now', '-8 days')", []).unwrap();
+    assert_eq!(super::due(&conn).unwrap(), vec![id]);
+    assert!(super::set_auto(&conn, id, 3).is_err());
+}

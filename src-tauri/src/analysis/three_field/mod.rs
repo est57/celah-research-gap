@@ -102,6 +102,7 @@ pub fn compute(conn: &Connection, n: usize) -> AppResult<ThreeField> {
     let kw = match cooccur::best_field(conn)? {
         cooccur::Field::AuthorKeywords => Field::AuthorKeywords,
         cooccur::Field::KeywordsPlus => Field::KeywordsPlus,
+        cooccur::Field::TitleTerms => Field::TitleTerms,
     };
     compute_with(conn, [Field::Authors, kw, Field::Sources], n)
 }

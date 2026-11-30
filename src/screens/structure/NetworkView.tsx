@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { DataGap } from "../../components/DataGap";
 import { NoReferences } from "../../components/NoReferences";
 import { EmptyCollection, ScreenMessage } from "../../components/ScreenMessage";
 import { useStructure } from "../../hooks/useStructure";
@@ -46,7 +47,7 @@ export function NetworkView({ version, unit: chosen, extra, onDataChanged }: { v
   else if (!data || !net) main = <ScreenMessage>{loading ? t("Menyusun jaringan...") : ""}</ScreenMessage>;
   else if (net.nodes.length === 0) {
     main = chosen === "coupling"
-      ? <ScreenMessage>{t("Belum ada dua dokumen yang merujuk karya yang sama. Kopling butuh daftar rujukan: impor Scopus atau Web of Science, cari lewat Crossref, atau lengkapi rujukan OpenAlex di tab Historiograf.")}</ScreenMessage>
+      ? <ScreenMessage>{t("Belum ada dua dokumen yang merujuk karya yang sama. Kopling butuh daftar rujukan: impor Scopus atau Web of Science, cari lewat Crossref, atau lengkapi rujukan OpenAlex di tab Historiograf.")} <DataGap need="historiograph" /></ScreenMessage>
       : unit === "references" ? <NoReferences analysis={t("Jaringan ko-sitasi")} onDone={onDataChanged} />
       : data.documents === 0 ? <EmptyCollection /> : <ScreenMessage>{t("Belum ada data yang cukup untuk jaringan ini.")}</ScreenMessage>;
   } else {

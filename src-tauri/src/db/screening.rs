@@ -27,6 +27,9 @@ pub struct ScreenRow {
     pub decision: String,
     pub reason: String,
     pub note: String,
+    /// AI suggestion ("include", "exclude", "unsure") and its reason; empty when none.
+    pub ai: String,
+    pub ai_reason: String,
 }
 
 #[derive(Serialize, Default, Debug, PartialEq)]
@@ -57,18 +60,20 @@ pub fn page(conn: &Connection, status: &str, query: Option<&str>, limit: u32, of
         "none" => "s.decision IS NULL",
         "include" => "s.decision = 'include'",
         "exclude" => "s.decision = 'exclude'",
+        "ai_include" => "s.decision IS NULL AND a.suggestion = 'include'",
+        "ai_exclude" => "s.decision IS NULL AND a.suggestion = 'exclude'",
         _ => return Err(AppError::Invalid(crate::tr!("status skrining tidak dikenal", "unknown screening status").into())),
     };
     // `status_sql` is one of the fixed literals above; user text is only bound.
     let from = format!(
-        "FROM main.papers p LEFT JOIN main.screening s ON s.paper_id = p.id
+        "FROM main.papers p LEFT JOIN main.screening s ON s.paper_id = p.id LEFT JOIN main.screening_ai a ON a.paper_id = p.id
          WHERE {status_sql} AND (?1 IS NULL OR p.title LIKE ?1 ESCAPE '\\' OR p.abstract LIKE ?1 ESCAPE '\\' OR p.keywords LIKE ?1 ESCAPE '\\')"
     );
     let pattern = query.map(like_pattern);
     let total: i64 = conn.query_row(&format!("SELECT COUNT(*) {from}"), params![pattern], |r| r.get(0))?;
     let mut stmt = conn.prepare(&format!(
         "SELECT p.id, p.title, p.authors, p.year, p.source_name, substr(p.abstract, 1, 3000), p.keywords,
-                COALESCE(s.decision, ''), COALESCE(s.reason, ''), COALESCE(s.note, '')
+                COALESCE(s.decision, ''), COALESCE(s.reason, ''), COALESCE(s.note, ''), COALESCE(a.suggestion, ''), COALESCE(a.reason, '')
          {from} ORDER BY p.year DESC, p.id DESC LIMIT ?2 OFFSET ?3"
     ))?;
     let rows = stmt
@@ -84,6 +89,8 @@ pub fn page(conn: &Connection, status: &str, query: Option<&str>, limit: u32, of
                 decision: r.get(7)?,
                 reason: r.get(8)?,
                 note: r.get(9)?,
+                ai: r.get(10)?,
+                ai_reason: r.get(11)?,
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;

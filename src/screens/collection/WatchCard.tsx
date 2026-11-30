@@ -4,6 +4,7 @@ import { isDesktop } from "../../lib/api";
 import { watchHits, type Watch, type WatchHit, type WatchRun } from "../../lib/apiWatch";
 import { formatInt } from "../../lib/format";
 import { SOURCES } from "./SourcePicker";
+import { WatchSchedule } from "./WatchSchedule";
 
 const STALE_DAYS = 30;
 const sampleHits = import.meta.env.DEV ? () => import("../../dev/sampleWatches").then((m) => m.SAMPLE_HITS) : null;
@@ -60,6 +61,7 @@ export function WatchCard({ watch: w, running, onRun, onDelete }: Props) {
         <button type="button" className="btn" disabled={w.totalNew === 0} onClick={() => void toggleHits()}>
           {hits ? t("Sembunyikan dokumen") : t("Dokumen yang ditambahkan ({n})", { n: formatInt(w.totalNew) })}
         </button>
+        <WatchSchedule id={w.id} days={w.autoDays} />
         {confirm ? (
           <>
             <span className="muted">{t("Hapus pantauan ini? Dokumennya tetap di koleksi.")}</span>

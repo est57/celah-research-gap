@@ -4,7 +4,6 @@
 use super::coupling::{self, Level};
 use super::cooccur::best_field;
 use super::network::{self, Network};
-use super::terms_with_label;
 use super::refkey::ref_key;
 use crate::error::{AppError, AppResult};
 use rusqlite::Connection;
@@ -65,9 +64,11 @@ fn keywords(conn: &Connection) -> AppResult<(&'static str, Docs)> {
     let rows = stmt
         .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Option<String>>(1)?)))?
         .collect::<Result<Vec<_>, _>>()?;
+    let ids: Vec<i64> = rows.iter().map(|(doc, _)| *doc).collect();
+    let terms = super::canon::merge(conn, rows.iter().map(|(_, raw)| field.terms(raw.as_deref())).collect())?;
     let mut flat = Vec::new();
-    for (doc, raw) in rows {
-        flat.extend(terms_with_label(raw.as_deref()).map(|(k, l)| (doc, k, l)));
+    for (doc, list) in ids.into_iter().zip(terms) {
+        flat.extend(list.into_iter().map(|(k, l)| (doc, k, l)));
     }
     Ok((field.label(), grouped(flat)))
 }

@@ -84,7 +84,8 @@ pub fn sources(list: &[Source]) -> AppResult<Vec<Source>> {
 /// API keys (OpenAlex, Semantic Scholar): 8 to 128 characters of letters, digits, '-' or '_'.
 pub fn api_key(raw: &str) -> AppResult<String> {
     let key = raw.trim();
-    let ok_len = (8..=128).contains(&key.len());
+    // OpenAI project keys run to about 170 characters.
+    let ok_len = (8..=256).contains(&key.len());
     let ok_chars = key.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
     if !ok_len || !ok_chars {
         return Err(AppError::Invalid(crate::tr!("format kunci API tidak dikenali", "unrecognized API key format").into()));

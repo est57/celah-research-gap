@@ -10,12 +10,14 @@ import { ReportOptions } from "./ReportOptions";
 import { plainText, ReportPreview, type PreviewView } from "./ReportPreview";
 import { SummaryView } from "./SummaryView";
 import { PrismaView } from "./PrismaView";
+import { MatrixView } from "./MatrixView";
 
-export type ReportTab = "draft" | "summary" | "prisma";
+export type ReportTab = "draft" | "summary" | "matrix" | "prisma";
 
 const TABS: TabDef<ReportTab>[] = [
   { id: "draft", label: tk("Draf research gap") },
   { id: "summary", label: tk("Draf metode & hasil") },
+  { id: "matrix", label: tk("Matriks literatur") },
   { id: "prisma", label: tk("Diagram PRISMA") },
 ];
 
@@ -97,6 +99,7 @@ export function ReportScreen({ version, onNavigate, defaults, initialTab = "draf
     <>
       <Tabs label={t("Laporan")} tabs={TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
       {tab === "summary" ? <SummaryView version={version} defaults={defaults} />
+        : tab === "matrix" ? <MatrixView version={version} />
         : tab === "prisma" ? <PrismaView version={version} onNavigate={onNavigate} /> : body}
     </>
   );

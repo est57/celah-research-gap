@@ -100,6 +100,12 @@ pub fn list(dir: &Path, r: &Registry) -> Vec<ProjectInfo> {
 
 /// Creates the project's database (with every migration) and returns its id.
 pub fn create(dir: &Path, r: &mut Registry, raw_name: &str) -> AppResult<String> {
+    create_from(dir, r, raw_name, None)
+}
+
+/// As `create`, starting from a copy of the Celah database at `from` when given
+/// (a project exported on another computer); the copy is then migrated.
+pub fn create_from(dir: &Path, r: &mut Registry, raw_name: &str, from: Option<&Path>) -> AppResult<String> {
     let name = clean_name(raw_name)?;
     if r.names.len() >= MAX_PROJECTS {
         return Err(AppError::Invalid(crate::tr!(format!("paling banyak {MAX_PROJECTS} proyek"), format!("at most {MAX_PROJECTS} projects"))));
@@ -108,7 +114,14 @@ pub fn create(dir: &Path, r: &mut Registry, raw_name: &str) -> AppResult<String>
     let id = (1..).map(|n| if n == 1 { base.clone() } else { format!("{base}-{n}") }).find(|id| !r.names.contains_key(id)).unwrap_or(base);
     let path = path_of(dir, &id)?;
     std::fs::create_dir_all(dir.join("proyek")).map_err(|_| AppError::Internal)?;
-    drop(db::open(&path)?);
+    if let Some(source) = from {
+        let src = Connection::open_with_flags(source, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        crate::export::backup(&src, &path)?;
+    }
+    if let Err(e) = db::open(&path) {
+        let _ = std::fs::remove_file(&path);
+        return Err(e);
+    }
     r.names.insert(id.clone(), name);
     save(dir, r)?;
     Ok(id)

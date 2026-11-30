@@ -1,0 +1,9 @@
+/* Export buttons above the supporting documents of a gap. */
+.evidence-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 8px;
+  font-size: 12px;
+}

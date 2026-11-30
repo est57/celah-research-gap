@@ -1,5 +1,5 @@
 import { tk } from "../i18n";
-export type FieldChoice = "auto" | "author" | "plus";
+export type FieldChoice = "auto" | "author" | "plus" | "title";
 export type Quadrant = "motor" | "niche" | "emerging" | "basic";
 
 export interface ConceptualParams {

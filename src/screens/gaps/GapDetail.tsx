@@ -8,6 +8,7 @@ import { FramingSection } from "./FramingSection";
 import { kindLabel } from "./labels";
 import { OpenDocButton } from "../../components/OpenDocButton";
 import { useDocLinks } from "../../hooks/useDocLinks";
+import { EvidenceExport } from "./EvidenceExport";
 
 interface Props {
   gap: Gap;
@@ -42,6 +43,7 @@ export function GapDetail({ gap, onNavigate }: Props) {
 
       <section className="gap-section">
         <h2>{t("Bukti dari dokumen")}</h2>
+        <EvidenceExport paperIds={gap.evidence.map((e) => e.paperId)} />
         {gap.evidence.map((e, i) => (
           <div key={e.paperId} className="evidence">
             <span className="num muted">[{i + 1}]</span>

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { DataGap } from "../../components/DataGap";
 import { EmptyCollection, ScreenMessage } from "../../components/ScreenMessage";
 import { useFactorial } from "../../hooks/useFactorial";
 import { formatInt } from "../../lib/format";
@@ -18,7 +19,7 @@ export function FactorialView({ version }: { version: number }) {
   if (error) main = <ScreenMessage><span role="alert">{error}</span></ScreenMessage>;
   else if (!data) main = <ScreenMessage>{loading ? t("Menghitung analisis korespondensi berganda...") : ""}</ScreenMessage>;
   else if (data.documents === 0) main = <EmptyCollection />;
-  else if (data.words.length === 0) main = <ScreenMessage>{t("Kata kunci terlalu sedikit untuk peta faktorial. Tambahkan dokumen yang punya kata kunci.")}</ScreenMessage>;
+  else if (data.words.length === 0) main = <ScreenMessage>{t("Kata kunci terlalu sedikit untuk peta faktorial. Tambahkan dokumen yang punya kata kunci.")} <DataGap need="conceptual" /></ScreenMessage>;
   else {
     main = (
       <div className="conceptual-main">

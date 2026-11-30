@@ -9,7 +9,7 @@ use serde::Serialize;
 use std::collections::HashMap;
 
 const MAX_SUGGESTIONS: usize = 80;
-const STOP: [&str; 6] = ["of", "and", "for", "the", "in", "on"];
+pub(crate) const STOP: [&str; 6] = ["of", "and", "for", "the", "in", "on"];
 
 #[derive(Serialize, Clone)]
 pub struct Term {
@@ -47,13 +47,13 @@ pub fn spelling_form(label: &str) -> String {
 }
 
 /// "convolutional neural networks" -> "cnn"; None for single words.
-fn initials(label: &str) -> Option<String> {
+pub(crate) fn initials(label: &str) -> Option<String> {
     let words: Vec<String> = spelling_form(label).split(' ').filter(|w| !STOP.contains(w)).map(str::to_string).collect();
     (words.len() >= 2).then(|| words.iter().filter_map(|w| w.chars().next()).collect())
 }
 
 /// "CNN", "CNNs" -> "cnn" when written in capitals; None otherwise.
-fn acronym(label: &str) -> Option<String> {
+pub(crate) fn acronym(label: &str) -> Option<String> {
     let t = label.trim().trim_end_matches('s');
     (t.len() >= 2 && t.len() <= 6 && t.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())).then(|| t.to_lowercase())
 }

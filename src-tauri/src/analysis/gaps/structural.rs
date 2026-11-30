@@ -40,7 +40,18 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
             let (da, db) = (docs_of(&wa), docs_of(&wb));
             let both: Vec<usize> = da.iter().filter(|d| db.binary_search(d).is_ok()).copied().collect();
             let union: Vec<usize> = da.iter().chain(&db).copied().collect();
-            let parts = vec![part(tr!("Kebaruan", "Novelty"), 1.0 - b.ratio), part(tr!("Bukti", "Evidence"), (wa.len() + wb.len()) as f64 / 12.0), part("Momentum", ctx.momentum(&union))];
+            let words = wa.len() + wb.len();
+            let parts = vec![
+                part(tr!("Kebaruan", "Novelty"), 1.0 - b.ratio).because(tr!(
+                    format!("hubungan kedua klaster {:.0}% dari yang diharapkan menurut ukurannya", b.ratio * 100.0),
+                    format!("the clusters are linked at {:.0}% of what their size predicts", b.ratio * 100.0)
+                )),
+                part(tr!("Bukti", "Evidence"), words as f64 / 12.0).because(tr!(
+                    format!("{words} kata kunci di kedua klaster (penuh pada 12)"),
+                    format!("{words} keywords in both clusters (full at 12)")
+                )),
+                part("Momentum", ctx.momentum(&union)).because(ctx.momentum_why(&union)),
+            ];
             let mut evidence: Vec<EvidenceRef> = ctx.top(&both, 2).into_iter().map(|id| EvidenceRef { paper_id: id, role: "hampir menjawab", quote: None }).collect();
             for id in ctx.top(&da, 2).into_iter().chain(ctx.top(&db, 2)) {
                 if !evidence.iter().any(|e| e.paper_id == id) {

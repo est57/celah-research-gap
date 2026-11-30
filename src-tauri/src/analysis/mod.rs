@@ -10,6 +10,14 @@ pub mod conceptual;
 pub mod countries;
 pub mod country_table;
 mod cooccur;
+mod canon;
+mod kwfield;
+pub mod matrix_extract;
+pub mod review_draft;
+pub mod semantic;
+mod semantic_kmeans;
+#[cfg(test)]
+mod kwfield_tests;
 pub(crate) mod coupling;
 pub mod coupling_map;
 pub mod evolution;

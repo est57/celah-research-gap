@@ -41,6 +41,7 @@ impl Source {
 }
 
 /// Already validated search parameters.
+#[derive(Clone)]
 pub struct SearchQuery {
     pub text: String,
     pub year_from: i32,

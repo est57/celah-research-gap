@@ -2,7 +2,8 @@
 import { tk } from "../i18n";
 
 export type Decision = "include" | "exclude";
-export type ScreenStatus = "none" | "include" | "exclude" | "all";
+export type ScreenStatus = "none" | "include" | "exclude" | "all" | "ai_include" | "ai_exclude";
+export type AiSuggestion = "include" | "exclude" | "unsure" | "";
 export type Reason = "topic" | "type" | "language" | "access" | "design" | "other";
 
 export interface ScreenRow {
@@ -17,6 +18,9 @@ export interface ScreenRow {
   decision: Decision | "";
   reason: Reason | "";
   note: string;
+  /** AI suggestion and its reason; "" when none. Advice only. */
+  ai: AiSuggestion;
+  aiReason: string;
 }
 
 export interface ScreenCounts {

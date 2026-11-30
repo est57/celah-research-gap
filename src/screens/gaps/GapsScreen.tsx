@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { DataGap } from "../../components/DataGap";
 import { EmptyCollection, ScreenMessage } from "../../components/ScreenMessage";
 import { Tabs, type TabDef } from "../../components/shell/Tabs";
 import { useGaps } from "../../hooks/useGaps";
@@ -57,6 +58,7 @@ export function GapsScreen({ version, initialTab, initialIdea, onNavigate }: Pro
       <ScreenMessage>
         <strong>{t("Belum ada kandidat celah")}</strong>
         <span className="muted">{t("Butuh lebih banyak dokumen yang punya kata kunci. Tambahkan koleksi dari OpenAlex, PubMed, atau impor Scopus/WoS.")}</span>
+        <DataGap need="conceptual" />
       </ScreenMessage>
     );
   } else {

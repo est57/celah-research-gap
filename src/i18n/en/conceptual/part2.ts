@@ -26,6 +26,7 @@ export const PART2: Record<string, string> = {
   "Menghitung frekuensi kata...": "Counting word frequencies...",
   "Belum ada dokumen dengan {field}. Pilih bidang lain, atau lengkapi metadata di Koleksi.":
     "No documents with {field} yet. Choose another field, or complete the metadata in Collection.",
+  "Pakai kata judul": "Use title words",
   "{field}: kata paling sering": "{field}: most frequent words",
   "{field}: frasa paling sering": "{field}: most frequent phrases",
   "{n} teratas · angka = jumlah dokumen": "top {n} · number = document count",
@@ -78,4 +79,6 @@ export const PART2: Record<string, string> = {
   "dipakai": "keep",
   "Periksa bahwa singkatan ini memang berarti istilah itu di bidang Anda.": "Check that this abbreviation really means that term in your field.",
   "Bentuk tulisan berbeda dari istilah yang sama.": "Different spellings of the same term.",
+  "Ejaan, bentuk jamak, dan singkatan yang didefinisikan di abstrak (misalnya \"convolutional neural network (CNN)\") sudah digabung otomatis saat analisis. Saran di bawah juga sudah digabung otomatis; menerimanya membuat penggabungan itu tetap, dan Anda bisa menambah sinonim lain sendiri.":
+    "Spelling, plural forms and acronyms defined in abstracts (for example \"convolutional neural network (CNN)\") are merged automatically during analysis. The suggestions below are merged automatically too; accepting one makes it permanent, and you can add other synonyms yourself.",
 };

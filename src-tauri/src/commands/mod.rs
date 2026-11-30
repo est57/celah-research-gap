@@ -1,4 +1,5 @@
 pub mod add_works;
+pub mod ai_screen;
 pub mod analysis;
 pub mod authors;
 pub mod collection;
@@ -9,15 +10,21 @@ pub mod export_by;
 pub mod filter;
 pub mod full_names;
 pub mod idea;
+pub mod matrix;
+pub mod matrix_ai;
+pub mod meta;
 pub mod notes;
 pub mod oa;
 pub mod own_theme;
 pub mod import;
+pub mod project_files;
 pub mod projects;
 pub mod report;
 pub mod restore;
+pub mod review_draft;
 pub mod screening;
 pub mod search;
+pub mod semantic;
 pub mod settings;
 pub mod sjr;
 pub mod synonyms;
@@ -41,108 +48,47 @@ pub fn with_analysis<T>(state: &AppState, f: impl FnOnce(&Connection) -> AppResu
 pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
         search::search_sources,
-        workflow::workflow_status,
-        workflow::set_workflow_mark,
-        projects::list_projects,
-        projects::create_project,
-        projects::rename_project,
-        projects::delete_project,
-        projects::switch_project,
-        collection::list_papers,
-        collection::collection_stats,
-        collection::metadata_quality,
-        collection::quick_search,
-        collection::delete_papers,
-        collection::delete_origin,
-        duplicates::duplicates,
-        duplicates::merge_duplicate,
-        duplicates::dismiss_duplicate,
-        filter::filter_options,
-        filter::preview_filter,
-        filter::set_collection_filter,
-        analysis::overview,
-        analysis::sources_authors,
-        analysis::conceptual,
-        analysis::evolution,
-        analysis::factorial,
-        analysis::words,
-        analysis::rpys,
-        analysis::top_refs,
-        analysis::cited_entities,
-        analysis::coupling_map,
+        ai_screen::screening_criteria, ai_screen::ai_screen_suggest, matrix_ai::matrix_ai_pending, matrix_ai::ai_fill_matrix,
+        semantic::embeddings_pending, semantic::embed_documents, semantic::semantic_topics, semantic::name_semantic_topics,
+        review_draft::topic_review_draft,
+        workflow::workflow_status, workflow::set_workflow_mark,
+        projects::list_projects, projects::create_project, projects::rename_project, projects::delete_project,
+        projects::switch_project, project_files::export_project, project_files::import_project,
+        collection::list_papers, collection::collection_stats, collection::metadata_quality, collection::quick_search,
+        collection::delete_papers, collection::delete_origin,
+        duplicates::duplicates, duplicates::merge_duplicate, duplicates::dismiss_duplicate,
+        filter::filter_options, filter::preview_filter, filter::set_collection_filter,
+        analysis::overview, analysis::sources_authors, analysis::conceptual, analysis::evolution, analysis::factorial,
+        analysis::words, analysis::rpys, analysis::top_refs, analysis::cited_entities, analysis::coupling_map,
         add_works::add_works_by_doi,
-        analysis::historiograph,
-        analysis::cited,
-        analysis::three_field,
-        analysis::sources_detail,
+        analysis::historiograph, analysis::cited, analysis::three_field, analysis::sources_detail,
         analysis::author_table,
-        authors::author_names,
-        authors::merge_authors,
-        authors::split_author,
-        synonyms::keyword_synonyms,
-        synonyms::merge_keywords,
-        synonyms::remove_synonym,
-        analysis::affiliations,
-        analysis::country_table,
-        analysis::structure,
-        analysis::countries,
-        analysis::gaps,
-        analysis::set_gap_review,
-        analysis::gap_history,
+        authors::author_names, authors::merge_authors, authors::split_author,
+        synonyms::keyword_synonyms, synonyms::merge_keywords, synonyms::remove_synonym,
+        analysis::affiliations, analysis::country_table, analysis::structure, analysis::countries, analysis::gaps,
+        analysis::set_gap_review, analysis::gap_history,
         verify::verify_gaps,
-        idea::test_idea,
-        idea::check_idea,
-        idea::save_idea,
-        idea::saved_ideas,
-        idea::remove_idea,
-        enrich::references_pending,
-        enrich::complete_references,
-        text_refs::text_references_pending,
-        text_refs::complete_text_references,
-        sjr::import_sjr,
-        sjr::clear_sjr,
-        sjr::quartiles,
-        sjr::journal_targets,
-        report::report,
-        report::export_report,
-        report::report_summary,
-        report::export_summary,
+        idea::test_idea, idea::check_idea, idea::save_idea, idea::saved_ideas, idea::remove_idea,
+        enrich::references_pending, enrich::complete_references,
+        meta::metadata_pending, meta::complete_metadata,
+        matrix::literature_matrix, matrix::save_matrix_cell, matrix::export_matrix,
+        text_refs::text_references_pending, text_refs::complete_text_references,
+        sjr::import_sjr, sjr::clear_sjr, sjr::quartiles, sjr::journal_targets,
+        report::report, report::export_report, report::report_summary, report::export_summary,
         export::export_collection,
-        export_by::export_documents_of,
-        export_by::export_network,
-        notes::document_detail,
-        notes::save_document_note,
-        notes::document_tags,
+        export_by::export_documents_of, export_by::export_network,
+        notes::document_detail, notes::save_document_note, notes::document_tags,
         sjr::gap_collaborators,
-        full_names::author_names_pending,
-        full_names::complete_author_names,
-        own_theme::import_own_theme,
-        own_theme::own_themes,
-        own_theme::delete_own_theme,
-        export::backup_database,
-        export::save_image,
-        restore::choose_backup,
-        restore::cancel_restore,
-        restore::restore_backup,
+        full_names::author_names_pending, full_names::complete_author_names,
+        own_theme::import_own_theme, own_theme::own_themes, own_theme::delete_own_theme,
+        export::backup_database, export::save_image,
+        restore::choose_backup, restore::cancel_restore, restore::restore_backup,
         import::import_file,
-        screening::screening_page,
-        screening::set_screening,
-        screening::prisma_flow,
-        oa::open_access_status,
-        oa::find_open_access,
-        oa::document_links,
-        oa::open_document,
-        watch::save_watch,
-        watch::list_watches,
-        watch::delete_watch,
-        watch::watch_hits,
-        watch::run_watch,
-        settings::api_key_status,
-        settings::set_api_key,
-        settings::clear_api_key,
-        settings::app_info,
-        update::check_update,
-        update::install_update,
+        screening::screening_page, screening::set_screening, screening::prisma_flow,
+        oa::open_access_status, oa::find_open_access, oa::document_links, oa::open_document,
+        watch::save_watch, watch::list_watches, watch::delete_watch, watch::watch_hits, watch::run_watch, watch::set_watch_auto,
+        settings::api_key_status, settings::set_api_key, settings::clear_api_key, settings::app_info,
+        update::check_update, update::install_update,
         crate::lang::set_language
     ]
 }

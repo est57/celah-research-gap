@@ -112,3 +112,14 @@
   background: var(--gap-soft);
   color: var(--gap-ink);
 }
+
+.score-part {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.score-why {
+  font-size: 11px;
+  line-height: 1.45;
+}

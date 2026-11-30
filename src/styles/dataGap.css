@@ -1,0 +1,16 @@
+/* Diagnosis under an empty analysis: counts, one completing action, its result. */
+.data-gap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-faint);
+  font-size: 12.5px;
+}
+
+.data-gap .muted {
+  font-size: 12px;
+  line-height: 1.45;
+}

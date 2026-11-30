@@ -5,9 +5,11 @@ import { formatInt, formatPct } from "../../lib/format";
 import { REASON_LABEL, type Reason, type ScreenStatus } from "../../lib/screeningTypes";
 import { NumText } from "./NumText";
 import { ScreenCard } from "./ScreenCard";
+import { AiScreenPanel } from "./AiScreenPanel";
 import { useDocLinks } from "../../hooks/useDocLinks";
 
 const STATUSES: ScreenStatus[] = ["none", "include", "exclude", "all"];
+const AI_STATUSES: ScreenStatus[] = ["ai_include", "ai_exclude"];
 
 /** Title and abstract screening: Include or Exclude each document, with a reason for exclusions. */
 export function ScreeningView({ onChanged }: { onChanged: () => void }) {
@@ -15,12 +17,12 @@ export function ScreeningView({ onChanged }: { onChanged: () => void }) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const [reason, setReason] = useState<Reason>("topic");
-  const { data, error, loading, decide, sample } = useScreening(status, query, page, onChanged);
+  const { data, error, loading, decide, sample, reload } = useScreening(status, query, page, onChanged);
   const links = useDocLinks(data.items.map((r) => r.id));
   const c = data.counts;
   const total = c.unscreened + c.included + c.excluded;
-  const count: Record<ScreenStatus, number> = { none: c.unscreened, include: c.included, exclude: c.excluded, all: total };
-  const label: Record<ScreenStatus, string> = { none: t("Belum disaring"), include: t("Masuk"), exclude: t("Keluar"), all: t("Semua") };
+  const count: Partial<Record<ScreenStatus, number>> = { none: c.unscreened, include: c.included, exclude: c.excluded, all: total };
+  const label: Record<ScreenStatus, string> = { none: t("Belum disaring"), include: t("Masuk"), exclude: t("Keluar"), all: t("Semua"), ai_include: t("AI: masuk"), ai_exclude: t("AI: keluar") };
   const pages = Math.max(1, Math.ceil(data.total / SCREEN_PAGE));
   const pick = (s: ScreenStatus) => (setStatus(s), setPage(0));
 
@@ -39,12 +41,16 @@ export function ScreeningView({ onChanged }: { onChanged: () => void }) {
           <span className="scr-progress" aria-hidden="true"><span style={{ width: formatPct(total - c.unscreened, total).replace(",", ".") }} /></span>
         </div>
       </section>
+      <AiScreenPanel onDone={reload} />
       <div className="scr-toolbar">
         <div className="opt-seg scr-status" role="group" aria-label={t("Status skrining")}>
           {STATUSES.map((s) => (
             <button key={s} type="button" aria-pressed={status === s} onClick={() => pick(s)}>
-              {label[s]} <span className="num">{formatInt(count[s])}</span>
+              {label[s]} <span className="num">{formatInt(count[s] ?? 0)}</span>
             </button>
+          ))}
+          {AI_STATUSES.map((s) => (
+            <button key={s} type="button" aria-pressed={status === s} onClick={() => pick(s)} title={t("Belum disaring, dengan saran AI ini")}>{label[s]}</button>
           ))}
         </div>
         <input className="input scr-search" type="search" maxLength={200} value={query} placeholder={t("Cari judul, abstrak, kata kunci")}
@@ -68,7 +74,11 @@ export function ScreeningView({ onChanged }: { onChanged: () => void }) {
       </ul>
       {data.items.length > 0 ? (
         <div className="scr-pager">
-          {status === "none" ? (
+          {status === "ai_include" || status === "ai_exclude" ? (
+            <button type="button" className="btn" onClick={() => void decide(data.items.map((r) => r.id), status === "ai_include" ? "include" : "exclude", "topic")}>
+              {t("Ikuti saran AI untuk halaman ini ({n})", { n: formatInt(data.items.length) })}
+            </button>
+          ) : status === "none" ? (
             <button type="button" className="btn" onClick={() => void decide(data.items.map((r) => r.id), "include")}>
               {t("Masukkan semua di halaman ini ({n})", { n: formatInt(data.items.length) })}
             </button>

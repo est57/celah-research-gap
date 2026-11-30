@@ -121,9 +121,13 @@ CREATE TABLE gap_check_papers (
 use super::schema_late::{V10, V11, V12, V13, V14, V15, V16, V7, V8, V9};
 use super::schema_oa::V18;
 use super::schema_screening::V17;
+use super::schema_ai::V25;
+use super::schema_auto::V26;
+use super::schema_matrix::V24;
+use super::schema_meta::V23;
 use super::schema_mine::V22;
 use super::schema_names::V21;
 use super::schema_notes::V20;
 use super::schema_watch::V19;
 
-pub const MIGRATIONS: [&str; 22] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22];
+pub const MIGRATIONS: [&str; 26] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26];

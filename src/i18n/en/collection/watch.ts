@@ -30,4 +30,13 @@ export const WATCH: Record<string, string> = {
   "Pantauan adalah pencarian yang disimpan. Jalankan lagi kapan saja: dokumen yang sudah ada di koleksi dilewati, jadi yang ditambahkan adalah terbitan baru sejak terakhir dicek. Buat pantauan dari tombol Simpan sebagai pantauan di tab Koleksi.":
     "A monitor is a saved search. Run it again any time: documents already in the collection are skipped, so what it adds is new since the last check. Create one with the Save as monitor button in the Collection tab.",
   "Belum ada pantauan. Isi pencarian di tab Koleksi, lalu klik Simpan sebagai pantauan.": "No monitors yet. Fill in a search in the Collection tab, then click Save as monitor.",
+  "Satu kueri ke ketiganya sekaligus; duplikat antarsumber digabung menjadi satu dokumen": "One query to all three at once; duplicates across sources merge into one document",
+  "Pilih gabungan OpenAlex + PubMed + Scopus": "Choose combined OpenAlex + PubMed + Scopus",
+  "Gabungan: {fetched} rekaman dari {n} sumber menjadi {inserted} dokumen baru; {duplicates} duplikat digabung.": "Combined: {fetched} records from {n} sources became {inserted} new documents; {duplicates} duplicates merged.",
+  "Manual": "Manual",
+  "Otomatis setiap hari": "Automatic, daily",
+  "Otomatis setiap minggu": "Automatic, weekly",
+  "Berjalan sendiri selama Celah terbuka, lalu memberi notifikasi bila ada paper baru": "Runs by itself while Celah is open and notifies you of new papers",
+  "Jadwal pantauan": "Monitor schedule",
+  "{n} paper baru dari pantauan otomatis": "{n} new papers from automatic monitors",
 };

@@ -62,10 +62,21 @@ pub fn watch_hits(state: State<'_, AppState>, id: i64) -> AppResult<Vec<Hit>> {
     watches::hits(&conn, id, 200)
 }
 
-/// Runs the saved search again, from its first year to this year. Papers already in the
-/// collection are skipped as duplicates, so what it adds is what appeared since.
+/// 0 (only when asked), 1 (daily) or 7 (weekly); checked in `watches::set_auto`.
+#[tauri::command(async)]
+pub fn set_watch_auto(state: State<'_, AppState>, id: i64, days: i64) -> AppResult<bool> {
+    let conn = state.db.lock().map_err(|_| AppError::Internal)?;
+    watches::set_auto(&conn, id, days)
+}
+
 #[tauri::command]
 pub async fn run_watch(state: State<'_, AppState>, id: i64) -> AppResult<WatchRun> {
+    run(state.inner(), id).await
+}
+
+/// Runs the saved search again, from its first year to this year. Papers already in the
+/// collection are skipped as duplicates, so what it adds is what appeared since.
+pub async fn run(state: &AppState, id: i64) -> AppResult<WatchRun> {
     let (watch, year) = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
         let watch = watches::get(&conn, id)?.ok_or_else(|| AppError::Invalid(tr!("pantauan tidak ditemukan", "monitor not found").into()))?;
@@ -80,7 +91,7 @@ pub async fn run_watch(state: State<'_, AppState>, id: i64) -> AppResult<WatchRu
     };
     let (mut added, mut fetched, mut errors) = (Vec::new(), 0, Vec::new());
     for source in validate::sources(&watch.sources)? {
-        match run_source(state.inner(), source, &query).await {
+        match run_source(state, source, &query).await {
             Ok((n, _, _, ids)) => {
                 fetched += n;
                 added.extend(ids);

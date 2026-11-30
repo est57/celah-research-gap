@@ -3,6 +3,7 @@ import { formatDecimal } from "../../lib/format";
 import { t } from "../../i18n";
 import type { Gap, ReviewStatus } from "../../lib/gapTypes";
 import { statusLabel } from "./labels";
+import { ScoreBreakdown } from "./ScoreBreakdown";
 
 interface Props {
   gap: Gap;
@@ -28,16 +29,7 @@ export function ReviewPanel({ gap, saveError, verifying, onReview, onVerify }: P
   return (
     <aside className="inspector gap-inspector" aria-label={t("Skor dan review")}>
       <div className="ph">{t("Skor celah")}<span className="num score-big">{formatDecimal(gap.score, 2)}</span></div>
-      <div className="score-parts">
-        {gap.parts.map((p) => (
-          <div key={p.label} className="score-row">
-            <span>{p.label}</span>
-            <span className="score-track"><span style={{ width: `${p.value * 100}%` }} /></span>
-            <span className="num">{formatDecimal(p.value, 2)}</span>
-          </div>
-        ))}
-        <p className="muted score-note">{t("Kebaruan: seberapa jarang dibahas. Bukti: banyaknya data pendukung. Momentum: seberapa baru dokumennya dibanding koleksi.")}</p>
-      </div>
+      <ScoreBreakdown gap={gap} />
       <div className="ph">{t("Review")}</div>
       <div className="review-box">
         <div className="segmented" role="group" aria-label={t("Status review")}>

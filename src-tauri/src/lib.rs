@@ -30,6 +30,11 @@ mod live_rpys;
 mod live_scale;
 #[cfg(test)]
 mod live_words;
+#[cfg(test)]
+mod live_e2e;
+#[cfg(test)]
+mod live_ai;
+mod openai;
 mod openalex;
 mod projects;
 mod report;
@@ -42,6 +47,7 @@ mod text;
 mod unpaywall;
 mod validate;
 mod verify;
+mod watch_auto;
 
 use std::sync::Mutex;
 use tauri::Manager;
@@ -69,6 +75,8 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         // Opens document links from Rust (commands::oa) only; no opener permission is granted.
         .plugin(tauri_plugin_opener::init())
+        // Notifications are raised from Rust (watch_auto) only; no permission is granted to the frontend.
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
@@ -90,6 +98,7 @@ pub fn run() {
                 pending_restore: Mutex::new(None),
                 http,
             });
+            watch_auto::start(app.handle().clone());
             Ok(())
         })
         .invoke_handler(commands::handler())

@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import type { ApiKeyState } from "../../hooks/useApiKey";
 import { t } from "../../i18n";
 
-const KEY_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
+const KEY_PATTERN = /^[A-Za-z0-9_-]{8,256}$/;
 
 interface Props {
   api: ApiKeyState;
@@ -25,7 +25,7 @@ export function ApiKeyPanel({ api, id, title, host, intro }: Props) {
     e.preventDefault();
     const key = value.trim();
     if (!KEY_PATTERN.test(key)) {
-      setNotice(t("Kunci harus 8 sampai 128 karakter berisi huruf, angka, '-' atau '_'."));
+      setNotice(t("Kunci harus 8 sampai 256 karakter berisi huruf, angka, '-' atau '_'."));
       return;
     }
     setNotice(null);
@@ -59,7 +59,7 @@ export function ApiKeyPanel({ api, id, title, host, intro }: Props) {
               type="password"
               autoComplete="off"
               spellCheck={false}
-              maxLength={128}
+              maxLength={256}
               value={value}
               placeholder={t("Tempel kunci API")}
               onChange={(e) => setValue(e.target.value)}

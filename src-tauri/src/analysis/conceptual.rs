@@ -46,6 +46,7 @@ pub fn field_choice(conn: &Connection, raw: &str) -> AppResult<Field> {
         "auto" => cooccur::best_field(conn),
         "author" => Ok(Field::AuthorKeywords),
         "plus" => Ok(Field::KeywordsPlus),
+        "title" => Ok(Field::TitleTerms),
         _ => Err(AppError::Invalid(crate::tr!("field kata kunci tidak dikenal", "unknown keyword field").into())),
     }
 }

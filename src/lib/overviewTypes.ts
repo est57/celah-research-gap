@@ -45,12 +45,13 @@ export interface FieldLink {
   value: number;
 }
 
-export type ThreeFieldId = "authors" | "author_keywords" | "keywords_plus" | "sources" | "countries" | "references";
+export type ThreeFieldId = "authors" | "author_keywords" | "keywords_plus" | "title_terms" | "sources" | "countries" | "references";
 
 export const THREE_FIELD_LABEL: Record<ThreeFieldId, string> = {
   authors: tk("Penulis"),
   author_keywords: tk("Kata kunci penulis"),
   keywords_plus: tk("Keywords Plus"),
+  title_terms: tk("Istilah judul & abstrak"),
   sources: tk("Sumber"),
   countries: tk("Negara"),
   references: tk("Referensi tersitasi"),

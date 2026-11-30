@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { DataGap } from "../../components/DataGap";
 import { EmptyCollection, ScreenMessage } from "../../components/ScreenMessage";
 import { Tabs, type TabDef } from "../../components/shell/Tabs";
 import { useConceptual } from "../../hooks/useConceptual";
@@ -14,12 +15,14 @@ import { EvolutionView } from "./EvolutionView";
 import { FactorialView } from "./FactorialView";
 import { SynonymsView } from "./SynonymsView";
 import { WordsView } from "./WordsView";
+import { SemanticView } from "./SemanticView";
 
-export type ConceptualTab = "map" | "words" | "network" | "evolution" | "factorial" | "synonyms";
+export type ConceptualTab = "map" | "semantic" | "words" | "network" | "evolution" | "factorial" | "synonyms";
 type TabId = ConceptualTab;
 
 const TABS: TabDef<TabId>[] = [
   { id: "map", label: tk("Peta tematik & tren") },
+  { id: "semantic", label: tk("Topik semantik") },
   { id: "words", label: tk("Analisis kata") },
   { id: "network", label: tk("Jaringan ko-kemunculan") },
   { id: "evolution", label: tk("Evolusi tematik") },
@@ -48,7 +51,7 @@ export function ConceptualScreen({ version, initialTab = "map", onDataChanged }:
   else if (!data) main = <ScreenMessage>{loading ? t("Menyusun peta tematik...") : ""}</ScreenMessage>;
   else if (data.documents === 0) main = <EmptyCollection />;
   else if (themes.length === 0) {
-    main = <ScreenMessage>{t("Belum ada tema yang memenuhi syarat. Coba turunkan frekuensi minimum tema, atau pilih field kata kunci lain.")}</ScreenMessage>;
+    main = <ScreenMessage>{t("Belum ada tema yang memenuhi syarat. Coba turunkan frekuensi minimum tema, atau pilih field kata kunci lain.")} <DataGap need="conceptual" /></ScreenMessage>;
   } else {
     main = (
       <div className="conceptual-main">
@@ -77,7 +80,8 @@ export function ConceptualScreen({ version, initialTab = "map", onDataChanged }:
     return (
       <>
         {tabs}
-        {tab === "words" ? <WordsView version={version} />
+        {tab === "semantic" ? <SemanticView version={version} />
+          : tab === "words" ? <WordsView version={version} />
           : tab === "network" ? <NetworkView version={version} unit="keywords" />
           : tab === "evolution" ? <EvolutionView version={version} />
           : tab === "synonyms" ? <SynonymsView version={version} onDataChanged={onDataChanged} /> : <FactorialView version={version} />}

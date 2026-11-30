@@ -8,9 +8,11 @@ interface Props {
   analyzed: number | null;
   sources: string[];
   keyConfigured: boolean;
+  /** Background work in progress or just finished, such as completing metadata. */
+  note?: string | null;
 }
 
-export function StatusBar({ total, analyzed, sources, keyConfigured }: Props) {
+export function StatusBar({ total, analyzed, sources, keyConfigured, note }: Props) {
   const desktop = isDesktop();
   return (
     <footer className="statusbar">
@@ -35,6 +37,7 @@ export function StatusBar({ total, analyzed, sources, keyConfigured }: Props) {
       <span className="wide-only">
         {keyConfigured ? t("OpenAlex: kunci API aktif") : t("OpenAlex: kuota bersama")}
       </span>
+      {note ? <span className="status-note" role="status">{note}</span> : null}
       <span className="num" style={{ marginLeft: "auto" }}>
         v0.1
       </span>

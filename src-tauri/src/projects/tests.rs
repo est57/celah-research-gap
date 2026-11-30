@@ -62,3 +62,21 @@ fn deletes_the_main_and_the_last_project_with_a_copy_kept() {
     assert_eq!(std::fs::read_dir(dir.join(remove::TRASH)).unwrap().count(), 3, "only the newest copies are kept");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn imports_a_project_file_from_another_computer() {
+    let dir = temp_dir("import");
+    let mut r = load(&dir);
+    let source = dir.join("dari-laptop.celah");
+    {
+        let mut conn = db::open(&source).unwrap();
+        let p = crate::db::papers::NewPaper { ext_id: "x:1".into(), title: "Cough audio".into(), ..Default::default() };
+        crate::db::insert::insert_many(&mut conn, &[p], "Test").unwrap();
+    }
+    let id = create_from(&dir, &mut r, "dari laptop", Some(&source)).unwrap();
+    let info = list(&dir, &r);
+    assert_eq!(info.iter().find(|p| p.id == id).map(|p| p.documents), Some(1));
+    assert!(create_from(&dir, &mut r, "rusak", Some(&dir.join("tidak-ada.celah"))).is_err());
+    assert!(!path_of(&dir, "rusak").unwrap().exists(), "a failed import leaves no file behind");
+    let _ = std::fs::remove_dir_all(&dir);
+}

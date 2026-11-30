@@ -16,13 +16,16 @@ fn checked<'a>(kind: &str, format: &str, keys: &'a [String]) -> AppResult<(&'sta
     let column = match kind {
         "authors" => "SELECT DISTINCT paper_id FROM paper_authors WHERE name_key IN",
         "countries" => "SELECT DISTINCT paper_id FROM paper_countries WHERE code IN",
+        // The supporting documents of a gap, by paper id.
+        "papers" => "SELECT id FROM papers WHERE id IN",
         _ => return Err(AppError::Invalid(tr!("jenis ekspor tidak dikenal", "unknown export kind").into())),
     };
     if !matches!(format, "bibtex" | "ris") {
         return Err(AppError::Invalid(tr!("format ekspor tidak dikenal", "unknown export format").into()));
     }
     let bad = |k: &String| k.is_empty() || k.chars().count() > 200 || k.chars().any(char::is_control)
-        || (kind == "countries" && !(k.len() == 2 && k.bytes().all(|b| b.is_ascii_uppercase())));
+        || (kind == "countries" && !(k.len() == 2 && k.bytes().all(|b| b.is_ascii_uppercase())))
+        || (kind == "papers" && !(k.len() <= 18 && k.bytes().all(|b| b.is_ascii_digit())));
     if keys.is_empty() || keys.len() > MAX_KEYS || keys.iter().any(bad) {
         return Err(AppError::Invalid(tr!("pilih 1 sampai 500 baris yang valid", "choose 1 to 500 valid rows").into()));
     }
@@ -39,7 +42,8 @@ fn ids(conn: &Connection, select: &str, keys: &[String]) -> AppResult<Vec<i64>> 
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-/// `kind` is "authors" (name keys) or "countries" (ISO codes); `format` is "bibtex" or "ris".
+/// `kind` is "authors" (name keys), "countries" (ISO codes) or "papers" (document ids);
+/// `format` is "bibtex" or "ris".
 #[tauri::command(async)]
 pub fn export_documents_of(app: AppHandle, state: State<'_, AppState>, kind: String, format: String, keys: Vec<String>) -> AppResult<Option<Saved>> {
     let (select, keys) = checked(&kind, &format, &keys)?;
@@ -50,6 +54,8 @@ pub fn export_documents_of(app: AppHandle, state: State<'_, AppState>, kind: Str
     let stem = match (kind.as_str(), crate::lang::english()) {
         ("authors", false) => "celah-dokumen-penulis",
         ("authors", true) => "celah-author-documents",
+        ("papers", false) => "celah-bukti-celah",
+        ("papers", true) => "celah-gap-evidence",
         (_, false) => "celah-dokumen-negara",
         (_, true) => "celah-country-documents",
     };
@@ -97,5 +103,10 @@ mod tests {
         assert!(checked("journals", "ris", &keys).is_err());
         assert!(checked("authors", "csv", &keys).is_err());
         assert!(checked("authors", "ris", &[]).is_err());
+        let first: i64 = conn.query_row("SELECT MIN(id) FROM papers", [], |r| r.get(0)).unwrap();
+        let one = vec![first.to_string()];
+        let (sel, k) = checked("papers", "ris", &one).unwrap();
+        assert_eq!(ids(&conn, sel, k).unwrap(), vec![first]);
+        assert!(checked("papers", "ris", &["1 OR 1=1".to_string()]).is_err());
     }
 }

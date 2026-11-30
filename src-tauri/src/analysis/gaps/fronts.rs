@@ -36,12 +36,13 @@ pub fn detect(conn: &Connection, ctx: &Ctx) -> AppResult<Vec<Draft>> {
     for c in map.clusters.iter().filter(|c| c.quadrant == "niche" && c.size >= MIN_SIZE && c.impact >= MIN_IMPACT && c.id != main.id) {
         let Some(a) = c.keywords.first() else { continue };
         let b = &main.keywords[0];
-        out.push(draft(c, main, a, b, ctx.momentum_of_years(&years(conn, &c.members)?)));
+        let ys = years(conn, &c.members)?;
+        out.push(draft(c, main, a, b, ctx.momentum_of_years(&ys), ctx.momentum_why_of(&ys)));
     }
     Ok(out)
 }
 
-fn draft(c: &CouplingCluster, main: &CouplingCluster, a: &str, b: &str, momentum: f64) -> Draft {
+fn draft(c: &CouplingCluster, main: &CouplingCluster, a: &str, b: &str, momentum: f64, momentum_why: String) -> Draft {
     let mut evidence: Vec<EvidenceRef> = c.documents.iter().take(3).map(|d| EvidenceRef { paper_id: d.id, role: "mendukung", quote: None }).collect();
     evidence.extend(main.documents.iter().take(2).map(|d| EvidenceRef { paper_id: d.id, role: "konteks", quote: None }));
     Draft {
@@ -62,7 +63,17 @@ fn draft(c: &CouplingCluster, main: &CouplingCluster, a: &str, b: &str, momentum
             )
         ),
         terms: vec![a.to_string(), b.to_string()],
-        parts: vec![part(tr!("Kebaruan", "Novelty"), 1.0 - c.x), part(tr!("Bukti", "Evidence"), c.size as f64 / 10.0), part("Momentum", momentum)],
+        parts: vec![
+            part(tr!("Kebaruan", "Novelty"), 1.0 - c.x).because(tr!(
+                format!("berbagi rujukan dengan front lain lebih sedikit dari {:.0}% klaster", (1.0 - c.x) * 100.0),
+                format!("shares fewer references with other fronts than {:.0}% of the clusters", (1.0 - c.x) * 100.0)
+            )),
+            part(tr!("Bukti", "Evidence"), c.size as f64 / 10.0).because(tr!(
+                format!("{} dokumen di klaster, dampak sitasi {:.2}", c.size, c.impact),
+                format!("{} documents in the cluster, citation impact {:.2}", c.size, c.impact)
+            )),
+            part("Momentum", momentum).because(momentum_why),
+        ],
         signals: vec![Signal {
             analysis: tr!("Peta kopling", "Coupling map"),
             finding: tr!(

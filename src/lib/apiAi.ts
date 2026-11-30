@@ -1,0 +1,52 @@
+// OpenAI-backed helpers: screening suggestions and semantic topics. Keys stay in the backend.
+import { call } from "./api";
+
+export interface AiRun {
+  suggested: number;
+  remaining: number;
+  error: string | null;
+}
+
+/** Saved criteria and how many unscreened documents still have no suggestion. */
+export const screeningCriteria = () => call<[string, number]>("screening_criteria");
+/** Saves the criteria and asks for suggestions on up to 50 unscreened documents. */
+export const aiScreenSuggest = (criteria: string) => call<AiRun>("ai_screen_suggest", { criteria });
+
+export interface EmbedRun {
+  embedded: number;
+  remaining: number;
+  error: string | null;
+}
+
+export interface SemanticTopic {
+  id: number;
+  size: number;
+  terms: string[];
+  samples: { paperId: number; title: string; year: number | null }[];
+  recentShare: number;
+}
+
+export interface SemanticTopics {
+  documents: number;
+  topics: SemanticTopic[];
+  collectionRecentShare: number;
+}
+
+export interface TopicName {
+  id: number;
+  name: string;
+  summary: string;
+}
+
+export const embeddingsPending = () => call<number>("embeddings_pending");
+export const embedDocuments = () => call<EmbedRun>("embed_documents");
+export const semanticTopics = (k: number) => call<SemanticTopics>("semantic_topics", { k });
+export const nameSemanticTopics = (k: number) => call<TopicName[]>("name_semantic_topics", { k });
+
+export interface ReviewDraft {
+  paragraphs: string[];
+  references: string[];
+}
+
+/** Synthesis paragraphs for one topic, with author-year citations to collection documents. */
+export const topicReviewDraft = (k: number, topic: number) => call<ReviewDraft>("topic_review_draft", { k, topic });

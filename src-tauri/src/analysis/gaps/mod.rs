@@ -84,11 +84,19 @@ pub fn compute(conn: &Connection) -> AppResult<GapList> {
         .filter(|(_, ev)| !ev.is_empty())
         .map(|(mut d, ev)| {
             let check = checks.remove(&d.key);
-            let mut s = score(&d.parts, &weights(d.kind));
+            let w = weights(d.kind);
+            let mut s = score(&d.parts, &w);
+            let total: f64 = w.iter().sum();
+            for (p, wi) in d.parts.iter_mut().zip(w) {
+                p.weight = (wi / total * 100.0).round() / 100.0;
+            }
             // Recent papers that already cover every term lower the score, by up to half.
             if let Some(c) = &check {
                 let unanswered = 1.0 - (c.matching as f64 / ANSWERED_AT as f64).min(1.0);
-                d.parts.push(model::part(crate::tr!("Belum dijawab", "Unanswered"), unanswered));
+                d.parts.push(model::part(crate::tr!("Belum dijawab", "Unanswered"), unanswered).because(crate::tr!(
+                    format!("{} paper terbaru sudah memuat semua istilahnya; skor dikali {:.2}", c.matching, 0.5 + 0.5 * unanswered),
+                    format!("{} recent papers already contain every term; the score is multiplied by {:.2}", c.matching, 0.5 + 0.5 * unanswered)
+                )));
                 s *= 0.5 + 0.5 * unanswered;
             }
             let s = (s * 100.0).round() / 100.0;

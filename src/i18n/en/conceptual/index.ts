@@ -32,6 +32,7 @@ export const DICT: Record<string, string> = {
   "Label per tema": "Labels per theme",
   "Frek. min. tren": "Min. trend freq.",
   "Keywords Plus": "Keywords Plus",
+  "Istilah judul & abstrak": "Title & abstract terms",
   "Louvain": "Louvain",
   "Algoritma": "Algorithm",
   "Atur ulang": "Reset",

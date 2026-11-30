@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { DataGap } from "../../components/DataGap";
 import { EmptyCollection, ScreenMessage } from "../../components/ScreenMessage";
 import { useEvolution } from "../../hooks/useEvolution";
 import { QUADRANT_LABEL, type Quadrant } from "../../lib/conceptualTypes";
@@ -24,7 +25,7 @@ export function EvolutionView({ version }: { version: number }) {
   if (error) main = <ScreenMessage><span role="alert">{error}</span></ScreenMessage>;
   else if (!data) main = <ScreenMessage>{loading ? t("Menyusun peta tematik tiap periode...") : ""}</ScreenMessage>;
   else if (data.periods.length === 0) main = <EmptyCollection />;
-  else if (themes === 0) main = <ScreenMessage>{t("Belum ada tema di periode mana pun. Tambahkan dokumen yang punya kata kunci.")}</ScreenMessage>;
+  else if (themes === 0) main = <ScreenMessage>{t("Belum ada tema di periode mana pun. Tambahkan dokumen yang punya kata kunci.")} <DataGap need="conceptual" /></ScreenMessage>;
   else {
     main = (
       <div className="conceptual-main">

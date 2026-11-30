@@ -14,6 +14,8 @@ export interface Watch {
   lastRunAt: string | null;
   lastNew: number;
   totalNew: number;
+  /** Runs on its own every this many days while the app is open; 0 = only when asked. */
+  autoDays: 0 | 1 | 7;
 }
 
 export interface WatchHit {
@@ -58,4 +60,9 @@ export function watchHits(id: number): Promise<WatchHit[]> {
 
 export function runWatch(id: number): Promise<WatchRun> {
   return call<WatchRun>("run_watch", { id });
+}
+
+/** 0 (only when asked), 1 (daily) or 7 (weekly). */
+export function setWatchAuto(id: number, days: 0 | 1 | 7): Promise<boolean> {
+  return call<boolean>("set_watch_auto", { id, days });
 }

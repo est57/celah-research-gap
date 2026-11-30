@@ -22,6 +22,8 @@ pub struct Watch {
     pub last_new: i64,
     /// Documents added by every run so far that are still in the collection.
     pub total_new: i64,
+    /// Runs on its own every this many days (1 or 7); 0 means only when asked.
+    pub auto_days: i64,
 }
 
 #[derive(Serialize, Debug, PartialEq)]
@@ -50,7 +52,7 @@ pub fn create(conn: &Connection, query: &str, sources: &[Source], doc_type: Opti
 }
 
 const SELECT: &str = "SELECT w.id, w.query, w.sources, w.doc_type, w.year_from, w.max_results, w.created_at, w.last_run_at, w.last_new,
-    (SELECT COUNT(*) FROM watch_hits h WHERE h.watch_id = w.id) FROM watches w";
+    (SELECT COUNT(*) FROM watch_hits h WHERE h.watch_id = w.id), w.auto_days FROM watches w";
 
 fn row(r: &rusqlite::Row) -> rusqlite::Result<Watch> {
     let sources: String = r.get(2)?;
@@ -66,6 +68,7 @@ fn row(r: &rusqlite::Row) -> rusqlite::Result<Watch> {
         last_run_at: r.get(7)?,
         last_new: r.get(8)?,
         total_new: r.get(9)?,
+        auto_days: r.get(10)?,
     })
 }
 
@@ -81,6 +84,24 @@ pub fn get(conn: &Connection, id: i64) -> AppResult<Option<Watch>> {
 
 pub fn delete(conn: &Connection, id: i64) -> AppResult<bool> {
     Ok(conn.execute("DELETE FROM watches WHERE id = ?1", params![id])? > 0)
+}
+
+/// Sets how often a watch runs on its own: 0 (only when asked), 1 (daily) or 7 (weekly).
+pub fn set_auto(conn: &Connection, id: i64, days: i64) -> AppResult<bool> {
+    if ![0, 1, 7].contains(&days) {
+        return Err(crate::error::AppError::Invalid(crate::tr!("jadwal pantauan tidak dikenal", "unknown monitor schedule").into()));
+    }
+    Ok(conn.execute("UPDATE watches SET auto_days = ?2 WHERE id = ?1", params![id, days])? > 0)
+}
+
+/// Automatic watches whose last run is older than their interval (or that never ran).
+pub fn due(conn: &Connection) -> AppResult<Vec<i64>> {
+    let mut stmt = conn.prepare(
+        "SELECT id FROM watches WHERE auto_days > 0
+           AND (last_run_at IS NULL OR last_run_at <= datetime('now', printf('-%d days', auto_days))) ORDER BY id",
+    )?;
+    let rows = stmt.query_map([], |r| r.get(0))?;
+    Ok(rows.collect::<Result<_, _>>()?)
 }
 
 /// Records a finished run and the documents it added.

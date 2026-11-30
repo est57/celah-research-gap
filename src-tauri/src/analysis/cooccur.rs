@@ -1,33 +1,12 @@
 //! Keyword co-occurrence network over the most frequent keywords.
 
-use super::terms_with_label;
+pub use super::kwfield::{best_field, Field};
 use crate::error::AppResult;
 use rusqlite::Connection;
 use std::collections::HashMap;
 
 /// Keywords considered per document, to keep pair counts bounded.
 const MAX_TERMS_PER_DOC: usize = 60;
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Field {
-    AuthorKeywords,
-    KeywordsPlus,
-}
-
-impl Field {
-    pub fn column(self) -> &'static str {
-        match self {
-            Field::AuthorKeywords => "keywords",
-            Field::KeywordsPlus => "keywords_plus",
-        }
-    }
-    pub fn label(self) -> &'static str {
-        match self {
-            Field::AuthorKeywords => crate::tr!("Kata kunci penulis", "Author keywords"),
-            Field::KeywordsPlus => "Keywords Plus",
-        }
-    }
-}
 
 pub struct Net {
     pub labels: Vec<String>,
@@ -43,16 +22,6 @@ pub struct Net {
     pub pairs: HashMap<(usize, usize), i64>,
 }
 
-/// The field with more filled-in documents, preferring author keywords on a tie.
-pub fn best_field(conn: &Connection) -> AppResult<Field> {
-    let (de, id): (i64, i64) = conn.query_row(
-        "SELECT COUNT(NULLIF(keywords, '')), COUNT(NULLIF(keywords_plus, '')) FROM papers",
-        [],
-        |r| Ok((r.get(0)?, r.get(1)?)),
-    )?;
-    Ok(if de >= id { Field::AuthorKeywords } else { Field::KeywordsPlus })
-}
-
 pub fn build(conn: &Connection, field: Field, top: usize) -> AppResult<Net> {
     build_range(conn, field, top, None)
 }
@@ -65,20 +34,23 @@ pub fn build_range(conn: &Connection, field: Field, top: usize, years: Option<(i
     let mut stmt = conn.prepare(&format!("SELECT year, {}, id FROM papers {filter}", field.column()))?;
     let mut years = Vec::new();
     let mut paper_ids = Vec::new();
-    let mut doc_terms: Vec<Vec<String>> = Vec::new();
-    let mut count: HashMap<String, i64> = HashMap::new();
-    let mut label: HashMap<String, String> = HashMap::new();
+    let mut raw: super::canon::DocTerms = Vec::new();
     let mut rows = stmt.query(rusqlite::params![from, to])?;
     while let Some(r) = rows.next()? {
         years.push(r.get::<_, Option<i32>>(0)?);
         paper_ids.push(r.get::<_, i64>(2)?);
+        raw.push(field.terms(r.get::<_, Option<String>>(1)?.as_deref()));
+    }
+    // Spelling variants and acronyms become one keyword before anything is counted.
+    let mut doc_terms: Vec<Vec<String>> = Vec::with_capacity(raw.len());
+    let mut count: HashMap<String, i64> = HashMap::new();
+    let mut label: HashMap<String, String> = HashMap::new();
+    for terms in super::canon::merge(conn, raw)? {
         let mut keys: Vec<String> = Vec::new();
-        for (key, original) in terms_with_label(r.get::<_, Option<String>>(1)?.as_deref()) {
-            if !keys.contains(&key) && keys.len() < MAX_TERMS_PER_DOC {
-                *count.entry(key.clone()).or_default() += 1;
-                label.entry(key.clone()).or_insert(original);
-                keys.push(key);
-            }
+        for (key, original) in terms.into_iter().take(MAX_TERMS_PER_DOC) {
+            *count.entry(key.clone()).or_default() += 1;
+            label.entry(key.clone()).or_insert(original);
+            keys.push(key);
         }
         doc_terms.push(keys);
     }

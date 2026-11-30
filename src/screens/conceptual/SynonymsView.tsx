@@ -29,6 +29,9 @@ export function SynonymsView({ version, onDataChanged }: { version: number; onDa
         <p className="muted ent-note">
           {t("Kata kunci yang disatukan dihitung sebagai satu istilah di peta tematik, jaringan, evolusi, analisis faktorial, plot tiga bidang, dan pencarian celah, sehingga celah palsu antara dua sinonim hilang. Teks kata kunci asli tidak diubah.")}
         </p>
+        <p className="muted ent-note">
+          {t("Ejaan, bentuk jamak, dan singkatan yang didefinisikan di abstrak (misalnya \"convolutional neural network (CNN)\") sudah digabung otomatis saat analisis. Saran di bawah juga sudah digabung otomatis; menerimanya membuat penggabungan itu tetap, dan Anda bisa menambah sinonim lain sendiri.")}
+        </p>
         {actionError ? <p className="delete-error ent-note" role="alert">{actionError}</p> : null}
         <ul className="name-list">
           {shown.map((s) => <SynonymCard key={s.terms.map((x) => x.label).join("|")} s={s} busy={busy} onMerge={(l, target) => void merge(l, target)} />)}

@@ -1,0 +1,43 @@
+/* AI screening: criteria panel and the suggestion line on each card. */
+.ai-screen-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+
+.ai-screen-body textarea {
+  width: 100%;
+  resize: vertical;
+  font-size: 12.5px;
+}
+
+.ai-screen-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.scr-ai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--accent);
+  background: var(--sunken);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.scr-ai[data-ai="exclude"] {
+  border-left-color: var(--bad);
+}
+
+.scr-ai[data-ai="unsure"] {
+  border-left-color: var(--warn);
+}
+
+.scr-ai-pill {
+  font-weight: 600;
+}

@@ -3,7 +3,7 @@ import { READINESS_LABEL, readiness, type MetadataQuality } from "../../lib/qual
 import { t, tk } from "../../i18n";
 
 const HINTS: Record<string, string> = {
-  conceptual: tk("Butuh kata kunci penulis atau Keywords Plus. Ekspor Scopus, Web of Science, dan PubMed (MeSH) biasanya paling lengkap."),
+  conceptual: tk("Butuh kata kunci penulis atau Keywords Plus. Ekspor Scopus, Web of Science, dan PubMed (MeSH) biasanya paling lengkap. Tanpa kata kunci, Celah memakai istilah judul dan abstrak, hasilnya lebih kasar."),
   intellectual: tk("Butuh teks daftar referensi. OpenAlex dan Semantic Scholar hanya memberi jumlahnya, jadi impor ekspor Scopus/WoS yang menyertakan referensi, atau tambahkan dari Crossref dan PubMed."),
   historiograph: tk("Butuh daftar rujukan. Buka Intelektual > Historiograf lalu jalankan Lengkapi rujukan & institusi dari OpenAlex untuk dokumen yang punya ID OpenAlex atau DOI."),
   social: tk("Hanya dokumen dengan lebih dari satu penulis yang membentuk jaringan kolaborasi."),

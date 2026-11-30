@@ -24,6 +24,7 @@ export function FactorialSide({ params, data, focus, onParams, onFocus }: Props)
             <option value="auto">{t("Otomatis")}</option>
             <option value="author">{t("Kata kunci penulis")}</option>
             <option value="plus">{t("Keywords Plus")}</option>
+            <option value="title">{t("Istilah judul & abstrak")}</option>
           </select>
         </div>
         <div className="param-row">

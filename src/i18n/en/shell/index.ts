@@ -128,6 +128,7 @@ export const DICT: Record<string, string> = {
   "Tentang Celah": "About Celah",
   "Kata kunci penulis": "Author keywords",
   "Keywords Plus": "Keywords Plus",
+  "Istilah judul & abstrak": "Title & abstract terms",
   "Negara": "Countries",
   "Referensi tersitasi": "Cited references",
   "Judul": "Title",

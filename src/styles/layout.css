@@ -107,3 +107,10 @@
     display: none;
   }
 }
+
+.statusbar .status-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--accent);
+}

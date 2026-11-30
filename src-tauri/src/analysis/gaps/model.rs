@@ -35,6 +35,17 @@ pub struct ScorePart {
     pub label: &'static str,
     /// 0..1
     pub value: f64,
+    /// The numbers behind the value, in words.
+    pub why: String,
+    /// Share of the score this part carries (0..1); 0 for a multiplier such as "Unanswered".
+    pub weight: f64,
+}
+
+impl ScorePart {
+    pub fn because(mut self, why: String) -> Self {
+        self.why = why;
+        self
+    }
 }
 
 /// A supporting document, before its details are loaded.
@@ -115,5 +126,5 @@ pub fn slug(text: &str) -> String {
 }
 
 pub fn part(label: &'static str, value: f64) -> ScorePart {
-    ScorePart { label, value: (value.clamp(0.0, 1.0) * 100.0).round() / 100.0 }
+    ScorePart { label, value: (value.clamp(0.0, 1.0) * 100.0).round() / 100.0, why: String::new(), weight: 0.0 }
 }

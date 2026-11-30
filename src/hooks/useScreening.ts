@@ -12,7 +12,9 @@ const sample = import.meta.env.DEV ? () => import("../dev/sampleScreening").then
 /** The preview keeps decisions in memory so the screen can be tried without the backend. */
 function local(rows: ScreenRow[], status: ScreenStatus, query: string, page: number): ScreenPage {
   const q = query.trim().toLowerCase();
-  const hit = rows.filter((r) => (status === "all" || (status === "none" ? r.decision === "" : r.decision === status)) && (!q || r.title.toLowerCase().includes(q)));
+  const fits = (r: ScreenRow) => status === "all" || (status === "none" ? r.decision === ""
+    : status === "ai_include" ? !r.decision && r.ai === "include" : status === "ai_exclude" ? !r.decision && r.ai === "exclude" : r.decision === status);
+  const hit = rows.filter((r) => fits(r) && (!q || r.title.toLowerCase().includes(q)));
   const counts = { unscreened: rows.filter((r) => !r.decision).length, included: rows.filter((r) => r.decision === "include").length, excluded: rows.filter((r) => r.decision === "exclude").length };
   return { items: hit.slice(page * SCREEN_PAGE, (page + 1) * SCREEN_PAGE), total: hit.length, counts };
 }
@@ -57,5 +59,5 @@ export function useScreening(status: ScreenStatus, query: string, page: number, 
       setError(e instanceof Error ? e.message : String(e));
     }
   };
-  return { data, error, loading, decide, sample: !desktop };
+  return { data, error, loading, decide, sample: !desktop, reload: () => setVersion((v) => v + 1) };
 }

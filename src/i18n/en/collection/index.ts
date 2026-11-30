@@ -24,7 +24,7 @@ export const DICT: Record<string, string> = {
   "Biomedis, termasuk pra-cetak dan jumlah sitasi": "Biomedicine, including preprints and citation counts",
   "Bukan duplikat": "Not a duplicate",
   "Butuh daftar rujukan. Buka Intelektual > Historiograf lalu jalankan Lengkapi rujukan & institusi dari OpenAlex untuk dokumen yang punya ID OpenAlex atau DOI.": "Needs reference lists. Open Intellectual > Historiograph and run Complete references & institutions from OpenAlex for documents with an OpenAlex ID or DOI.",
-  "Butuh kata kunci penulis atau Keywords Plus. Ekspor Scopus, Web of Science, dan PubMed (MeSH) biasanya paling lengkap.": "Needs author keywords or Keywords Plus. Scopus, Web of Science and PubMed (MeSH) exports are usually the most complete.",
+  "Butuh kata kunci penulis atau Keywords Plus. Ekspor Scopus, Web of Science, dan PubMed (MeSH) biasanya paling lengkap. Tanpa kata kunci, Celah memakai istilah judul dan abstrak, hasilnya lebih kasar.": "Needs author keywords or Keywords Plus. Scopus, Web of Science and PubMed (MeSH) exports are usually the most complete. Without keywords, Celah uses title and abstract terms, with coarser results.",
   "Butuh teks daftar referensi. OpenAlex dan Semantic Scholar hanya memberi jumlahnya, jadi impor ekspor Scopus/WoS yang menyertakan referensi, atau tambahkan dari Crossref dan PubMed.": "Needs the text of reference lists. OpenAlex and Semantic Scholar only give their count, so import a Scopus/WoS export that includes references, or add them from Crossref and PubMed.",
   "Cadangan database": "Database backup",
   "Cadangan tersimpan di {file}.": "Backup saved to {file}.",

@@ -71,7 +71,18 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
         .into_iter()
         .map(|(i, j, observed, expected, ratio)| {
             let union: Vec<usize> = net.docs[i].iter().chain(&net.docs[j]).copied().collect();
-            let parts = vec![part(tr!("Kebaruan", "Novelty"), 1.0 - ratio), part(tr!("Bukti", "Evidence"), expected / 10.0), part("Momentum", ctx.momentum(&union))];
+            let (fa, fb) = (net.freq[i], net.freq[j]);
+            let parts = vec![
+                part(tr!("Kebaruan", "Novelty"), 1.0 - ratio).because(tr!(
+                    format!("muncul bersama {observed} kali, padahal diharapkan sekitar {expected:.1}"),
+                    format!("appear together {observed} times, against about {expected:.1} expected")
+                )),
+                part(tr!("Bukti", "Evidence"), expected / 10.0).because(tr!(
+                    format!("kedua istilah sering dibahas: {fa} dan {fb} dokumen"),
+                    format!("both terms are common: {fa} and {fb} documents")
+                )),
+                part("Momentum", ctx.momentum(&union)).because(ctx.momentum_why(&union)),
+            ];
             let s = score(&parts, &[0.5, 0.25, 0.25]);
             (s, draft(ctx, i, j, observed, expected, parts), i, j)
         })

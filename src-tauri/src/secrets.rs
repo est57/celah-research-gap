@@ -21,6 +21,8 @@ pub enum Service {
     Scopus,
     /// Elsevier institutional token, for Scopus access from outside the campus network.
     ScopusToken,
+    /// OpenAI API key, for AI screening suggestions and semantic topics.
+    Openai,
 }
 
 impl Service {
@@ -32,6 +34,7 @@ impl Service {
             Service::Unpaywall => "unpaywall-email",
             Service::Scopus => "scopus-api-key",
             Service::ScopusToken => "scopus-insttoken",
+            Service::Openai => "openai-api-key",
         }
     }
 }

@@ -35,6 +35,21 @@ impl Ctx {
         (self.recent_share(docs) / self.collection_recent.max(0.05)).min(2.0) / 2.0
     }
 
+    /// The momentum in words: recent share of these documents against the collection.
+    pub fn momentum_why(&self, docs: &[usize]) -> String {
+        let years: Vec<i32> = docs.iter().filter_map(|&d| self.net.years[d]).collect();
+        self.momentum_why_of(&years)
+    }
+
+    pub fn momentum_why_of(&self, years: &[i32]) -> String {
+        let (from, to) = (self.current_year - RECENT_YEARS, self.current_year - 1);
+        let (own, all) = (pct(self.recent_share_of(years)), pct(self.collection_recent));
+        crate::tr!(
+            format!("{own} dokumennya terbit {from}-{to}, koleksi secara umum {all}"),
+            format!("{own} of its documents appeared in {from}-{to}, against {all} for the collection")
+        )
+    }
+
     /// As `momentum`, for documents given by their publication years.
     pub fn momentum_of_years(&self, years: &[i32]) -> f64 {
         (self.recent_share_of(years) / self.collection_recent.max(0.05)).min(2.0) / 2.0
@@ -51,4 +66,8 @@ impl Ctx {
         list.sort_by(|&a, &b| self.net.years[b].cmp(&self.net.years[a]));
         list.into_iter().take(n).map(|d| self.net.paper_ids[d]).collect()
     }
+}
+
+fn pct(share: f64) -> String {
+    format!("{}%", (share * 100.0).round())
 }

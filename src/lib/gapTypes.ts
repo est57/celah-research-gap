@@ -15,6 +15,10 @@ export interface GapSignal {
 export interface ScorePart {
   label: string;
   value: number;
+  /** The numbers behind the value, in words. */
+  why: string;
+  /** Share of the score this part carries; 0 for a multiplier. */
+  weight: number;
 }
 
 export interface GapEvidence {

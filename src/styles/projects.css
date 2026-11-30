@@ -132,3 +132,12 @@
   font-size: 12px;
   line-height: 1.45;
 }
+
+.proj-import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 12px 2px;
+  font-size: 12px;
+}

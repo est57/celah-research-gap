@@ -9,7 +9,7 @@ export function ProjectSwitcher({ onSwitched }: { onSwitched: () => void }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const box = useRef<HTMLDivElement>(null);
-  const { projects, current, busy, error, refresh, create, rename, remove, open: openProject } = useProjects(() => {
+  const { projects, current, busy, error, note, refresh, create, rename, remove, exportFile, importFile, open: openProject } = useProjects(() => {
     setOpen(false);
     onSwitched();
   });
@@ -46,7 +46,7 @@ export function ProjectSwitcher({ onSwitched }: { onSwitched: () => void }) {
           <ul className="proj-list">
             {projects.map((p) => (
               <ProjectRow key={p.id} p={p} busy={busy} only={projects.length === 1} onOpen={() => void openProject(p.id)}
-                onRename={(n) => rename(p.id, n)} onDelete={() => void remove(p.id, p.current)} />
+                onRename={(n) => rename(p.id, n)} onDelete={() => void remove(p.id, p.current)} onExport={() => void exportFile(p.id)} />
             ))}
           </ul>
           <form className="proj-new" onSubmit={submit}>
@@ -54,6 +54,10 @@ export function ProjectSwitcher({ onSwitched }: { onSwitched: () => void }) {
             <input id="proj-new" className="input" maxLength={60} placeholder={t("Nama proyek baru")} value={name} onChange={(e) => setName(e.target.value)} />
             <button type="submit" className="btn" disabled={busy || !name.trim() || !isDesktop()}>{t("Buat")}</button>
           </form>
+          <div className="proj-import">
+            <button type="button" className="btn" disabled={busy || !isDesktop()} onClick={() => void importFile()}>{t("Impor proyek dari file")}</button>
+            {note ? <span className="muted" role="status">{note}</span> : null}
+          </div>
           {error ? <p className="delete-error proj-intro" role="alert">{error}</p> : null}
         </div>
       ) : null}

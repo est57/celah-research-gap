@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { DataGap } from "../../components/DataGap";
 import { EmptyCollection, ScreenMessage } from "../../components/ScreenMessage";
 import { Tabs, type TabDef } from "../../components/shell/Tabs";
 import { useConceptual } from "../../hooks/useConceptual";
@@ -25,7 +26,7 @@ export function OpportunityScreen({ version, onJump }: { version: number; onJump
   else if (!data) main = <ScreenMessage>{loading ? t("Mencari tema peluang...") : ""}</ScreenMessage>;
   else if (data.documents === 0) main = <EmptyCollection />;
   else if (list.length === 0) {
-    main = <ScreenMessage>{t("Belum ada tema niche atau baru muncul. Tambahkan dokumen, atau ubah parameter di Konseptual, Peta tematik.")}</ScreenMessage>;
+    main = <ScreenMessage>{t("Belum ada tema niche atau baru muncul. Tambahkan dokumen, atau ubah parameter di Konseptual, Peta tematik.")} <DataGap need="conceptual" /></ScreenMessage>;
   } else {
     const span = `${data.map.recentFrom}-${data.map.recentTo}`;
     main = (

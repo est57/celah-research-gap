@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { DataGap } from "../../components/DataGap";
 import { ChartExport } from "../../components/ChartExport";
 import { EmptyCollection, ScreenMessage } from "../../components/ScreenMessage";
 import { useWords } from "../../hooks/useWords";
@@ -30,7 +31,9 @@ export function WordsView({ version }: { version: number }) {
   else if (!data) main = <ScreenMessage>{loading ? t("Menghitung frekuensi kata...") : ""}</ScreenMessage>;
   else if (data.documents === 0) main = <EmptyCollection />;
   else if (data.words.length === 0) {
-    main = <ScreenMessage>{t("Belum ada dokumen dengan {field}. Pilih bidang lain, atau lengkapi metadata di Koleksi.", { field: data.field.toLowerCase() })}</ScreenMessage>;
+    // Collections from Crossref have no keywords; titles always exist.
+    const toTitle = params.field !== "title" ? <button type="button" className="btn" onClick={() => setParams({ ...params, field: "title" })}>{t("Pakai kata judul")}</button> : null;
+    main = <ScreenMessage>{t("Belum ada dokumen dengan {field}. Pilih bidang lain, atau lengkapi metadata di Koleksi.", { field: data.field.toLowerCase() })} {toTitle} <DataGap need="conceptual" /></ScreenMessage>;
   } else {
     const plural = data.ngram > 1;
     main = (
