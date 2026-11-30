@@ -45,8 +45,8 @@ export function ProjectSwitcher({ onSwitched }: { onSwitched: () => void }) {
           {!isDesktop() ? <p className="muted proj-intro">{t("Proyek hanya bisa dikelola di aplikasi desktop.")}</p> : null}
           <ul className="proj-list">
             {projects.map((p) => (
-              <ProjectRow key={p.id} p={p} busy={busy} onOpen={() => void openProject(p.id)}
-                onRename={(n) => rename(p.id, n)} onDelete={() => void remove(p.id)} />
+              <ProjectRow key={p.id} p={p} busy={busy} only={projects.length === 1} onOpen={() => void openProject(p.id)}
+                onRename={(n) => rename(p.id, n)} onDelete={() => void remove(p.id, p.current)} />
             ))}
           </ul>
           <form className="proj-new" onSubmit={submit}>

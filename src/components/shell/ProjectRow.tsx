@@ -6,16 +6,17 @@ import { t } from "../../i18n";
 interface Props {
   p: ProjectInfo;
   busy: boolean;
+  /** True when this is the only project, so deleting it leaves a new empty one. */
+  only: boolean;
   onOpen: () => void;
   onRename(name: string): Promise<boolean>;
   onDelete: () => void;
 }
 
 /** One project in the switcher: open it, rename it, or delete it after confirming. */
-export function ProjectRow({ p, busy, onOpen, onRename, onDelete }: Props) {
+export function ProjectRow({ p, busy, only, onOpen, onRename, onDelete }: Props) {
   const [mode, setMode] = useState<"view" | "rename" | "delete">("view");
   const [name, setName] = useState(p.name);
-  const deletable = !p.current && p.id !== "utama";
 
   if (mode === "rename") {
     return (
@@ -36,8 +37,14 @@ export function ProjectRow({ p, busy, onOpen, onRename, onDelete }: Props) {
         <span className="muted num">{`${t("{n} dokumen", { n: formatInt(p.documents) })}${p.current ? ` · ${t("sedang dibuka")}` : ""}`}</span>
       </div>
       {mode === "delete" ? (
-        <div className="proj-actions">
-          <span className="delete-warn">{t("Hapus beserta isinya?")}</span>
+        <div className="proj-actions proj-confirm">
+          <p className="delete-warn">
+            {t("Hapus proyek ini beserta {n} dokumennya?", { n: formatInt(p.documents) })}{" "}
+            <span className="muted">{only
+              ? t("Ini satu-satunya proyek, jadi Celah membuat proyek kosong baru.")
+              : p.current ? t("Celah lalu membuka proyek lain.") : ""}
+            {" "}{t("Salinannya disimpan di folder terhapus.")}</span>
+          </p>
           <button type="button" className="btn" onClick={() => setMode("view")}>{t("Batal")}</button>
           <button type="button" className="btn btn-danger" disabled={busy} onClick={onDelete}>{t("Ya, hapus")}</button>
         </div>
@@ -45,7 +52,7 @@ export function ProjectRow({ p, busy, onOpen, onRename, onDelete }: Props) {
         <div className="proj-actions">
           {!p.current ? <button type="button" className="btn btn-primary" disabled={busy} onClick={onOpen}>{t("Buka")}</button> : null}
           <button type="button" className="btn" onClick={() => setMode("rename")}>{t("Ganti nama")}</button>
-          {deletable ? <button type="button" className="btn" onClick={() => setMode("delete")}>{t("Hapus")}</button> : null}
+          <button type="button" className="btn" onClick={() => setMode("delete")}>{t("Hapus")}</button>
         </div>
       )}
     </li>

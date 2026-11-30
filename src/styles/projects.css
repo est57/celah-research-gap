@@ -120,3 +120,15 @@
     max-width: 120px;
   }
 }
+
+.proj-confirm {
+  flex-basis: 100%;
+  justify-content: flex-end;
+}
+
+.proj-confirm .delete-warn {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}

@@ -27,21 +27,39 @@ pub fn rename_project(state: State<'_, AppState>, id: String, name: String) -> A
     listing(&state)
 }
 
+/// Deletes a project after copying it to the trash folder. When it is the open project,
+/// the next project (or a new empty one) is opened first so its files are closed.
 #[tauri::command(async)]
 pub fn delete_project(state: State<'_, AppState>, id: String) -> AppResult<Vec<ProjectInfo>> {
     let mut r = projects::load(&state.data_dir);
+    if !r.names.contains_key(&id) {
+        return Err(AppError::Invalid(crate::tr!("proyek tidak dikenal", "unknown project").into()));
+    }
+    if id == r.current {
+        projects::keep_copy(&state.data_dir, &id, Some(&*state.db.lock().map_err(|_| AppError::Internal)?))?;
+        let next = projects::successor(&state.data_dir, &mut r, &id)?;
+        activate(&state, &mut r, next)?;
+    } else {
+        projects::keep_copy(&state.data_dir, &id, None)?;
+    }
     projects::delete(&state.data_dir, &mut r, &id)?;
     listing(&state)
 }
 
-/// Opens another project: both connections are replaced while their locks are held,
-/// so no command runs against a half-switched state.
+/// Opens another project.
 #[tauri::command(async)]
 pub fn switch_project(state: State<'_, AppState>, id: String) -> AppResult<Vec<ProjectInfo>> {
     let mut r = projects::load(&state.data_dir);
     if !r.names.contains_key(&id) {
         return Err(AppError::Invalid(crate::tr!("proyek tidak dikenal", "unknown project").into()));
     }
+    activate(&state, &mut r, id)?;
+    listing(&state)
+}
+
+/// Both connections are replaced while their locks are held, so no command runs
+/// against a half-switched state; the old connections close when dropped.
+fn activate(state: &AppState, r: &mut projects::Registry, id: String) -> AppResult<()> {
     let path = projects::path_of(&state.data_dir, &id)?;
     let conn = db::open(&path)?;
     let analysis = AnalysisDb::open(&path)?;
@@ -54,6 +72,5 @@ pub fn switch_project(state: State<'_, AppState>, id: String) -> AppResult<Vec<P
         *state.pending_restore.lock().map_err(|_| AppError::Internal)? = None;
     }
     r.current = id;
-    projects::save(&state.data_dir, &r)?;
-    listing(&state)
+    projects::save(&state.data_dir, r)
 }

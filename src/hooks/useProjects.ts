@@ -38,7 +38,8 @@ export function useProjects(onSwitched: () => void) {
     refresh: () => run(listProjects),
     create: (name: string) => run(() => createProject(name)),
     rename: (id: string, name: string) => run(() => renameProject(id, name)),
-    remove: (id: string) => run(() => deleteProject(id)),
+    /** Deleting the open project opens another one, so screens reload as after a switch. */
+    remove: (id: string, current: boolean) => run(() => deleteProject(id), current ? onSwitched : undefined),
     open: (id: string) => run(() => switchProject(id), onSwitched),
   };
 }

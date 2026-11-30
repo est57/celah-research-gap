@@ -1,9 +1,13 @@
 //! Projects: one SQLite file each, so collections, reviews, synonyms and ideas of
 //! different topics stay apart. The registry (names and the current project) is a
-//! small JSON file next to the databases. The original database is the main project.
+//! small JSON file next to the databases. The original database is the main project,
+//! which can be deleted like any other as long as one project remains.
 
+mod remove;
 #[cfg(test)]
 mod tests;
+
+pub use remove::{delete, keep_copy, successor};
 
 use crate::analysis::gaps::model::slug;
 use crate::db;
@@ -51,10 +55,10 @@ pub fn load(dir: &Path) -> Registry {
     let main = || Registry { current: MAIN.into(), names: BTreeMap::from([(MAIN.to_string(), "Proyek utama".to_string())]) };
     let Ok(text) = std::fs::read_to_string(dir.join(REGISTRY)) else { return main() };
     match serde_json::from_str::<Registry>(&text) {
-        Ok(mut r) if r.names.keys().all(|k| k == MAIN || valid_id(k)) => {
-            r.names.entry(MAIN.into()).or_insert_with(|| "Proyek utama".into());
+        // The main project may have been deleted; then another one opens instead.
+        Ok(mut r) if !r.names.is_empty() && r.names.keys().all(|k| k == MAIN || valid_id(k)) => {
             if !r.names.contains_key(&r.current) {
-                r.current = MAIN.into();
+                r.current = r.names.keys().next().cloned().unwrap_or_else(|| MAIN.into());
             }
             r
         }
@@ -114,18 +118,5 @@ pub fn rename(dir: &Path, r: &mut Registry, id: &str, raw_name: &str) -> AppResu
     let name = clean_name(raw_name)?;
     let slot = r.names.get_mut(id).ok_or_else(|| AppError::Invalid(crate::tr!("proyek tidak dikenal", "unknown project").into()))?;
     *slot = name;
-    save(dir, r)
-}
-
-/// Deletes a project's files. The open project and the main project cannot be deleted.
-pub fn delete(dir: &Path, r: &mut Registry, id: &str) -> AppResult<()> {
-    if id == MAIN || id == r.current || !r.names.contains_key(id) {
-        return Err(AppError::Invalid(crate::tr!("proyek utama dan proyek yang sedang dibuka tidak bisa dihapus", "the main project and the open project cannot be deleted").into()));
-    }
-    let path = path_of(dir, id)?;
-    for suffix in ["", "-wal", "-shm"] {
-        let _ = std::fs::remove_file(format!("{}{suffix}", path.display()));
-    }
-    r.names.remove(id);
     save(dir, r)
 }
