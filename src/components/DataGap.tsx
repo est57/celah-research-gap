@@ -38,7 +38,7 @@ export function DataGap({ need }: { need: Need }) {
 
   if (!isDesktop() || !counts) return null;
   const partial = counts.usable < counts.total;
-  const hint = partial ? <span className="muted">{t("Dokumen lain tidak punya DOI atau sudah diperiksa di OpenAlex. Impor ekspor Scopus atau Web of Science untuk data yang lebih lengkap.")}</span> : null;
+  const hint = partial ? <span className="muted">{t("Dokumen lainnya tidak memiliki DOI atau sudah pernah diperiksa di OpenAlex. Untuk metadata yang lebih lengkap, impor ekspor dari Scopus atau Web of Science.")}</span> : null;
   const run = async () => {
     setBusy(true);
     setError(null);
@@ -60,9 +60,9 @@ export function DataGap({ need }: { need: Need }) {
   ) : hint;
   return (
     <span className="data-gap">
-      <span>{t("{n} dari {total} dokumen di koleksi punya {field}.", { n: formatInt(counts.usable), total: formatInt(counts.total), field: t(field) })}</span>
+      <span>{t("{n} dari {total} dokumen di koleksi memiliki {field}.", { n: formatInt(counts.usable), total: formatInt(counts.total), field: t(field) })}</span>
       {action}
-      {result ? <span className="muted" role="status">{t("{checked} dokumen diperiksa, {gained} bertambah datanya.", { checked: formatInt(result.checked), gained: formatInt(result.gained) })}</span> : null}
+      {result ? <span className="muted" role="status">{t("{checked} dokumen diperiksa, {gained} di antaranya berhasil dilengkapi.", { checked: formatInt(result.checked), gained: formatInt(result.gained) })}</span> : null}
       {result?.error || error ? <span className="refs-error" role="alert">{result?.error ?? error}</span> : null}
     </span>
   );

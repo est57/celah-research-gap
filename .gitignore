@@ -22,3 +22,5 @@ playwright-report/
 
 # HKI filing documents (personal data), kept local only.
 hki/
+# Validation study and paper drafts, kept local until submission.
+riset/

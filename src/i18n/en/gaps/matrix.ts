@@ -10,14 +10,14 @@ export const MATRIX: Record<string, string> = {
   "Cari judul": "Search titles",
   "{n} dokumen (yang tidak dikeluarkan saat skrining)": "{n} documents (not excluded at screening)",
   "Ekspor CSV": "Export CSV",
-  "Sel tebal diisi Anda, sel bertanda garis biru diisi AI, sel redup adalah draf otomatis dari abstrak. Klik sel untuk memperbaiki; isian Anda tidak pernah ditimpa AI. Kosongkan sel untuk kembali ke draf.":
-    "Bold cells are yours, cells with a blue line were filled by AI, dimmed cells are automatic drafts from the abstract. Click a cell to correct it; AI never overwrites your text. Clear a cell to return to the draft.",
+  "Sel bercetak tebal diisi oleh Anda, sel bergaris biru diisi AI, dan sel berwarna pudar merupakan draf otomatis dari abstrak. Klik sel untuk mengubahnya. Isian Anda tidak akan ditimpa oleh AI, dan sel yang dikosongkan kembali ke draf.":
+    "Bold cells were written by you, cells with a blue line by AI, and faded cells are automatic drafts from the abstract. Click a cell to change it. AI never overwrites your text, and a cleared cell returns to the draft.",
   "Diisi AI dari abstrak, klik untuk memperbaiki": "Filled by AI from the abstract, click to correct",
-  "{n} dokumen diisi AI. {left} lagi menunggu.": "{n} documents filled by AI. {left} still waiting.",
+  "{n} dokumen berhasil diisi AI. {left} dokumen lainnya belum diproses.": "{n} documents filled by AI. {left} others are not processed yet.",
   "Abstrak dikirim ke OpenAI memakai kunci API Anda": "Abstracts are sent to OpenAI with your API key",
   "AI sedang membaca abstrak...": "AI is reading abstracts...",
   "Isi dengan AI (30 dokumen berikutnya)": "Fill with AI (next 30 documents)",
-  "{n} dokumen berabstrak belum diisi AI": "{n} documents with abstracts not yet filled by AI",
+  "{n} dokumen dengan abstrak belum diisi AI": "{n} documents with abstracts not yet filled by AI",
   "Butuh kunci API OpenAI di Pengaturan": "Needs an OpenAI API key in Settings",
   "Menyusun matriks...": "Building the matrix...",
   "Belum ada dokumen yang cocok.": "No matching documents yet.",

@@ -77,7 +77,7 @@ export function CouplingMapView({ version, extra }: { version: number; extra?: R
           </div>
         ) : <p className="muted words-hint">{t("Belum ada klaster.")}</p>}
         <p className="muted words-hint">
-          {t("Dokumen yang merujuk karya yang sama membentuk front riset. Klaster di kiri bawah (pinggiran) kurang terhubung dan jarang disitasi: bisa topik yang baru muncul atau ditinggalkan. Niche berdampak di kiri atas adalah topik kuat yang belum banyak dihubungkan dengan front lain, sering menjadi peluang celah riset.")}
+          {t("Dokumen yang merujuk karya yang sama membentuk front riset. Klaster di kiri bawah (pinggiran) kurang terhubung dan jarang disitasi, sehingga dapat berupa topik yang baru muncul atau mulai ditinggalkan. Klaster niche berdampak di kiri atas adalah topik kuat yang belum banyak terhubung dengan front lain dan sering menjadi peluang celah riset.")}
         </p>
       </aside>
     </div>

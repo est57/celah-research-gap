@@ -41,7 +41,7 @@ export function ProjectSwitcher({ onSwitched }: { onSwitched: () => void }) {
       </button>
       {open ? (
         <div className="proj-menu" role="dialog" aria-label={t("Proyek")}>
-          <p className="muted proj-intro">{t("Tiap proyek punya koleksi, review, sinonim, dan ide sendiri. Kunci API dipakai bersama.")}</p>
+          <p className="muted proj-intro">{t("Setiap proyek memiliki koleksi, review, sinonim, dan ide masing-masing. Kunci API berlaku untuk semua proyek.")}</p>
           {!isDesktop() ? <p className="muted proj-intro">{t("Proyek hanya bisa dikelola di aplikasi desktop.")}</p> : null}
           <ul className="proj-list">
             {projects.map((p) => (

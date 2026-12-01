@@ -85,10 +85,13 @@ pub fn build_range(conn: &Connection, field: Field, top: usize, years: Option<(i
 
 impl Net {
     /// Callon's equivalence index e_ij = c_ij^2 / (c_i * c_j), in 0..1.
+    /// Sorted by pair, so community detection sees the same order on every run.
     pub fn equivalence(&self) -> Vec<(usize, usize, f64)> {
-        self.pairs
+        let mut out: Vec<(usize, usize, f64)> = self.pairs
             .iter()
             .map(|(&(i, j), &c)| (i, j, (c * c) as f64 / (self.freq[i] * self.freq[j]) as f64))
-            .collect()
+            .collect();
+        out.sort_unstable_by_key(|e| (e.0, e.1));
+        out
     }
 }

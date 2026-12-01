@@ -41,3 +41,15 @@
 .scr-ai-pill {
   font-weight: 600;
 }
+
+.audit-list { margin: 0; padding: 8px 12px; display: grid; gap: 4px; font-size: 12.5px; }
+.audit-list > div { display: grid; grid-template-columns: minmax(160px, 260px) 1fr; gap: 8px; }
+.audit-list dt { color: var(--ink-2); }
+.audit-list dd { margin: 0; }
+.audit-methods { margin: 0; line-height: 1.6; text-align: justify; }
+.agree-doc { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); background: var(--sunken); font-size: 12.5px; }
+.agree-doc p { margin: 0; line-height: 1.55; }
+.agree-result p { margin: 0 0 8px; }
+.agree-table { border-collapse: collapse; font-size: 12.5px; }
+.agree-table th, .agree-table td { padding: 4px 12px; border: 1px solid var(--line); text-align: center; }
+@media (max-width: 800px) { .audit-list > div { grid-template-columns: 1fr; gap: 0; } }

@@ -17,7 +17,7 @@ pub fn detect(conn: &Connection) -> AppResult<Vec<Draft>> {
         let momentum = ((r.recent_a + r.recent_b) / 2.0 / r.recent_all.max(0.05)).min(2.0) / 2.0;
         let recent = |x: f64| format!("{}%", (x * 100.0).round());
         let momentum_why = tr!(
-            format!("{} dan {} dokumennya terbaru, koleksi {}", recent(r.recent_a), recent(r.recent_b), recent(r.recent_all)),
+            format!("{} dan {} dokumennya terbit baru-baru ini, dibandingkan {} untuk seluruh koleksi", recent(r.recent_a), recent(r.recent_b), recent(r.recent_all)),
             format!("{} and {} of their documents are recent, collection {}", recent(r.recent_a), recent(r.recent_b), recent(r.recent_all))
         );
         let mut evidence: Vec<EvidenceRef> = r.both_docs.iter().map(|d| EvidenceRef { paper_id: d.id, role: "hampir menjawab", quote: None }).collect();
@@ -40,11 +40,11 @@ pub fn detect(conn: &Connection) -> AppResult<Vec<Draft>> {
             terms: vec![a.clone(), b.clone()],
             parts: vec![
                 part(tr!("Kebaruan", "Novelty"), 1.0 - ratio.min(1.0)).because(tr!(
-                    format!("bersama di {} dokumen, diharapkan {:.1}", r.with_both, r.expected),
+                    format!("muncul bersama di {} dokumen, sedangkan perkiraannya {:.1}", r.with_both, r.expected),
                     format!("together in {} documents, {:.1} expected", r.with_both, r.expected)
                 )),
                 part(tr!("Bukti", "Evidence"), ((r.with_a.min(r.with_b)) as f64 / 15.0).min(1.0)).because(tr!(
-                    format!("istilah yang lebih jarang ada di {} dokumen (penuh pada 15)", r.with_a.min(r.with_b)),
+                    format!("istilah yang lebih jarang muncul di {} dokumen (nilai penuh pada 15)", r.with_a.min(r.with_b)),
                     format!("the rarer term is in {} documents (full at 15)", r.with_a.min(r.with_b))
                 )),
                 part("Momentum", momentum).because(momentum_why),

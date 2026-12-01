@@ -12,17 +12,17 @@ export function NoReferences({ analysis, onDone }: { analysis: string; onDone?: 
     <ScreenMessage>
       <strong>{t("Dokumen di koleksi belum punya daftar rujukan")}</strong>
       <span className="muted refs-help">
-        {t("{analysis} dihitung dari daftar rujukan tiap dokumen. Ekspor Scopus hanya menyertakannya bila kolom References dicentang.", { analysis })}
+        {t("{analysis} dihitung dari daftar rujukan setiap dokumen. Ekspor Scopus hanya memuat daftar rujukan jika kolom References dipilih saat mengekspor.", { analysis })}
       </span>
       {onDone ? <CompleteTextRefs onDone={onDone} /> : null}
       <span className="muted refs-help">{t("Atau ekspor ulang dari Scopus:")}</span>
       <ol className="refs-steps">
         <li>{t("Di Scopus, pilih dokumen lalu klik Export dan pilih CSV atau BibTeX.")}</li>
         <li>{fill(t("Centang {field} (dan Abstract, Author keywords, Affiliations)."), { field: <strong>{"References"}</strong> })}</li>
-        <li>{t("Impor file itu lagi di Koleksi & impor. Dokumen yang sama dilengkapi, tidak digandakan.")}</li>
+        <li>{t("Impor kembali file tersebut di Koleksi & impor. Dokumen yang sudah ada akan dilengkapi tanpa membuat duplikat.")}</li>
       </ol>
       <span className="muted refs-help">
-        {t("Web of Science (Full record and cited references) dan pencarian Crossref juga menyertakan rujukan. Rujukan dari OpenAlex (Historiograf, Lengkapi rujukan) hanya berupa ID tanpa tahun, jadi cukup untuk Historiograf dan Kopling, tetapi tidak untuk Ko-sitasi, Rujukan teratas, dan Akar sejarah.")}
+        {t("Ekspor Web of Science (Full record and cited references) dan pencarian Crossref juga memuat daftar rujukan. Rujukan dari OpenAlex hanya berupa ID tanpa tahun terbit, sehingga dapat dipakai untuk Historiograf dan Kopling, tetapi tidak untuk Ko-sitasi, Rujukan teratas, dan Akar sejarah.")}
       </span>
     </ScreenMessage>
   );

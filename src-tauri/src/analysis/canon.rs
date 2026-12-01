@@ -65,7 +65,8 @@ pub fn merge(conn: &Connection, docs: DocTerms) -> AppResult<DocTerms> {
     for (form, &n) in &freq {
         if let Some(i) = initials(form) {
             let slot = by_initials.entry(i).or_insert((form, n));
-            if n > slot.1 { *slot = (form, n); }
+            // Ties go to the alphabetically first form, so the choice is the same every run.
+            if n > slot.1 || (n == slot.1 && form < slot.0) { *slot = (form, n); }
         }
     }
     let defs = defined(conn)?;
@@ -82,7 +83,7 @@ pub fn merge(conn: &Connection, docs: DocTerms) -> AppResult<DocTerms> {
         }
     }
     let label_of = |form: &String| -> String {
-        labels.get(form).and_then(|v| v.iter().max_by(|a, b| a.1.cmp(b.1).then(b.0.len().cmp(&a.0.len()))).map(|(l, _)| l.clone())).unwrap_or_else(|| form.clone())
+        labels.get(form).and_then(|v| v.iter().max_by(|a, b| a.1.cmp(b.1).then(b.0.len().cmp(&a.0.len())).then(b.0.cmp(a.0))).map(|(l, _)| l.clone())).unwrap_or_else(|| form.clone())
     };
     let shown: HashMap<String, String> = freq.keys().chain(target.values()).map(|f| (f.clone(), label_of(f))).collect();
     Ok(docs

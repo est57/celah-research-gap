@@ -1,6 +1,9 @@
 // English texts for the gaps area, keyed by the Indonesian source text.
 import { MATRIX } from "./matrix";
 import { AI } from "./ai";
+import { DEEP } from "./deep";
+import { AGENT } from "./agent";
+import { AUDIT } from "./audit";
 import { IDEAS } from "./ideas";
 import { LABELS } from "./labels";
 import { PRISMA } from "./prisma";
@@ -12,8 +15,8 @@ const EXPLORER: Record<string, string> = {
   "Pencarian celah": "Gap finding",
   "Mencari kandidat celah dari semua analisis...": "Finding gap candidates across all analyses...",
   "Belum ada kandidat celah": "No gap candidates yet",
-  "Butuh lebih banyak dokumen yang punya kata kunci. Tambahkan koleksi dari OpenAlex, PubMed, atau impor Scopus/WoS.":
-    "More documents with keywords are needed. Add to the collection from OpenAlex, PubMed, or import from Scopus/WoS.",
+  "Diperlukan lebih banyak dokumen yang memiliki kata kunci. Tambahkan dokumen dari OpenAlex atau PubMed, atau impor ekspor Scopus/WoS.":
+    "More documents with keywords are needed. Add documents from OpenAlex or PubMed, or import a Scopus/WoS export.",
   "Pratinjau browser: kandidat di halaman ini adalah data contoh.": "Browser preview: the candidates on this page are sample data.",
 
   // Gap list
@@ -45,8 +48,8 @@ const EXPLORER: Record<string, string> = {
   // Review panel
   "Skor dan review": "Score and review",
   "Skor celah": "Gap score",
-  "Kebaruan: seberapa jarang dibahas. Bukti: banyaknya data pendukung. Momentum: seberapa baru dokumennya dibanding koleksi.":
-    "Novelty: how rarely it is discussed. Evidence: how much supporting data there is. Momentum: how recent its documents are compared with the collection.",
+  "Kebaruan menunjukkan seberapa jarang topik dibahas, Bukti menunjukkan banyaknya data pendukung, dan Momentum menunjukkan seberapa baru dokumennya dibandingkan koleksi.":
+    "Novelty shows how rarely the topic is studied, Evidence how much supporting data there is, and Momentum how recent its documents are compared with the collection.",
   "Review": "Review",
   "Status review": "Review status",
   "Catatan": "Note",
@@ -79,9 +82,9 @@ const EXPLORER: Record<string, string> = {
   "Celah ini tidak muncul dengan filter dan koleksi saat ini": "This gap does not appear with the current filter and collection",
   "Buka di Explorer": "Open in Explorer",
   "Hapus review": "Delete review",
-  "bobot {w}%, menyumbang {c}": "weight {w}%, contributes {c}",
-  "pengali skor": "score multiplier",
-  "Skor terutama datang dari {part}.": "The score comes mostly from {part}.",
+  "bobot {w}%, kontribusi {c}": "weight {w}%, contribution {c}",
+  "faktor pengali skor": "score multiplier",
+  "Kontribusi terbesar skor berasal dari {part}.": "The largest share of the score comes from {part}.",
 };
 
-export const DICT: Record<string, string> = { ...EXPLORER, ...IDEAS, ...LABELS, ...PRISMA, ...OWN_THEMES, ...MATRIX, ...AI };
+export const DICT: Record<string, string> = { ...EXPLORER, ...IDEAS, ...LABELS, ...PRISMA, ...OWN_THEMES, ...MATRIX, ...AI, ...DEEP, ...AGENT, ...AUDIT };

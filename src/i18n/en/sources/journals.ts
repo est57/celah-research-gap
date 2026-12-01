@@ -26,8 +26,8 @@ export const JOURNALS: Record<string, string> = {
   "Peringkat jurnal tujuan": "Target journal ranking",
   "terbaru = {year} atau sesudahnya": "recent = {year} or later",
   "Belum ada jurnal di koleksi yang memuat istilah celah ini.": "No journal in the collection contains the terms of these gaps yet.",
-  "Skor = (dokumen cocok + dokumen cocok terbaru) x bonus kuartil (Q1 1,2; Q2 1,1). Jurnal tanpa dokumen cocok disembunyikan kecuali dicentang di atas. Periksa ruang lingkup dan kebijakan setiap jurnal sebelum mengirim.":
-    "Score = (matching documents + recent matching documents) x quartile bonus (Q1 1.2; Q2 1.1). Journals without a matching document are hidden unless ticked above. Check each journal's scope and policies before submitting.",
+  "Skor dihitung dari jumlah dokumen yang cocok ditambah dokumen cocok terbaru, lalu dikalikan bonus kuartil (Q1 1,2 dan Q2 1,1). Jurnal tanpa dokumen yang cocok disembunyikan kecuali opsi di atas dicentang. Periksa ruang lingkup dan kebijakan setiap jurnal sebelum mengirim naskah.":
+    "The score is the number of matching documents plus recent matching documents, multiplied by a quartile bonus (Q1 1.2 and Q2 1.1). Journals with no matching documents are hidden unless the option above is ticked. Check each journal's scope and policies before submitting.",
   "Kuartil tampil \"-\" karena daftar SJR belum diimpor.": "Quartiles show \"-\" because no SJR list has been imported.",
   "Buka tab Kuartil (SJR)": "Open the Quartiles (SJR) tab",
 };

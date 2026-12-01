@@ -3,12 +3,12 @@ import { READINESS_LABEL, readiness, type MetadataQuality } from "../../lib/qual
 import { t, tk } from "../../i18n";
 
 const HINTS: Record<string, string> = {
-  conceptual: tk("Butuh kata kunci penulis atau Keywords Plus. Ekspor Scopus, Web of Science, dan PubMed (MeSH) biasanya paling lengkap. Tanpa kata kunci, Celah memakai istilah judul dan abstrak, hasilnya lebih kasar."),
-  intellectual: tk("Butuh teks daftar referensi. OpenAlex dan Semantic Scholar hanya memberi jumlahnya, jadi impor ekspor Scopus/WoS yang menyertakan referensi, atau tambahkan dari Crossref dan PubMed."),
-  historiograph: tk("Butuh daftar rujukan. Buka Intelektual > Historiograf lalu jalankan Lengkapi rujukan & institusi dari OpenAlex untuk dokumen yang punya ID OpenAlex atau DOI."),
+  conceptual: tk("Membutuhkan kata kunci penulis atau Keywords Plus, yang umumnya lengkap pada ekspor Scopus, Web of Science, dan PubMed (MeSH). Jika kata kunci tidak tersedia, Celah menggunakan istilah dari judul dan abstrak dengan hasil yang kurang presisi."),
+  intellectual: tk("Membutuhkan teks daftar rujukan. OpenAlex dan Semantic Scholar hanya menyediakan jumlahnya, sehingga gunakan ekspor Scopus/WoS yang memuat rujukan atau lengkapi dari Crossref dan PubMed."),
+  historiograph: tk("Membutuhkan daftar rujukan. Buka Intelektual > Historiograf, lalu jalankan Lengkapi rujukan & institusi dari OpenAlex untuk dokumen yang memiliki ID OpenAlex atau DOI."),
   social: tk("Hanya dokumen dengan lebih dari satu penulis yang membentuk jaringan kolaborasi."),
   countries: tk("Negara dibaca dari afiliasi penulis. Dokumen tanpa afiliasi tidak ikut dalam analisis SCP/MCP."),
-  explicit: tk("Kalimat celah dicari di abstrak. Crossref sering tanpa abstrak; PubMed, Europe PMC, dan arXiv umumnya lengkap."),
+  explicit: tk("Kalimat celah dicari di abstrak. Data Crossref sering tidak memuat abstrak, sedangkan PubMed, Europe PMC, dan arXiv umumnya lengkap."),
   trends: tk("Dokumen tanpa tahun terbit tidak masuk grafik tahunan dan skor momentum."),
 };
 

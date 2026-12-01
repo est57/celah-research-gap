@@ -37,7 +37,7 @@ export function IdeaView({ onOpen, onChanged, initialA = "" }: Props) {
         <div className="ph">{t("Uji ide celah")}</div>
         <form className="idea-form" onSubmit={submit}>
           <p className="muted">
-            {t("Tulis dua konsep yang ingin Anda gabungkan. Pisahkan sebutan lain dengan koma, misalnya \"vision transformer, ViT\". Filter analisis dan sinonim kata kunci ikut berlaku.")}
+            {t("Tuliskan dua konsep yang ingin digabungkan. Pisahkan sebutan lain dengan koma, misalnya \"vision transformer, ViT\". Filter analisis dan sinonim kata kunci tetap berlaku.")}
           </p>
           <div className="idea-inputs">
             <label htmlFor="idea-a">{t("Konsep A")}</label>
@@ -52,7 +52,7 @@ export function IdeaView({ onOpen, onChanged, initialA = "" }: Props) {
       {idea ? <IdeaResult idea={idea} /> : null}
       {idea && idea.verdict !== "kurang-data" ? (
         <div className="idea-save">
-          <span className="muted">{t("Simpan agar ide ini tampil di Gap Explorer, bisa direview, diverifikasi, dan masuk ke laporan.")}</span>
+          <span className="muted">{t("Simpan agar ide ini muncul di Gap Explorer serta dapat direview, diverifikasi, dan dimasukkan ke laporan.")}</span>
           <button type="button" className="btn btn-primary" disabled={saved || !isDesktop()}
             onClick={() => void store.save(a, b).then((ok) => setSaved(ok))}>
             {saved ? t("Tersimpan di Gap Explorer") : t("Simpan ke Gap Explorer")}

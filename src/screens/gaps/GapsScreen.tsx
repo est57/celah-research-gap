@@ -8,6 +8,7 @@ import type { ScreenId } from "../../nav";
 import { GapDetail } from "./GapDetail";
 import { GapListPane, type KindFilter, type SortBy } from "./GapListPane";
 import { ReviewPanel } from "./ReviewPanel";
+import { AnchorNote } from "./AnchorNote";
 import { HistoryView } from "./HistoryView";
 import { IdeaView } from "./IdeaView";
 
@@ -57,7 +58,7 @@ export function GapsScreen({ version, initialTab, initialIdea, onNavigate }: Pro
     body = (
       <ScreenMessage>
         <strong>{t("Belum ada kandidat celah")}</strong>
-        <span className="muted">{t("Butuh lebih banyak dokumen yang punya kata kunci. Tambahkan koleksi dari OpenAlex, PubMed, atau impor Scopus/WoS.")}</span>
+        <span className="muted">{t("Diperlukan lebih banyak dokumen yang memiliki kata kunci. Tambahkan dokumen dari OpenAlex atau PubMed, atau impor ekspor Scopus/WoS.")}</span>
         <DataGap need="conceptual" />
       </ScreenMessage>
     );
@@ -69,6 +70,7 @@ export function GapsScreen({ version, initialTab, initialIdea, onNavigate }: Pro
             onKind={setKind} onSort={setSort} onSelect={setSelected} />
           <div className="gap-main">
             {sample ? <div className="notice gap-sample">{t("Pratinjau browser: kandidat di halaman ini adalah data contoh.")}</div> : null}
+            {data.anchors.length ? <AnchorNote anchors={data.anchors} /> : null}
             {current ? <GapDetail gap={current} onNavigate={onNavigate} /> : null}
           </div>
           {current ? (

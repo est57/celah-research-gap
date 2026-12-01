@@ -55,7 +55,7 @@ export function CitationChart({ points, metric = "perYear", height = 170 }: Prop
       </svg>
       {peak && val(peak) > 0 ? (
         <div className="muted chart-note">
-          {t("Puncak {year} ({value}). Dokumen terbaru wajar masih rendah karena belum banyak waktu untuk disitasi.", { year: peak.year, value: formatDecimal(val(peak)) })}
+          {t("Puncak terjadi pada {year} ({value}). Nilai dokumen terbaru wajar masih rendah karena belum lama terbit.", { year: peak.year, value: formatDecimal(val(peak)) })}
         </div>
       ) : null}
     </div>

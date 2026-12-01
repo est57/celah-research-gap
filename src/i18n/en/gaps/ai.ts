@@ -1,15 +1,15 @@
 // AI features (OpenAI): screening suggestions, semantic topics and the API key panel.
 export const AI: Record<string, string> = {
   "Saran AI (OpenAI)": "AI suggestions (OpenAI)",
-  "{n} dokumen belum punya saran": "{n} documents without a suggestion",
+  "{n} dokumen belum memiliki saran": "{n} documents without a suggestion",
   "Kriteria inklusi dan eksklusi": "Inclusion and exclusion criteria",
   "mis. Masuk: studi deteksi TB dari suara batuk atau citra. Keluar: kebijakan, tinjauan naratif, data genomik.":
     "e.g. Include: studies detecting TB from cough sounds or images. Exclude: policy, narrative reviews, genomic data.",
   "Meminta saran...": "Asking for suggestions...",
   "Minta saran untuk 50 dokumen berikutnya": "Get suggestions for the next 50 documents",
-  "{n} saran baru. {left} dokumen belum punya saran.": "{n} new suggestions. {left} documents still have none.",
-  "Judul dan abstrak dikirim ke OpenAI memakai kunci API Anda (atur di Pengaturan). Saran hanya membantu; keputusan Masuk atau Keluar tetap Anda yang menentukan. Mengubah kriteria menghapus saran lama.":
-    "Titles and abstracts are sent to OpenAI with your API key (set it in Settings). Suggestions only help; you still decide Include or Exclude. Changing the criteria removes old suggestions.",
+  "{n} saran baru ditambahkan. {left} dokumen belum memiliki saran.": "{n} new suggestions added. {left} documents still have none.",
+  "Judul dan abstrak dikirim ke OpenAI menggunakan kunci API Anda (diatur di Pengaturan). Saran AI hanya bersifat membantu, dan keputusan Masuk atau Keluar tetap ditentukan oleh Anda. Saran sebelumnya dihapus jika kriteria diubah.":
+    "Titles and abstracts are sent to OpenAI with your API key (set in Settings). AI suggestions only assist you, and you still decide Include or Exclude. Earlier suggestions are removed when the criteria change.",
   "Saran AI: {s}": "AI suggests: {s}",
   "Ragu": "Unsure",
   "Ikuti saran": "Follow suggestion",
@@ -18,15 +18,15 @@ export const AI: Record<string, string> = {
   "Belum disaring, dengan saran AI ini": "Not screened yet, with this AI suggestion",
   "Ikuti saran AI untuk halaman ini ({n})": "Follow AI suggestions on this page ({n})",
   "Kunci API OpenAI (fitur AI)": "OpenAI API key (AI features)",
-  "Dipakai untuk saran skrining AI dan topik semantik. Buat kunci di {link}; pemakaian ditagih OpenAI per permintaan, terpisah dari langganan ChatGPT. Judul dan abstrak dokumen dikirim ke OpenAI hanya saat Anda menekan tombol fitur AI.":
-    "Used for AI screening suggestions and semantic topics. Create a key at {link}; OpenAI bills usage per request, separately from a ChatGPT subscription. Titles and abstracts are sent to OpenAI only when you press an AI feature button.",
+  "Digunakan untuk saran skrining, topik semantik, dan fitur AI lainnya. Buat kunci di {link}. Biaya pemakaian ditagih oleh OpenAI per permintaan dan terpisah dari langganan ChatGPT. Judul dan abstrak hanya dikirim ke OpenAI saat Anda menjalankan fitur AI.":
+    "Used for screening suggestions, semantic topics and other AI features. Create a key at {link}. OpenAI bills usage per request, separately from a ChatGPT subscription. Titles and abstracts are sent to OpenAI only when you run an AI feature.",
   "Topik semantik": "Semantic topics",
-  "{n} dokumen diubah menjadi vektor makna.": "{n} documents turned into meaning vectors.",
+  "Vektor makna dibuat untuk {n} dokumen.": "Meaning vectors created for {n} documents.",
   "Mengelompokkan dokumen...": "Grouping documents...",
-  "Belum ada vektor makna. Tekan Buat vektor makna untuk mengirim judul dan abstrak ke OpenAI, lalu topik akan muncul di sini.":
-    "No meaning vectors yet. Press Build meaning vectors to send titles and abstracts to OpenAI; topics then appear here.",
+  "Vektor makna belum tersedia. Klik Buat vektor makna untuk mengirim judul dan abstrak ke OpenAI. Topik akan ditampilkan setelah proses selesai.":
+    "No meaning vectors yet. Click Build meaning vectors to send titles and abstracts to OpenAI. Topics appear once this is done.",
   "{n} dokumen dikelompokkan menurut makna abstrak": "{n} documents grouped by abstract meaning",
-  "{n} belum punya vektor": "{n} without a vector",
+  "{n} belum memiliki vektor": "{n} without a vector",
   "Jumlah topik": "Number of topics",
   "Mengirim ke OpenAI...": "Sending to OpenAI...",
   "Buat vektor makna": "Build meaning vectors",
@@ -34,11 +34,22 @@ export const AI: Record<string, string> = {
   "Beri nama dengan AI": "Name with AI",
   "Pratinjau browser: topik di halaman ini adalah data contoh.": "Browser preview: the topics on this page are sample data.",
   "Sedang naik": "Rising",
-  "{own} dokumennya terbit 3 tahun terakhir, koleksi {all}": "{own} of its documents appeared in the last 3 years, collection {all}",
+  "{own} dokumennya terbit dalam 3 tahun terakhir (koleksi: {all})": "{own} of its documents appeared in the last 3 years (collection: {all})",
   "Daftar pustaka": "References",
   "Menyusun draf...": "Writing the draft...",
   "Susun ulang": "Write again",
   "Susun draf tinjauan pustaka": "Write a literature review draft",
   "Salin": "Copy",
-  "Draf dari AI berdasarkan abstrak saja. Periksa setiap klaim dengan membaca dokumennya sebelum dipakai.": "AI draft based on abstracts only. Check every claim against the documents before using it.",
+  "Draf ini disusun AI hanya berdasarkan abstrak. Periksa setiap pernyataan dengan membaca dokumen aslinya sebelum digunakan.": "This draft was written by AI from abstracts only. Check every statement against the original documents before using it.",
+  "Draf disimpan dan dapat diekspor sebagai Bab 2 di Laporan & ekspor.": "The draft is saved and can be exported as Chapter 2 in Report & export.",
+  "{n} draf topik tersimpan": "{n} saved topic drafts",
+  "Menyusun dokumen...": "Building the document...",
+  "Ekspor Bab 2 (Word)": "Export Chapter 2 (Word)",
+  "Dokumen Word ini berisi draf tinjauan pustaka per topik (disusun di Konseptual > Topik semantik), daftar pustaka gabungan, dan lampiran matriks literatur berorientasi lanskap dari sel yang diisi Anda atau AI. Untuk mengganti draf sebuah topik, susun ulang draf tersebut.":
+    "The Word document holds the literature review draft per topic (written in Conceptual > Semantic topics), a combined reference list, and a landscape appendix with the literature matrix cells filled by you or AI. To replace a topic's draft, write it again.",
+  "Belum ada draf. Buka Konseptual > Topik semantik, lalu klik Susun draf tinjauan pustaka pada topik yang relevan.":
+    "No drafts yet. Open Conceptual > Semantic topics, then click Write a literature review draft on the relevant topics.",
+  "{p} paragraf · {r} pustaka": "{p} paragraphs · {r} references",
+  "Hapus draf ini?": "Delete this draft?",
+  "Bab 2 (Word)": "Chapter 2 (Word)",
 };

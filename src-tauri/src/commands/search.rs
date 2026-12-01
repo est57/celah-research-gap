@@ -1,4 +1,4 @@
-use crate::db::{insert, papers::NewPaper};
+use crate::db::{insert, papers::NewPaper, search_log};
 use crate::error::{AppError, AppResult};
 use crate::search::{SearchQuery, Source};
 use crate::{arxiv, crossref, europepmc, openalex, pubmed, scopus, secrets, semantic_scholar, validate, AppState};
@@ -44,6 +44,7 @@ pub async fn search_sources(state: State<'_, AppState>, input: SearchInput) -> A
         max_results: validate::max_results(input.max_results)?,
     };
     sources.sort_by_key(|s| RICHNESS.iter().position(|r| r == s));
+    let chosen = sources.clone();
     let mut running = Vec::with_capacity(sources.len());
     for source in sources {
         let (key, token) = keys(source).await?;
@@ -62,7 +63,19 @@ pub async fn search_sources(state: State<'_, AppState>, input: SearchInput) -> A
             Err(err) => SourceReport { source: source.label(), fetched: 0, inserted: 0, duplicates: 0, error: Some(err.to_string()) },
         });
     }
+    log(state.inner(), &query, &chosen, serde_json::to_string(&reports).unwrap_or_default());
     Ok(reports)
+}
+
+/// Records the search for replication; a failure here never fails the search itself.
+pub fn log(state: &AppState, q: &SearchQuery, sources: &[Source], results: String) {
+    let entry = search_log::LoggedSearch {
+        query: q.text.clone(), sources: sources.iter().map(|s| s.label()).collect::<Vec<_>>().join(", "),
+        year_from: q.year_from, year_to: q.year_to, doc_type: q.doc_type.map(str::to_string), max_results: q.max_results, results, at: String::new(),
+    };
+    if let Ok(conn) = state.db.lock() {
+        let _ = search_log::record(&conn, &entry);
+    }
 }
 
 /// API key and, for Scopus, the institution token. Keychain access can block on an OS

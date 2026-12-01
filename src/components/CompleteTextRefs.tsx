@@ -37,7 +37,7 @@ export function CompleteTextRefs({ onDone }: { onDone: () => void }) {
       <span className="refs-help">
         {pending === null ? t("Memeriksa dokumen ber-DOI tanpa rujukan...")
           : pending === 0 ? t("Semua dokumen ber-DOI sudah dicek ke Crossref.")
-          : t("{n} dokumen punya DOI tetapi belum punya rujukan. Crossref menyimpan daftar rujukan untuk banyak penerbit.", { n: formatInt(pending) })}
+          : t("{n} dokumen memiliki DOI tetapi belum memiliki daftar rujukan. Daftar rujukan dapat diambil dari Crossref.", { n: formatInt(pending) })}
       </span>
       {pending ? (
         <button type="button" className="btn btn-primary" disabled={running} onClick={() => void run()}>

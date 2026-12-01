@@ -25,7 +25,18 @@ pub struct KeywordSuggestion {
     pub terms: Vec<Term>,
 }
 
+/// British spellings in -isation/-ise/-yse fold to the American -ization/-ize/-yze.
+fn american(word: &str) -> String {
+    for (gb, us) in [("isations", "izations"), ("isation", "ization"), ("ysis", "ysis"), ("ised", "ized"), ("ising", "izing"), ("yse", "yze")] {
+        if word.len() > gb.len() + 2 && word.ends_with(gb) {
+            return format!("{}{us}", &word[..word.len() - gb.len()]);
+        }
+    }
+    word.to_string()
+}
+
 fn singular(word: &str) -> String {
+    let word = &american(word);
     if word.len() > 4 && word.ends_with("ies") {
         format!("{}y", &word[..word.len() - 3])
     } else if word.len() > 3 && word.ends_with('s') && !word.ends_with("ss") && !word.ends_with("us") && !word.ends_with("is") {

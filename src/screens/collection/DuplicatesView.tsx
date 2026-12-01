@@ -21,7 +21,7 @@ export function DuplicatesView({ version, onMerged }: Props) {
       <div className="dup-summary">
         <strong>{pairs.length ? t("{n} pasangan kandidat duplikat", { n: formatInt(pairs.length) }) : t("Tidak ada kandidat duplikat")}</strong>
         <span className="muted">
-          {t("dari {n} dokumen. Duplikat persis (ID, DOI, judul dan tahun sama) sudah dilewati saat impor; di sini tersisa versi preprint dan judul yang hampir sama.",
+          {t("dari {n} dokumen. Duplikat persis (ID, DOI, atau judul dan tahun yang sama) sudah dilewati saat impor. Yang tersisa di sini adalah versi pracetak dan judul yang sangat mirip.",
             { n: formatInt(data.documents) })}
         </span>
         {data.truncated ? <span className="muted">{t("Hanya 300 pasangan teratas yang ditampilkan.")}</span> : null}

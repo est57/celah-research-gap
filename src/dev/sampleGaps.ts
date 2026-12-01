@@ -42,6 +42,7 @@ const checked: Gap["check"] = {
 export const SAMPLE_GAPS = {
   documents: 553,
   field: "Kata kunci penulis",
+  anchors: [["tuberculosis", 0.82]] as [string, number][],
   gaps: [
     gap("matrix:transformer:cough-sound", "matrix", "transformer dan cough sound jarang diteliti bersama", 0.86,
       "\"transformer\" muncul di 74 dokumen dan \"cough sound\" di 41 dokumen, tetapi keduanya hanya muncul bersama di 2 dokumen, padahal diperkirakan sekitar 6,6.",

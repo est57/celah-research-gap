@@ -32,7 +32,7 @@ export function SemanticView({ version }: { version: number }) {
     try {
       if (kind === "embed") {
         const r = await embedDocuments();
-        setNote(r.error ? { text: r.error, error: true } : { text: t("{n} dokumen diubah menjadi vektor makna.", { n: formatInt(r.embedded) }), error: false });
+        setNote(r.error ? { text: r.error, error: true } : { text: t("Vektor makna dibuat untuk {n} dokumen.", { n: formatInt(r.embedded) }), error: false });
         load();
       } else {
         setNames(await nameSemanticTopics(k));
@@ -46,7 +46,7 @@ export function SemanticView({ version }: { version: number }) {
 
   let main: ReactNode;
   if (!data) main = <ScreenMessage>{note?.error ? <span role="alert">{note.text}</span> : t("Mengelompokkan dokumen...")}</ScreenMessage>;
-  else if (data.topics.length === 0) main = <ScreenMessage>{t("Belum ada vektor makna. Tekan Buat vektor makna untuk mengirim judul dan abstrak ke OpenAI, lalu topik akan muncul di sini.")}</ScreenMessage>;
+  else if (data.topics.length === 0) main = <ScreenMessage>{t("Vektor makna belum tersedia. Klik Buat vektor makna untuk mengirim judul dan abstrak ke OpenAI. Topik akan ditampilkan setelah proses selesai.")}</ScreenMessage>;
   else {
     main = (
       <div className="sem-list">
@@ -59,7 +59,7 @@ export function SemanticView({ version }: { version: number }) {
   return (
     <div className="sem-screen">
       <div className="sem-bar">
-        <span className="muted">{t("{n} dokumen dikelompokkan menurut makna abstrak", { n: formatInt(data?.documents ?? 0) })}{pending ? ` · ${t("{n} belum punya vektor", { n: formatInt(pending) })}` : ""}</span>
+        <span className="muted">{t("{n} dokumen dikelompokkan menurut makna abstrak", { n: formatInt(data?.documents ?? 0) })}{pending ? ` · ${t("{n} belum memiliki vektor", { n: formatInt(pending) })}` : ""}</span>
         <label className="muted">
           {t("Jumlah topik")}{" "}
           <select className="input" value={k} onChange={(e) => setK(Number(e.target.value))}>

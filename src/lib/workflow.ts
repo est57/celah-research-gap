@@ -50,11 +50,11 @@ export function steps(w: WorkflowStatus): Step[] {
   const empty = w.documents === 0;
   const cleaning = w.duplicates > 0 || (w.synonymSuggestions > 0 && w.synonyms === 0) || (w.nameSuggestions > 0 && w.nameMerges === 0);
   return [
-    { title: t("Kumpulkan dokumen"), text: t("Cari dari OpenAlex, PubMed, dan sumber lain, atau impor ekspor Scopus/WoS. Kumpulan yang memadai biasanya ratusan dokumen."),
+    { title: t("Kumpulkan dokumen"), text: t("Cari dari OpenAlex, PubMed, dan sumber lain, atau impor ekspor Scopus/WoS. Umumnya diperlukan beberapa ratus dokumen."),
       state: empty ? "todo" : w.documents < 50 ? "attention" : "done",
       facts: [t("{n} dokumen dari {origins} sumber", { n: n(w.documents), origins: n(w.origins) }), t("abstrak {pct}", { pct: pct(w.withAbstract, w.documents) }), t("kata kunci {pct}", { pct: pct(w.withKeywords, w.documents) })],
       actions: [{ label: t("Koleksi & impor"), jump: { screen: "collection", tab: "collection" } }, { label: t("Kualitas metadata"), jump: { screen: "collection", tab: "quality" } }] },
-    { title: t("Rapikan data"), text: t("Gabungkan duplikat, satukan sinonim kata kunci dan ejaan nama penulis, supaya analisis tidak terpecah dan celah palsu tidak muncul."),
+    { title: t("Rapikan data"), text: t("Gabungkan duplikat serta satukan sinonim kata kunci dan ejaan nama penulis agar analisis tidak terpecah dan tidak muncul celah semu."),
       state: empty ? "todo" : cleaning ? "attention" : "done",
       facts: [t("{n} kandidat duplikat", { n: n(w.duplicates) }), t("{n} saran sinonim, {active} aktif", { n: n(w.synonymSuggestions), active: n(w.synonyms) }), t("{n} saran nama, {merged} disatukan", { n: n(w.nameSuggestions), merged: n(w.nameMerges) })],
       actions: [{ label: t("Duplikat"), jump: { screen: "collection", tab: "duplicates" } }, { label: t("Sinonim"), jump: { screen: "conceptual", tab: "synonyms" } }, { label: t("Nama penulis"), jump: { screen: "authors", tab: "authors" } }] },

@@ -34,7 +34,7 @@ export function ScreenCard({ row, reason, links, onDecide }: Props) {
       {row.abstractText ? (
         <p className="scr-abstract" data-open={open || !long}>{row.abstractText}</p>
       ) : (
-        <p className="muted scr-abstract">{t("Tanpa abstrak; putuskan dari judul atau buka dokumennya.")}</p>
+        <p className="muted scr-abstract">{t("Tanpa abstrak. Putuskan berdasarkan judul atau buka dokumennya.")}</p>
       )}
       {long ? (
         <button type="button" className="opt-link scr-more" onClick={() => setOpen((v) => !v)}>

@@ -27,10 +27,10 @@ export function SynonymsView({ version, onDataChanged }: { version: number; onDa
       <section className="pnl">
         <div className="ph">{t("Sinonim kata kunci")}<span className="ph-aside">{t("{n} saran", { n: formatInt(data.suggestions.length) })}</span></div>
         <p className="muted ent-note">
-          {t("Kata kunci yang disatukan dihitung sebagai satu istilah di peta tematik, jaringan, evolusi, analisis faktorial, plot tiga bidang, dan pencarian celah, sehingga celah palsu antara dua sinonim hilang. Teks kata kunci asli tidak diubah.")}
+          {t("Kata kunci yang disatukan dihitung sebagai satu istilah di peta tematik, jaringan, evolusi, analisis faktorial, plot tiga bidang, dan pencarian celah, sehingga tidak muncul celah semu di antara dua sinonim. Teks kata kunci asli tidak diubah.")}
         </p>
         <p className="muted ent-note">
-          {t("Ejaan, bentuk jamak, dan singkatan yang didefinisikan di abstrak (misalnya \"convolutional neural network (CNN)\") sudah digabung otomatis saat analisis. Saran di bawah juga sudah digabung otomatis; menerimanya membuat penggabungan itu tetap, dan Anda bisa menambah sinonim lain sendiri.")}
+          {t("Variasi ejaan, bentuk jamak, dan singkatan yang didefinisikan di abstrak (misalnya \"convolutional neural network (CNN)\") digabung otomatis saat analisis. Saran di bawah juga sudah diterapkan, dan dengan menerimanya penggabungan menjadi permanen. Anda juga dapat menambahkan sinonim sendiri.")}
         </p>
         {actionError ? <p className="delete-error ent-note" role="alert">{actionError}</p> : null}
         <ul className="name-list">

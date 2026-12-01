@@ -36,7 +36,7 @@ export function ScreeningView({ onChanged }: { onChanged: () => void }) {
         </div>
         <div className="scr-intro">
           <p className="muted">
-            {t("Tandai setiap dokumen Masuk atau Keluar. Dokumen yang Keluar tidak ikut dianalisis, dan jumlahnya beserta alasannya masuk ke diagram PRISMA di Laporan & ekspor. Dokumen yang belum disaring tetap dianalisis.")}
+            {t("Tandai setiap dokumen Masuk atau Keluar. Dokumen yang Keluar tidak diikutkan dalam analisis, dan jumlah serta alasannya dicatat di diagram PRISMA (Laporan & ekspor). Dokumen yang belum disaring tetap dianalisis.")}
           </p>
           <span className="scr-progress" aria-hidden="true"><span style={{ width: formatPct(total - c.unscreened, total).replace(",", ".") }} /></span>
         </div>

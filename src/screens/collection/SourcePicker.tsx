@@ -27,7 +27,7 @@ export function SourcePicker({ value, onChange }: Props) {
     <fieldset className="source-picker">
       <legend>{t("Sumber data")}</legend>
       <button type="button" className="link-btn source-combo" onClick={() => onChange(COMBINED)}
-        title={t("Satu kueri ke ketiganya sekaligus; duplikat antarsumber digabung menjadi satu dokumen")}>
+        title={t("Satu kueri dikirim ke ketiga sumber sekaligus. Duplikat antarsumber digabung menjadi satu dokumen.")}>
         {t("Pilih gabungan OpenAlex + PubMed + Scopus")}
       </button>
       {SOURCES.map((s) => (

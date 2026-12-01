@@ -20,11 +20,11 @@ export function OpportunityCard({ item, rank, selected, recentSpan, onSelect, on
   // The theme name joins several labels with dots; searches use its main keyword only.
   const term = th.words[0]?.label ?? th.name;
   const why = item.status === "rising"
-    ? t("{pct}% dokumennya terbit {span}, {pace} kali laju koleksi, dan masih jarang terhubung dengan tema utama.", {
+    ? t("{pct}% dokumennya terbit pada {span}, {pace} kali laju koleksi, dan masih jarang terhubung dengan tema utama.", {
       pct: formatInt(Math.round(th.recentShare * 100)), span: recentSpan, pace: formatDecimal(item.pace),
     })
     : item.status === "declining"
-      ? t("Hanya {pct}% dokumennya terbit {span}. Bisa jadi tema yang ditinggalkan; periksa alasannya sebelum memilih.", {
+      ? t("Hanya {pct}% dokumennya terbit pada {span}. Tema ini mungkin mulai ditinggalkan, sehingga periksa penyebabnya sebelum memilih.", {
         pct: formatInt(Math.round(th.recentShare * 100)), span: recentSpan,
       })
       : t("Tema yang sudah berkembang di dalam kelompoknya sendiri, tetapi jarang bersinggungan dengan tema lain.");

@@ -17,6 +17,8 @@ import "./styles/matrix.css";
 import "./styles/evidenceExport.css";
 import "./styles/aiScreen.css";
 import "./styles/semantic.css";
+import "./styles/deep.css";
+import "./styles/agent.css";
 import "./styles/projects.css";
 import "./styles/tabs.css";
 import "./styles/layout.css";

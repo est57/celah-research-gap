@@ -73,11 +73,11 @@ pub fn detect(conn: &Connection, ctx: &Ctx) -> AppResult<Vec<Draft>> {
                 ),
                 parts: vec![
                     part(tr!("Kebaruan", "Novelty"), 1.0 - net.freq[w] as f64 / max_freq).because(tr!(
-                        format!("\"{kw}\" ada di {} dokumen, istilah teratas di {max_freq:.0}", net.freq[w]),
+                        format!("\"{kw}\" muncul di {} dokumen, sedangkan istilah teratas di {max_freq:.0} dokumen", net.freq[w]),
                         format!("\"{kw}\" is in {} documents, the top term in {max_freq:.0}", net.freq[w])
                     )),
                     part(tr!("Bukti", "Evidence"), quotes.len() as f64 / 5.0).because(tr!(
-                        format!("{} kalimat celah di abstrak (penuh pada 5)", quotes.len()),
+                        format!("{} kalimat celah di abstrak (nilai penuh pada 5)", quotes.len()),
                         format!("{} gap sentences in abstracts (full at 5)", quotes.len())
                     )),
                     part("Momentum", ctx.momentum(&docs)).because(ctx.momentum_why(&docs)),

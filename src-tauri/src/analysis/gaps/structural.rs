@@ -36,18 +36,20 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
         .filter(|b| b.ratio < MAX_RATIO)
         .filter_map(|b| {
             let (wa, wb) = (members(b.a), members(b.b));
-            let (name_a, name_b) = (&net.labels[*wa.first()?], &net.labels[*wb.first()?]);
+            // Clusters are named by their first member that is not a search term.
+            let named = |ws: &[usize]| ws.iter().copied().find(|&w| !ctx.anchor_like(&net.labels[w])).or_else(|| ws.iter().copied().find(|&w| !ctx.is_anchor(w)));
+            let (name_a, name_b) = (&net.labels[named(&wa)?], &net.labels[named(&wb)?]);
             let (da, db) = (docs_of(&wa), docs_of(&wb));
             let both: Vec<usize> = da.iter().filter(|d| db.binary_search(d).is_ok()).copied().collect();
             let union: Vec<usize> = da.iter().chain(&db).copied().collect();
             let words = wa.len() + wb.len();
             let parts = vec![
                 part(tr!("Kebaruan", "Novelty"), 1.0 - b.ratio).because(tr!(
-                    format!("hubungan kedua klaster {:.0}% dari yang diharapkan menurut ukurannya", b.ratio * 100.0),
+                    format!("keterhubungan kedua klaster hanya {:.0}% dari yang diharapkan berdasarkan ukurannya", b.ratio * 100.0),
                     format!("the clusters are linked at {:.0}% of what their size predicts", b.ratio * 100.0)
                 )),
                 part(tr!("Bukti", "Evidence"), words as f64 / 12.0).because(tr!(
-                    format!("{words} kata kunci di kedua klaster (penuh pada 12)"),
+                    format!("{words} kata kunci di kedua klaster (nilai penuh pada 12)"),
                     format!("{words} keywords in both clusters (full at 12)")
                 )),
                 part("Momentum", ctx.momentum(&union)).because(ctx.momentum_why(&union)),

@@ -32,6 +32,9 @@ pub struct GapList {
     pub documents: usize,
     pub field: &'static str,
     pub gaps: Vec<Gap>,
+    /// Keywords found in more than half of the documents (usually the search terms), with
+    /// their share; they are left out of gap combinations.
+    pub anchors: Vec<(String, f64)>,
 }
 
 /// Weights for Kebaruan (novelty), Bukti (evidence) and Momentum, per kind.
@@ -94,7 +97,7 @@ pub fn compute(conn: &Connection) -> AppResult<GapList> {
             if let Some(c) = &check {
                 let unanswered = 1.0 - (c.matching as f64 / ANSWERED_AT as f64).min(1.0);
                 d.parts.push(model::part(crate::tr!("Belum dijawab", "Unanswered"), unanswered).because(crate::tr!(
-                    format!("{} paper terbaru sudah memuat semua istilahnya; skor dikali {:.2}", c.matching, 0.5 + 0.5 * unanswered),
+                    format!("{} paper terbaru sudah memuat semua istilahnya, sehingga skor dikalikan {:.2}", c.matching, 0.5 + 0.5 * unanswered),
                     format!("{} recent papers already contain every term; the score is multiplied by {:.2}", c.matching, 0.5 + 0.5 * unanswered)
                 )));
                 s *= 0.5 + 0.5 * unanswered;
@@ -115,7 +118,9 @@ pub fn compute(conn: &Connection) -> AppResult<GapList> {
     found.truncate(MAX_GAPS);
     let mut gaps: Vec<Gap> = mine.into_iter().chain(found).collect();
     gaps.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.key.cmp(&b.key)));
-    Ok(GapList { documents: ctx.net.years.len(), field: field.label(), gaps })
+    let n = ctx.net.years.len().max(1) as f64;
+    let anchors = (0..ctx.net.labels.len()).filter(|&w| ctx.is_anchor(w)).map(|w| (ctx.net.labels[w].clone(), ctx.net.docs[w].len() as f64 / n)).collect();
+    Ok(GapList { documents: ctx.net.years.len(), field: field.label(), gaps, anchors })
 }
 
 #[cfg(test)]

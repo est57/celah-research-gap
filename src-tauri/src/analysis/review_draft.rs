@@ -47,6 +47,21 @@ pub fn cite(authors: &str, year: Option<i32>, title: &str, source: Option<&str>,
     Cited { short: format!("{who}, {y}"), full }
 }
 
+/// Citation, title and the first 900 characters of the abstract of one document. The full
+/// byline comes from paper_authors; the short display form is the fallback.
+pub fn load(conn: &rusqlite::Connection, id: i64) -> rusqlite::Result<(Cited, String, String)> {
+    conn.query_row(
+        "SELECT COALESCE((SELECT group_concat(name, '; ') FROM (SELECT name FROM main.paper_authors a WHERE a.paper_id = papers.id ORDER BY a.position)), authors),
+                year, title, source_name, doi, substr(COALESCE(abstract, ''), 1, 900) FROM papers WHERE id = ?1",
+        [id],
+        |r| {
+            let (authors, year, title): (String, Option<i32>, String) = (r.get(0)?, r.get(1)?, r.get(2)?);
+            let (source, doi, abs): (Option<String>, Option<String>, String) = (r.get(3)?, r.get(4)?, r.get(5)?);
+            Ok((cite(&authors, year, &title, source.as_deref(), doi.as_deref()), title, abs))
+        },
+    )
+}
+
 /// Replaces "[1]", "[2, 3]" and "[1][4]" by "(A, 2020; B, 2021)". Returns the text and
 /// the 1-based numbers that were actually cited, in first-use order.
 pub fn resolve(text: &str, cited: &[Cited]) -> (String, Vec<usize>) {

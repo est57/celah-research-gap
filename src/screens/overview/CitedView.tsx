@@ -11,8 +11,8 @@ const LIMITS = [20, 50, 100];
 
 const HELP: Record<CitedSort, string> = {
   global: tk("Jumlah sitasi menurut sumber data (OpenAlex, Scopus, dan lainnya)."),
-  local: tk("Jumlah sitasi dari dokumen di koleksi Anda. Dokumen yang tinggi di sini tetapi rendah secara global penting khusus untuk bidang Anda."),
-  normalized: tk("Sitasi global dibagi rata-rata dokumen koleksi yang terbit di tahun yang sama; 1,0 berarti rata-rata. Paper baru tidak kalah hanya karena umurnya."),
+  local: tk("Jumlah sitasi dari dokumen di koleksi Anda. Dokumen yang tinggi di sini tetapi rendah secara global memiliki peran khusus di bidang Anda."),
+  normalized: tk("Sitasi global dibagi rata-rata sitasi dokumen koleksi yang terbit pada tahun yang sama. Nilai 1,0 berarti setara rata-rata, sehingga paper baru dapat dibandingkan secara adil."),
 };
 
 export function CitedView({ version }: { version: number }) {

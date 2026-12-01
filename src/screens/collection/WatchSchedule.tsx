@@ -18,7 +18,7 @@ export function WatchSchedule({ id, days }: { id: number; days: 0 | 1 | 7 }) {
     if (isDesktop()) setWatchAuto(id, next).catch(() => setValue(before));
   };
   return (
-    <label className="watch-schedule" title={t("Berjalan sendiri selama Celah terbuka, lalu memberi notifikasi bila ada paper baru")}>
+    <label className="watch-schedule" title={t("Dijalankan otomatis selama Celah terbuka. Anda akan menerima notifikasi jika ada paper baru.")}>
       <span className="sr-only">{t("Jadwal pantauan")}</span>
       <select className="input" value={value} onChange={(e) => change(Number(e.target.value) as 0 | 1 | 7)}>
         {OPTIONS.map((o) => <option key={o.days} value={o.days}>{t(o.label)}</option>)}

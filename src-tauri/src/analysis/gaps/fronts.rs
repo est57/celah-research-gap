@@ -65,7 +65,7 @@ fn draft(c: &CouplingCluster, main: &CouplingCluster, a: &str, b: &str, momentum
         terms: vec![a.to_string(), b.to_string()],
         parts: vec![
             part(tr!("Kebaruan", "Novelty"), 1.0 - c.x).because(tr!(
-                format!("berbagi rujukan dengan front lain lebih sedikit dari {:.0}% klaster", (1.0 - c.x) * 100.0),
+                format!("lebih sedikit berbagi rujukan dengan front lain dibandingkan {:.0}% klaster", (1.0 - c.x) * 100.0),
                 format!("shares fewer references with other fronts than {:.0}% of the clusters", (1.0 - c.x) * 100.0)
             )),
             part(tr!("Bukti", "Evidence"), c.size as f64 / 10.0).because(tr!(

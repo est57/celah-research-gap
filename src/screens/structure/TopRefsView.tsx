@@ -78,7 +78,7 @@ export function TopRefsView({ version, onDataChanged }: { version: number; onDat
           </dl>
         ) : null}
         <p className="muted words-hint">
-          {t("Karya yang sering dirujuk tetapi belum ada di koleksi biasanya rujukan inti bidang ini: baca dan tambahkan ke koleksi supaya tinjauan pustaka dan analisis celah tidak melewatkannya. Status koleksi dicari di seluruh koleksi, termasuk dokumen yang sedang tersaring. Tombol tambah mengambil data lengkap dari OpenAlex lewat DOI; karya tanpa DOI bisa dicari manual di Koleksi & impor. Karya tambahan diberi asal \"OpenAlex (rujukan)\", jadi bisa dihapus bersama dari Koleksi bila tidak jadi dipakai.")}
+          {t("Karya yang sering dirujuk tetapi belum ada di koleksi biasanya merupakan rujukan inti bidang ini. Tambahkan ke koleksi agar tinjauan pustaka dan analisis celah tidak melewatkannya. Status koleksi diperiksa terhadap seluruh koleksi, termasuk dokumen yang sedang tersaring. Tombol tambah mengambil data lengkap dari OpenAlex melalui DOI, sedangkan karya tanpa DOI dapat dicari manual di Koleksi & impor. Karya tambahan diberi asal \"OpenAlex (rujukan)\" sehingga dapat dihapus sekaligus dari Koleksi jika tidak digunakan.")}
         </p>
       </aside>
     </div>

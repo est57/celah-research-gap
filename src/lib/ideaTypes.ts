@@ -43,6 +43,6 @@ export interface IdeaCheck {
 export const IDEA_VERDICT: Record<IdeaVerdict, { title: string; text: string }> = {
   celah: { title: tk("Kemungkinan celah"), text: tk("Kedua konsep sama-sama diteliti, tetapi jauh lebih jarang digabungkan dari yang diharapkan.") },
   jarang: { title: tk("Agak jarang digabungkan"), text: tk("Kombinasi ini sudah ada, tetapi di bawah perkiraan. Celahnya mungkin pada aspek yang lebih spesifik.") },
-  banyak: { title: tk("Sudah banyak diteliti"), text: tk("Kombinasi ini muncul sesering atau lebih sering dari perkiraan. Cari sudut yang lebih sempit.") },
-  "kurang-data": { title: tk("Data belum cukup"), text: tk("Salah satu konsep muncul di kurang dari 3 dokumen. Perluas koleksi atau tambah sebutan lain untuk konsep itu.") },
+  banyak: { title: tk("Sudah banyak diteliti"), text: tk("Kombinasi ini muncul sesering atau lebih sering dari perkiraan. Pertimbangkan fokus yang lebih spesifik.") },
+  "kurang-data": { title: tk("Data belum cukup"), text: tk("Salah satu konsep muncul di kurang dari 3 dokumen. Perluas koleksi atau tambahkan istilah lain untuk konsep tersebut.") },
 };

@@ -12,7 +12,7 @@ export function WatchView({ onChanged }: { onChanged: () => void }) {
       <section className="pnl">
         <div className="ph">{t("Pantau topik")}</div>
         <p className="muted scr-intro">
-          {t("Pantauan adalah pencarian yang disimpan. Jalankan lagi kapan saja: dokumen yang sudah ada di koleksi dilewati, jadi yang ditambahkan adalah terbitan baru sejak terakhir dicek. Buat pantauan dari tombol Simpan sebagai pantauan di tab Koleksi.")}
+          {t("Pantauan adalah pencarian yang disimpan dan dapat dijalankan ulang kapan saja. Dokumen yang sudah ada di koleksi dilewati, sehingga yang ditambahkan hanya terbitan baru sejak pengecekan terakhir. Buat pantauan melalui tombol Simpan sebagai pantauan di tab Koleksi.")}
         </p>
       </section>
       {error ? <div className="notice" role="alert">{error}</div> : null}

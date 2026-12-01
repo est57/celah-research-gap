@@ -1,13 +1,19 @@
 pub mod add_works;
+pub mod agent;
+pub mod audit;
 pub mod ai_screen;
 pub mod analysis;
 pub mod authors;
+pub mod chapter;
+pub mod deep_check;
 pub mod collection;
+pub mod conflicts;
 pub mod duplicates;
 pub mod enrich;
 pub mod export;
 pub mod export_by;
 pub mod filter;
+pub mod forecast;
 pub mod full_names;
 pub mod idea;
 pub mod matrix;
@@ -20,6 +26,7 @@ pub mod import;
 pub mod project_files;
 pub mod projects;
 pub mod report;
+pub mod replication;
 pub mod restore;
 pub mod review_draft;
 pub mod screening;
@@ -48,9 +55,13 @@ pub fn with_analysis<T>(state: &AppState, f: impl FnOnce(&Connection) -> AppResu
 pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
         search::search_sources,
+        audit::ai_audit, audit::agreement_state, audit::agreement_start, audit::agreement_decide, replication::export_replication,
+        agent::agent_start, agent::agent_decide, agent::agent_current, agent::agent_reset,
         ai_screen::screening_criteria, ai_screen::ai_screen_suggest, matrix_ai::matrix_ai_pending, matrix_ai::ai_fill_matrix,
         semantic::embeddings_pending, semantic::embed_documents, semantic::semantic_topics, semantic::name_semantic_topics,
-        review_draft::topic_review_draft,
+        review_draft::topic_review_draft, review_draft::list_review_drafts, review_draft::delete_review_draft, chapter::export_chapter,
+        deep_check::deep_check_gap, deep_check::get_deep_check, conflicts::topic_conflicts, conflicts::find_conflicts,
+        forecast::topic_forecast,
         workflow::workflow_status, workflow::set_workflow_mark,
         projects::list_projects, projects::create_project, projects::rename_project, projects::delete_project,
         projects::switch_project, project_files::export_project, project_files::import_project,

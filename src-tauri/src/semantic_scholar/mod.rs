@@ -1,12 +1,14 @@
 mod convert;
 mod model;
 
+pub mod snippets;
+
 use crate::db::papers::NewPaper;
 use crate::error::AppResult;
 use crate::http;
 use crate::search::SearchQuery;
 
-const SERVICE: &str = "Semantic Scholar";
+pub(crate) const SERVICE: &str = "Semantic Scholar";
 const SEARCH_URL: &str = "https://api.semanticscholar.org/graph/v1/paper/search";
 const FIELDS: &str = "paperId,externalIds,title,abstract,venue,year,referenceCount,citationCount,\
 publicationTypes,authors,journal";

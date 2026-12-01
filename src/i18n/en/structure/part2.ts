@@ -51,8 +51,8 @@ export const PART2: Record<string, string> = {
   "{year} · {n} sitasi": "{year} · {n} citations",
   "t.t.": "n.d.",
   "Belum ada klaster.": "No clusters yet.",
-  "Dokumen yang merujuk karya yang sama membentuk front riset. Klaster di kiri bawah (pinggiran) kurang terhubung dan jarang disitasi: bisa topik yang baru muncul atau ditinggalkan. Niche berdampak di kiri atas adalah topik kuat yang belum banyak dihubungkan dengan front lain, sering menjadi peluang celah riset.":
-    "Documents that cite the same works form research fronts. Clusters at the bottom left (peripheral) are weakly connected and rarely cited: they may be emerging or abandoned topics. High-impact niches at the top left are strong topics not yet linked much to other fronts, often a research gap opportunity.",
+  "Dokumen yang merujuk karya yang sama membentuk front riset. Klaster di kiri bawah (pinggiran) kurang terhubung dan jarang disitasi, sehingga dapat berupa topik yang baru muncul atau mulai ditinggalkan. Klaster niche berdampak di kiri atas adalah topik kuat yang belum banyak terhubung dengan front lain dan sering menjadi peluang celah riset.":
+    "Documents that cite the same works form a research front. Clusters at the lower left (periphery) are weakly linked and rarely cited, so they may be emerging or fading topics. High-impact niche clusters at the upper left are strong topics not yet linked to other fronts and are often research gap opportunities.",
   "Dampak (sitasi ternormalisasi per tahun)": "Impact (year-normalized citations)",
   "Sentralitas (keterhubungan dengan klaster lain)": "Centrality (connection to other clusters)",
   "{name}, {quadrant}, {n} dokumen, dampak {impact}": "{name}, {quadrant}, {n} documents, impact {impact}",
@@ -70,8 +70,8 @@ export const PART2: Record<string, string> = {
   "Jumlah rujukan": "Number of references",
   "Karya berbeda yang dirujuk": "Distinct cited works",
   "Belum ada di koleksi (dari daftar)": "Not in collection (from the list)",
-  "Karya yang sering dirujuk tetapi belum ada di koleksi biasanya rujukan inti bidang ini: baca dan tambahkan ke koleksi supaya tinjauan pustaka dan analisis celah tidak melewatkannya. Status koleksi dicari di seluruh koleksi, termasuk dokumen yang sedang tersaring. Tombol tambah mengambil data lengkap dari OpenAlex lewat DOI; karya tanpa DOI bisa dicari manual di Koleksi & impor. Karya tambahan diberi asal \"OpenAlex (rujukan)\", jadi bisa dihapus bersama dari Koleksi bila tidak jadi dipakai.":
-    "Works cited often but missing from the collection are usually core references of the field: read them and add them to the collection so the literature review and gap analysis do not miss them. Collection status is checked across the whole collection, including documents hidden by the filter. The add button fetches full records from OpenAlex by DOI; works without a DOI can be searched manually in Collection & import. Added works get the origin \"OpenAlex (rujukan)\", so they can be removed together from the Collection if you do not use them.",
+  "Karya yang sering dirujuk tetapi belum ada di koleksi biasanya merupakan rujukan inti bidang ini. Tambahkan ke koleksi agar tinjauan pustaka dan analisis celah tidak melewatkannya. Status koleksi diperiksa terhadap seluruh koleksi, termasuk dokumen yang sedang tersaring. Tombol tambah mengambil data lengkap dari OpenAlex melalui DOI, sedangkan karya tanpa DOI dapat dicari manual di Koleksi & impor. Karya tambahan diberi asal \"OpenAlex (rujukan)\" sehingga dapat dihapus sekaligus dari Koleksi jika tidak digunakan.":
+    "Works that are often cited but not in the collection are usually core references of the field. Add them so the literature review and gap analysis do not miss them. Collection status is checked against the whole collection, including filtered-out documents. The add button fetches full data from OpenAlex by DOI, and works without a DOI can be searched manually in Collection & import. Added works get the origin \"OpenAlex (rujukan)\", so they can be removed together from Collection if not used.",
   "Cari rujukan": "Search references",
   "Cari penulis, tahun, atau judul": "Search author, year, or title",
   "Hanya yang belum ada di koleksi": "Only those not in the collection",

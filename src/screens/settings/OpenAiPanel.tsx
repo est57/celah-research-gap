@@ -14,7 +14,7 @@ export function OpenAiPanel() {
       id="openai"
       title={t("Kunci API OpenAI (fitur AI)")}
       host="api.openai.com"
-      intro={fill(t("Dipakai untuk saran skrining AI dan topik semantik. Buat kunci di {link}; pemakaian ditagih OpenAI per permintaan, terpisah dari langganan ChatGPT. Judul dan abstrak dokumen dikirim ke OpenAI hanya saat Anda menekan tombol fitur AI."),
+      intro={fill(t("Digunakan untuk saran skrining, topik semantik, dan fitur AI lainnya. Buat kunci di {link}. Biaya pemakaian ditagih oleh OpenAI per permintaan dan terpisah dari langganan ChatGPT. Judul dan abstrak hanya dikirim ke OpenAI saat Anda menjalankan fitur AI."),
         { link: link("platform.openai.com/api-keys") })}
     />
   );

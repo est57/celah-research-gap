@@ -19,14 +19,14 @@ export const PART2: Record<string, string> = {
   "Metode": "Method",
   "MCA, klaster Ward": "MCA, Ward clustering",
   "Klaster": "Clusters",
-  "Kata yang berdekatan sering muncul di dokumen yang sama. Klaster yang berjauhan adalah aliran riset yang jarang bersinggungan; kata kunci di antara dua klaster bisa menjadi jembatan atau celah riset.":
-    "Words close together often appear in the same documents. Distant clusters are research streams that rarely meet; keywords between two clusters may be a bridge or a research gap.",
+  "Kata yang berdekatan sering muncul dalam dokumen yang sama. Klaster yang saling berjauhan menunjukkan aliran riset yang jarang bersinggungan, dan kata kunci di antara dua klaster dapat menjadi penghubung atau celah riset.":
+    "Words close together often appear in the same documents. Clusters far apart are research streams that rarely meet, and keywords between two clusters can be bridges or research gaps.",
 
   // Word analysis
   "Menghitung frekuensi kata...": "Counting word frequencies...",
   "Belum ada dokumen dengan {field}. Pilih bidang lain, atau lengkapi metadata di Koleksi.":
     "No documents with {field} yet. Choose another field, or complete the metadata in Collection.",
-  "Pakai kata judul": "Use title words",
+  "Gunakan kata judul": "Use title words",
   "{field}: kata paling sering": "{field}: most frequent words",
   "{field}: frasa paling sering": "{field}: most frequent phrases",
   "{n} teratas · angka = jumlah dokumen": "top {n} · number = document count",
@@ -50,8 +50,8 @@ export const PART2: Record<string, string> = {
   "{n} dari {total}": "{n} of {total}",
   "Kata atau frasa unik": "Unique words or phrases",
   "Kata kunci unik": "Unique keywords",
-  "Kata umum (the, of, yang, dan) dan kata generik seperti study atau results diabaikan. Bentuk jamak dihitung bersama bentuk tunggalnya. Frasa tidak menyeberangi tanda baca.":
-    "Common words (the, of, yang, dan) and generic words such as study or results are ignored. Plurals are counted with their singular form. Phrases do not cross punctuation.",
+  "Kata umum (the, of, yang, dan) serta kata generik seperti study atau results diabaikan. Bentuk jamak dihitung bersama bentuk tunggalnya, dan frasa tidak melewati tanda baca.":
+    "Common words (the, of, yang, dan) and generic words such as study or results are ignored. Plurals count with their singular form, and phrases do not cross punctuation.",
   "Satu dokumen dihitung sekali per kata kunci. Sinonim yang aktif sudah digabungkan.":
     "Each document is counted once per keyword. Active synonyms are already merged.",
 
@@ -59,8 +59,8 @@ export const PART2: Record<string, string> = {
   "Mencari kata kunci yang bermakna sama...": "Looking for keywords with the same meaning...",
   "Pratinjau browser: kata kunci di halaman ini adalah data contoh.": "Browser preview: the keywords on this page are sample data.",
   "{n} saran": "{n} suggestions",
-  "Kata kunci yang disatukan dihitung sebagai satu istilah di peta tematik, jaringan, evolusi, analisis faktorial, plot tiga bidang, dan pencarian celah, sehingga celah palsu antara dua sinonim hilang. Teks kata kunci asli tidak diubah.":
-    "Merged keywords count as one term in the thematic map, networks, evolution, factorial analysis, three-field plot and gap search, so false gaps between two synonyms disappear. The original keyword text is not changed.",
+  "Kata kunci yang disatukan dihitung sebagai satu istilah di peta tematik, jaringan, evolusi, analisis faktorial, plot tiga bidang, dan pencarian celah, sehingga tidak muncul celah semu di antara dua sinonim. Teks kata kunci asli tidak diubah.":
+    "Merged keywords count as one term in the thematic map, networks, evolution, factorial analysis, three-field plot and gap search, so no false gap appears between two synonyms. The original keyword text is not changed.",
   "Tampilkan lebih sedikit": "Show less",
   "Tampilkan semua ({n})": "Show all ({n})",
   "Satukan manual": "Merge manually",
@@ -79,6 +79,6 @@ export const PART2: Record<string, string> = {
   "dipakai": "keep",
   "Periksa bahwa singkatan ini memang berarti istilah itu di bidang Anda.": "Check that this abbreviation really means that term in your field.",
   "Bentuk tulisan berbeda dari istilah yang sama.": "Different spellings of the same term.",
-  "Ejaan, bentuk jamak, dan singkatan yang didefinisikan di abstrak (misalnya \"convolutional neural network (CNN)\") sudah digabung otomatis saat analisis. Saran di bawah juga sudah digabung otomatis; menerimanya membuat penggabungan itu tetap, dan Anda bisa menambah sinonim lain sendiri.":
-    "Spelling, plural forms and acronyms defined in abstracts (for example \"convolutional neural network (CNN)\") are merged automatically during analysis. The suggestions below are merged automatically too; accepting one makes it permanent, and you can add other synonyms yourself.",
+  "Variasi ejaan, bentuk jamak, dan singkatan yang didefinisikan di abstrak (misalnya \"convolutional neural network (CNN)\") digabung otomatis saat analisis. Saran di bawah juga sudah diterapkan, dan dengan menerimanya penggabungan menjadi permanen. Anda juga dapat menambahkan sinonim sendiri.":
+    "Spelling variants, plural forms and acronyms defined in abstracts (for example \"convolutional neural network (CNN)\") are merged automatically during analysis. The suggestions below are already applied, and accepting one makes the merge permanent. You can also add your own synonyms.",
 };

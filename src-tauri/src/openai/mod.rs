@@ -9,6 +9,8 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::time::Duration;
 
+pub mod responses;
+
 pub const SERVICE: &str = "OpenAI";
 const CHAT_URL: &str = "https://api.openai.com/v1/chat/completions";
 const EMBED_URL: &str = "https://api.openai.com/v1/embeddings";

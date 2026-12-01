@@ -121,7 +121,8 @@ export const DICT: Record<string, string> = {
   "Terapkan": "Apply",
   "Sitasi bertahun": "Dated citations",
   "Rujukan tanpa tahun": "References without a year",
-  "Tahun yang jauh di atas median lima tahun di sekitarnya menandai karya yang sering dirujuk bersama: akar sejarah bidang ini. Bandingkan dengan koleksi Anda: karya klasik yang belum dibaca layak masuk tinjauan pustaka. Rujukan dengan DOI dihitung sebagai satu karya walau ditulis dengan format berbeda.":
-    "Years far above the median of the surrounding five years mark works that are often cited together: the historical roots of the field. Compare them with your collection: classic works you have not read belong in the literature review. References with a DOI count as one work even when written in different formats.",
+  "Tahun yang jauh di atas median lima tahun di sekitarnya menandai karya yang sering dirujuk bersama, yaitu akar sejarah bidang ini. Bandingkan dengan koleksi Anda, karena karya klasik yang belum dibaca layak dimasukkan ke tinjauan pustaka. Rujukan dengan DOI yang sama dihitung sebagai satu karya meskipun ditulis dalam format berbeda.":
+    "Years far above the median of the five years around them mark works that are often cited together, the historical roots of the field. Compare them with your collection, because classic works you have not read belong in the literature review. References with the same DOI count as one work even when written in different formats.",
   ...PART2,
+  "Pasangan klaster dengan keterhubungan paling lemah: {a} dan {b}": "Cluster pair with the weakest link: {a} and {b}",
 };

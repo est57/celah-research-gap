@@ -89,6 +89,8 @@ export interface GapList {
   documents: number;
   field: string;
   gaps: Gap[];
+  /** Keywords in more than half of the documents (usually the search terms) and their share. */
+  anchors: [string, number][];
 }
 
 export const KIND_INFO: Record<GapKind, { label: string; letter: string; color: string }> = {

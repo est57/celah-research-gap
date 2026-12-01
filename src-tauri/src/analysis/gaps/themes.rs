@@ -1,6 +1,7 @@
 //! Emerging and niche themes from the thematic map.
 
 use super::model::{part, slug, Draft, EvidenceRef, Kind, Signal};
+use super::ctx::share_word;
 use super::Ctx;
 use crate::tr;
 use crate::analysis::thematic::{self, Theme};
@@ -30,13 +31,14 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
     let pct = |v: f64| format!("{:.0}%", v * 100.0);
     // The gap is the missing link to the main themes, so verification looks for
     // papers that combine this theme with the leading motor theme.
-    let main = map
-        .themes
-        .iter()
-        .filter(|m| m.quadrant == "motor")
-        .max_by_key(|m| m.frequency)
-        .or_else(|| map.themes.iter().max_by(|a, b| a.x.total_cmp(&b.x)));
-    let main_lead = main.and_then(|m| m.words.first()).map(|w| w.label.clone());
+    // Search terms present in most documents are skipped: "X and TinyML" says nothing on a
+    // TinyML collection, so the gap pairs the theme with the main theme's own topic.
+    let first_topic = |words: &[thematic::ThemeWord]| words.iter().find(|w| !ctx.is_anchor_label(&w.label)).map(|w| w.label.clone());
+    let mut mains: Vec<&Theme> = map.themes.iter().filter(|m| m.quadrant == "motor").collect();
+    mains.sort_by_key(|m| std::cmp::Reverse(m.frequency));
+    if let Some(central) = map.themes.iter().max_by(|a, b| a.x.total_cmp(&b.x)) { mains.push(central); }
+    // Candidates for the main theme's topic, best first, without variants of the search term.
+    let main_topics: Vec<String> = mains.iter().flat_map(|m| m.words.iter()).map(|w| w.label.clone()).filter(|l| !ctx.anchor_like(l)).collect();
     let mut out = Vec::new();
     for t in &map.themes {
         // A small margin keeps themes that merely match the collection's pace out of the list.
@@ -45,9 +47,11 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
             continue;
         }
         let docs = docs_of(ctx, t, &index);
-        let lead = t.words.first().map(|w| w.label.clone()).unwrap_or_else(|| t.name.clone());
+        let Some(lead) = first_topic(&t.words) else { continue };
+        // The other side of the gap must be a different concept, not a variant of the theme.
+        let main_lead = main_topics.iter().find(|m| **m != lead && !share_word(m, &lead)).cloned();
         // Newest evidence comes from the theme's leading keyword, so it is on topic.
-        let lead_docs = t.words.first().and_then(|w| index.get(w.label.as_str())).map(|&i| ctx.net.docs[i].clone()).unwrap_or_default();
+        let lead_docs = index.get(lead.as_str()).map(|&i| ctx.net.docs[i].clone()).unwrap_or_default();
         let mut evidence: Vec<EvidenceRef> = ctx.newest(&lead_docs, 2).into_iter().map(|id| EvidenceRef { paper_id: id, role: "mendukung", quote: None }).collect();
         for id in ctx.top(&docs, 3) {
             if !evidence.iter().any(|e| e.paper_id == id) {
@@ -99,11 +103,11 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
             statement,
             parts: vec![
                 part(tr!("Kebaruan", "Novelty"), 1.0 - t.x).because(tr!(
-                    format!("keterhubungannya dengan tema lain lebih rendah dari {:.0}% tema di peta", (1.0 - t.x) * 100.0),
+                    format!("lebih jarang terhubung dengan tema lain dibandingkan {:.0}% tema di peta", (1.0 - t.x) * 100.0),
                     format!("less linked to other themes than {:.0}% of the themes on the map", (1.0 - t.x) * 100.0)
                 )),
                 part(tr!("Bukti", "Evidence"), t.documents as f64 / 30.0).because(tr!(
-                    format!("{} dokumen di tema ini (penuh pada 30)", t.documents),
+                    format!("{} dokumen di tema ini (nilai penuh pada 30 dokumen)", t.documents),
                     format!("{} documents in the theme (full at 30)", t.documents)
                 )),
                 part("Momentum", ctx.momentum(&docs)).because(ctx.momentum_why(&docs)),

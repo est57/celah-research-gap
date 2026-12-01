@@ -57,7 +57,7 @@ export function FactorialSide({ params, data, focus, onParams, onFocus }: Props)
         ))}
       </ul>
       <p className="muted fa-hint">
-        {t("Kata yang berdekatan sering muncul di dokumen yang sama. Klaster yang berjauhan adalah aliran riset yang jarang bersinggungan; kata kunci di antara dua klaster bisa menjadi jembatan atau celah riset.")}
+        {t("Kata yang berdekatan sering muncul dalam dokumen yang sama. Klaster yang saling berjauhan menunjukkan aliran riset yang jarang bersinggungan, dan kata kunci di antara dua klaster dapat menjadi penghubung atau celah riset.")}
       </p>
     </aside>
   );

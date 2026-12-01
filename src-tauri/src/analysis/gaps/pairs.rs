@@ -3,6 +3,7 @@
 
 use super::model::{part, score, Draft};
 use super::pair_text::draft;
+use super::ctx::share_word;
 use super::Ctx;
 use crate::tr;
 
@@ -15,16 +16,6 @@ const MAX_PER_WORD: usize = 2;
 
 /// Context similarity above which two keywords are treated as substitutes.
 const MAX_CONTEXT_SIMILARITY: f64 = 0.25;
-
-/// Keywords sharing a main word ("tuberculosis detection" / "tuberculosis diagnosis")
-/// are variants of one concept, not two fields that fail to meet.
-fn share_word(a: &str, b: &str) -> bool {
-    let words = |s: &str| -> Vec<String> {
-        s.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| w.len() >= 4).map(str::to_string).collect()
-    };
-    let wb = words(b);
-    words(a).iter().any(|w| wb.contains(w))
-}
 
 /// Cosine similarity of two keywords' co-occurrence profiles with the other top keywords.
 /// Synonyms ("chest radiography" / "chest x-ray") rarely appear together but share the same
@@ -58,7 +49,7 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
             let expected = (net.freq[i] * net.freq[j]) as f64 / n_docs;
             let observed = net.pairs.get(&(i, j)).copied().unwrap_or(0);
             let ratio = observed as f64 / expected;
-            if expected < MIN_EXPECTED || ratio > MAX_RATIO || share_word(&net.labels[i], &net.labels[j]) {
+            if expected < MIN_EXPECTED || ratio > MAX_RATIO || share_word(&net.labels[i], &net.labels[j]) || ctx.is_anchor(i) || ctx.is_anchor(j) {
                 continue;
             }
             if context_similarity(&co, i, j) > MAX_CONTEXT_SIMILARITY {
@@ -74,11 +65,11 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
             let (fa, fb) = (net.freq[i], net.freq[j]);
             let parts = vec![
                 part(tr!("Kebaruan", "Novelty"), 1.0 - ratio).because(tr!(
-                    format!("muncul bersama {observed} kali, padahal diharapkan sekitar {expected:.1}"),
+                    format!("muncul bersama {observed} kali, sedangkan perkiraannya sekitar {expected:.1}"),
                     format!("appear together {observed} times, against about {expected:.1} expected")
                 )),
                 part(tr!("Bukti", "Evidence"), expected / 10.0).because(tr!(
-                    format!("kedua istilah sering dibahas: {fa} dan {fb} dokumen"),
+                    format!("kedua istilah banyak dibahas, masing-masing di {fa} dan {fb} dokumen"),
                     format!("both terms are common: {fa} and {fb} documents")
                 )),
                 part("Momentum", ctx.momentum(&union)).because(ctx.momentum_why(&union)),

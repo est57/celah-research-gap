@@ -55,7 +55,7 @@ pub async fn suggest(state: &AppState, key: &str, criteria: &str) -> AppResult<A
         let c = ai_screening::set_criteria(&conn, criteria)?;
         (c, ai_screening::waiting(&conn, PER_RUN)?)
     };
-    let lang = if crate::lang::english() { "English" } else { "Indonesian" };
+    let lang = if crate::lang::english() { "English" } else { "formal academic Indonesian (bahasa Indonesia baku), in plain professional wording" };
     let system = format!(
         "You screen titles and abstracts for a systematic literature review. Apply the inclusion criteria strictly. \
          Answer include, exclude, or unsure when the abstract is missing or the criteria cannot be judged. \

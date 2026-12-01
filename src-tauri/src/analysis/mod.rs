@@ -9,10 +9,11 @@ pub mod cited_entities;
 pub mod conceptual;
 pub mod countries;
 pub mod country_table;
-mod cooccur;
+pub(crate) mod cooccur;
 mod canon;
 mod kwfield;
 pub mod matrix_extract;
+pub mod deep_check;
 pub mod review_draft;
 pub mod semantic;
 mod semantic_kmeans;
@@ -22,6 +23,8 @@ pub(crate) mod coupling;
 pub mod coupling_map;
 pub mod evolution;
 pub mod factorial;
+pub mod forecast;
+pub mod kappa;
 pub mod gaps;
 pub mod historiograph;
 pub mod idea;
@@ -76,7 +79,17 @@ pub fn terms(raw: Option<&str>) -> impl Iterator<Item = String> + '_ {
 
 /// Current calendar year, taken from SQLite so no date crate is needed.
 pub fn current_year(conn: &Connection) -> AppResult<i32> {
+    #[cfg(test)]
+    if let Some(y) = YEAR_OVERRIDE.with(std::cell::Cell::get) {
+        return Ok(y);
+    }
     Ok(conn.query_row("SELECT CAST(strftime('%Y', 'now') AS INTEGER)", [], |r| r.get(0))?)
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Lets the retrospective validation run the analyses as of a past year.
+    pub static YEAR_OVERRIDE: std::cell::Cell<Option<i32>> = const { std::cell::Cell::new(None) };
 }
 
 pub fn overview(conn: &Connection) -> AppResult<Overview> {

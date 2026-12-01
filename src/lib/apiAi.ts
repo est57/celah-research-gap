@@ -49,4 +49,16 @@ export interface ReviewDraft {
 }
 
 /** Synthesis paragraphs for one topic, with author-year citations to collection documents. */
-export const topicReviewDraft = (k: number, topic: number) => call<ReviewDraft>("topic_review_draft", { k, topic });
+export const topicReviewDraft = (k: number, topic: number, title: string) => call<ReviewDraft>("topic_review_draft", { k, topic, title });
+
+export interface SavedDraft extends ReviewDraft {
+  id: number;
+  title: string;
+  /** UTC, "YYYY-MM-DD HH:MM:SS". */
+  createdAt: string;
+}
+
+export const listReviewDrafts = () => call<SavedDraft[]>("list_review_drafts");
+export const deleteReviewDraft = (id: number) => call<boolean>("delete_review_draft", { id });
+/** Chapter 2 as Word: saved drafts, references and the matrix appendix; null when cancelled. */
+export const exportChapter = () => call<{ file: string; count: number } | null>("export_chapter");

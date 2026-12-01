@@ -41,11 +41,21 @@ export function NetworkGraph({ nodes, edges: rawEdges, bridge, focus, onFocus }:
     width, height, Math.min(MAX_LABELS, Math.round(LABELS * k)),
   );
 
-  const centroid = (cluster: number) => {
-    const ids = nodes.map((n, i) => (n.cluster === cluster ? i : -1)).filter((i) => i >= 0);
-    return ids.length ? { cx: ids.reduce((a, i) => a + x(i), 0) / ids.length, cy: ids.reduce((a, i) => a + y(i), 0) / ids.length } : null;
-  };
-  const ends = bridge ? [centroid(bridge.a), centroid(bridge.b)] : [];
+  // The weak link is drawn between the closest two nodes of the clusters, so both ends sit on
+  // real nodes even when a cluster is spread out and its centre falls in empty space.
+  const ends = useMemo(() => {
+    if (!bridge) return null;
+    const members = (c: number) => nodes.flatMap((n, i) => (n.cluster === c ? [i] : []));
+    let best: [number, number] | null = null;
+    let dist = Infinity;
+    for (const a of members(bridge.a)) {
+      for (const b of members(bridge.b)) {
+        const d = (layout[a].x - layout[b].x) ** 2 + (layout[a].y - layout[b].y) ** 2;
+        if (d < dist) [dist, best] = [d, [a, b]];
+      }
+    }
+    return best;
+  }, [bridge, nodes, layout]);
 
   return (
     <div ref={box} className="netgraph">
@@ -66,8 +76,10 @@ export function NetworkGraph({ nodes, edges: rawEdges, bridge, focus, onFocus }:
               strokeOpacity={faded ? 0.04 : 0.12 + 0.45 * e.weight} strokeWidth={0.6 + 2 * e.weight} />
           );
         })}
-        {ends[0] && ends[1] ? (
-          <line x1={ends[0].cx} y1={ends[0].cy} x2={ends[1].cx} y2={ends[1].cy} className="net-bridge" />
+        {ends ? (
+          <line x1={x(ends[0])} y1={y(ends[0])} x2={x(ends[1])} y2={y(ends[1])} className="net-bridge">
+            <title>{t("Pasangan klaster dengan keterhubungan paling lemah: {a} dan {b}", { a: nodes[ends[0]].label, b: nodes[ends[1]].label })}</title>
+          </line>
         ) : null}
         {nodes.map((n, i) => (
           <circle key={i} cx={x(i)} cy={y(i)} r={radius(n)} fill={clusterColor(n.cluster)}

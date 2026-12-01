@@ -1,16 +1,16 @@
 // English texts for the idea checker, opportunity themes and verification screens.
 export const IDEAS: Record<string, string> = {
   "Uji ide celah": "Test a gap idea",
-  "Tulis dua konsep yang ingin Anda gabungkan. Pisahkan sebutan lain dengan koma, misalnya \"vision transformer, ViT\". Filter analisis dan sinonim kata kunci ikut berlaku.":
-    "Enter two concepts you want to combine. Separate alternative terms with commas, for example \"vision transformer, ViT\". The analysis filter and keyword synonyms apply.",
+  "Tuliskan dua konsep yang ingin digabungkan. Pisahkan sebutan lain dengan koma, misalnya \"vision transformer, ViT\". Filter analisis dan sinonim kata kunci tetap berlaku.":
+    "Write the two concepts you want to combine. Separate other names with commas, for example \"vision transformer, ViT\". The analysis filter and keyword synonyms still apply.",
   "Konsep A": "Concept A",
   "Konsep B": "Concept B",
   "Keduanya": "Both",
   "keduanya": "both",
   "Menghitung...": "Counting...",
   "Uji": "Test",
-  "Simpan agar ide ini tampil di Gap Explorer, bisa direview, diverifikasi, dan masuk ke laporan.":
-    "Save it so this idea shows up in Gap Explorer, where it can be reviewed, verified and included in the report.",
+  "Simpan agar ide ini muncul di Gap Explorer serta dapat direview, diverifikasi, dan dimasukkan ke laporan.":
+    "Save so this idea appears in Gap Explorer and can be reviewed, verified and included in the report.",
   "Tersimpan di Gap Explorer": "Saved to Gap Explorer",
   "Simpan ke Gap Explorer": "Save to Gap Explorer",
   "Literatur terbaru di luar koleksi": "Recent literature outside the collection",
@@ -40,16 +40,16 @@ export const IDEAS: Record<string, string> = {
   "Belum ada tema niche atau baru muncul. Tambahkan dokumen, atau ubah parameter di Konseptual, Peta tematik.":
     "No niche or emerging themes yet. Add documents, or change the parameters in Conceptual, Thematic map.",
   "Pratinjau browser: tema di halaman ini adalah data contoh.": "Browser preview: the themes on this page are sample data.",
-  "{n} dari {total} tema berada di kuadran niche atau baru muncul. Diurutkan dari yang paling menjanjikan: tumbuh lebih cepat dari koleksi, jarang terhubung dengan tema utama, dan didukung cukup dokumen.":
-    "{n} of {total} themes fall in the niche or emerging quadrant. Sorted from most promising: growing faster than the collection, rarely linked to the main themes, and backed by enough documents.",
+  "{n} dari {total} tema berada di kuadran niche atau baru muncul. Tema diurutkan dari yang paling menjanjikan, yaitu tumbuh lebih cepat dari koleksi, jarang terhubung dengan tema utama, dan didukung dokumen yang memadai.":
+    "{n} of {total} themes are in the niche or emerging quadrant. They are ordered from the most promising: growing faster than the collection, rarely linked to the main themes, and backed by enough documents.",
   "Posisi di peta tematik": "Position on the thematic map",
   "tema terpilih ditandai · klik tema di peta atau di daftar": "selected theme highlighted · click a theme on the map or in the list",
-  "Kandidat ini titik awal, bukan kesimpulan. Baca dokumen tema yang dipilih, lalu uji gabungannya dengan konsep lain di Uji ide celah sebelum menetapkan arah riset. Peta lengkap dan parameternya ada di Konseptual.":
-    "These candidates are a starting point, not a conclusion. Read the documents of the selected theme, then test its combination with other concepts in Test a gap idea before settling on a research direction. The full map and its parameters are in Conceptual.",
-  "{pct}% dokumennya terbit {span}, {pace} kali laju koleksi, dan masih jarang terhubung dengan tema utama.":
-    "{pct}% of its documents were published in {span}, {pace} times the collection's pace, and it is still rarely linked to the main themes.",
-  "Hanya {pct}% dokumennya terbit {span}. Bisa jadi tema yang ditinggalkan; periksa alasannya sebelum memilih.":
-    "Only {pct}% of its documents were published in {span}. It may be an abandoned theme; check why before choosing it.",
+  "Kandidat ini merupakan titik awal, bukan kesimpulan. Baca dokumen dari tema yang dipilih, lalu uji kombinasinya dengan konsep lain di Uji ide celah sebelum menetapkan arah riset. Peta lengkap beserta parameternya tersedia di Konseptual.":
+    "These candidates are a starting point, not a conclusion. Read the documents of the chosen theme, then test combinations with other concepts in Gap idea test before setting a research direction. The full map and its parameters are in Conceptual.",
+  "{pct}% dokumennya terbit pada {span}, {pace} kali laju koleksi, dan masih jarang terhubung dengan tema utama.":
+    "{pct}% of its documents appeared in {span}, {pace} times the collection's pace, and it is still rarely linked to the main themes.",
+  "Hanya {pct}% dokumennya terbit pada {span}. Tema ini mungkin mulai ditinggalkan, sehingga periksa penyebabnya sebelum memilih.":
+    "Only {pct}% of its documents appeared in {span}. The theme may be fading, so check why before choosing it.",
   "Tema yang sudah berkembang di dalam kelompoknya sendiri, tetapi jarang bersinggungan dengan tema lain.":
     "A theme well developed within its own cluster, but rarely intersecting with other themes.",
   "{n} dokumen · sentralitas {c} · densitas {d}": "{n} documents · centrality {c} · density {d}",

@@ -9,7 +9,7 @@ export const PART2: Record<string, string> = {
   "Judul sama, tahun berbeda (kemungkinan preprint dan versi terbit)": "Same title, different year (likely a preprint and the published version)",
   "Judul {pct}% mirip": "Titles {pct}% similar",
   "Judul": "Title",
-  "Kalimat celah dicari di abstrak. Crossref sering tanpa abstrak; PubMed, Europe PMC, dan arXiv umumnya lengkap.": "Gap statements are searched in abstracts. Crossref often lacks abstracts; PubMed, Europe PMC and arXiv are usually complete.",
+  "Kalimat celah dicari di abstrak. Data Crossref sering tidak memuat abstrak, sedangkan PubMed, Europe PMC, dan arXiv umumnya lengkap.": "Gap sentences are searched for in abstracts. Crossref data often lacks abstracts, while PubMed, Europe PMC and arXiv are usually complete.",
   "Kata kunci atau pertanyaan riset": "Keywords or research question",
   "Kata kunci minimal 2 karakter.": "Keywords need at least 2 characters.",
   "Kata kunci": "Keywords",

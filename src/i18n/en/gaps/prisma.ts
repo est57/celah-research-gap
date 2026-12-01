@@ -12,7 +12,7 @@ export const PRISMA: Record<string, string> = {
   "Peneliti di koleksi yang paling banyak menulis tentang topik celah ini.": "Researchers in the collection who write most about this gap's topic.",
   "Tampilkan peneliti": "Show researchers",
   "Belum ada penulis yang tercatat pada dokumen topik ini.": "No authors are recorded on the documents of this topic yet.",
-  "Dari {n} dokumen yang memuat istilah celah ini. Terbaru = tiga tahun terakhir koleksi.": "From {n} documents containing this gap's terms. Recent = the last three years of the collection.",
+  "Dari {n} dokumen yang memuat istilah celah ini. Terbaru berarti terbit dalam tiga tahun terakhir koleksi.": "From {n} documents that contain this gap's terms. Recent means published in the collection's last three years.",
   "{n} dokumen · {recent} terbaru · {cites} sitasi": "{n} documents · {recent} recent · {cites} citations",
   "aktif hingga {year}": "active until {year}",
   "Identifikasi": "Identification",

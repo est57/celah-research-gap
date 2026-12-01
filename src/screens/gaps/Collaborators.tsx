@@ -60,7 +60,7 @@ export function Collaborators({ gapKey }: { gapKey: string }) {
         <p className="muted">{t("Belum ada penulis yang tercatat pada dokumen topik ini.")}</p>
       ) : (
         <>
-          <p className="muted collab-note">{t("Dari {n} dokumen yang memuat istilah celah ini. Terbaru = tiga tahun terakhir koleksi.", { n: formatInt(data.documents) })}</p>
+          <p className="muted collab-note">{t("Dari {n} dokumen yang memuat istilah celah ini. Terbaru berarti terbit dalam tiga tahun terakhir koleksi.", { n: formatInt(data.documents) })}</p>
           <ol className="collab-list">
             {data.people.map((p) => (
               <li key={p.key}>

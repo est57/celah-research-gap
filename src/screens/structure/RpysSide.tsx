@@ -69,7 +69,7 @@ export function RpysSide({ params, data, busy, onParams }: Props) {
         </dl>
       ) : null}
       <p className="muted words-hint">
-        {t("Tahun yang jauh di atas median lima tahun di sekitarnya menandai karya yang sering dirujuk bersama: akar sejarah bidang ini. Bandingkan dengan koleksi Anda: karya klasik yang belum dibaca layak masuk tinjauan pustaka. Rujukan dengan DOI dihitung sebagai satu karya walau ditulis dengan format berbeda.")}
+        {t("Tahun yang jauh di atas median lima tahun di sekitarnya menandai karya yang sering dirujuk bersama, yaitu akar sejarah bidang ini. Bandingkan dengan koleksi Anda, karena karya klasik yang belum dibaca layak dimasukkan ke tinjauan pustaka. Rujukan dengan DOI yang sama dihitung sebagai satu karya meskipun ditulis dalam format berbeda.")}
       </p>
     </aside>
   );

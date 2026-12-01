@@ -9,6 +9,7 @@ import { kindLabel } from "./labels";
 import { OpenDocButton } from "../../components/OpenDocButton";
 import { useDocLinks } from "../../hooks/useDocLinks";
 import { EvidenceExport } from "./EvidenceExport";
+import { DeepCheckPanel } from "./DeepCheckPanel";
 
 interface Props {
   gap: Gap;
@@ -62,6 +63,8 @@ export function GapDetail({ gap, onNavigate }: Props) {
           </div>
         ))}
       </section>
+
+      <DeepCheckPanel gapKey={gap.key} />
 
       {gap.check ? (
         <section className="gap-section">

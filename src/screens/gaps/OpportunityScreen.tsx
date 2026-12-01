@@ -11,13 +11,15 @@ import { opportunities } from "../../lib/opportunity";
 import { ThematicMap } from "../conceptual/ThematicMap";
 import { OpportunityCard } from "./OpportunityCard";
 import { OwnThemes } from "./OwnThemes";
+import { ForecastView } from "./ForecastView";
 
-const TABS: TabDef<"themes">[] = [{ id: "themes", label: tk("Tema peluang") }];
+const TABS: TabDef<"themes" | "forecast">[] = [{ id: "themes", label: tk("Tema peluang") }, { id: "forecast", label: tk("Prediksi tren") }];
 
 /** Themes from the niche and emerging/declining quadrants, ranked as possible research directions. */
 export function OpportunityScreen({ version, onJump }: { version: number; onJump: (j: Jump) => void }) {
   const { data, sample, error, loading } = useConceptual(version, DEFAULT_PARAMS);
   const [selected, setSelected] = useState<number | null>(null);
+  const [tab, setTab] = useState<"themes" | "forecast">("themes");
   const list = useMemo(() => (data ? opportunities(data.map.themes, data.map.collectionRecentShare) : []), [data]);
   const current = list.find((o) => o.theme.id === selected) ?? list[0];
 
@@ -33,7 +35,7 @@ export function OpportunityScreen({ version, onJump }: { version: number; onJump
       <div className="conceptual-main">
         {sample ? <div className="notice">{t("Pratinjau browser: tema di halaman ini adalah data contoh.")}</div> : null}
         <p className="muted op-intro">
-          {t("{n} dari {total} tema berada di kuadran niche atau baru muncul. Diurutkan dari yang paling menjanjikan: tumbuh lebih cepat dari koleksi, jarang terhubung dengan tema utama, dan didukung cukup dokumen.", {
+          {t("{n} dari {total} tema berada di kuadran niche atau baru muncul. Tema diurutkan dari yang paling menjanjikan, yaitu tumbuh lebih cepat dari koleksi, jarang terhubung dengan tema utama, dan didukung dokumen yang memadai.", {
             n: formatInt(list.length), total: formatInt(data.map.themes.length),
           })}
         </p>
@@ -54,7 +56,7 @@ export function OpportunityScreen({ version, onJump }: { version: number; onJump
               collectionShare={data.map.collectionRecentShare} onSelect={setSelected} />
           </div>
           <p className="muted op-hint">
-            {t("Kandidat ini titik awal, bukan kesimpulan. Baca dokumen tema yang dipilih, lalu uji gabungannya dengan konsep lain di Uji ide celah sebelum menetapkan arah riset. Peta lengkap dan parameternya ada di Konseptual.")}
+            {t("Kandidat ini merupakan titik awal, bukan kesimpulan. Baca dokumen dari tema yang dipilih, lalu uji kombinasinya dengan konsep lain di Uji ide celah sebelum menetapkan arah riset. Peta lengkap beserta parameternya tersedia di Konseptual.")}
           </p>
         </section>
       </div>
@@ -63,10 +65,12 @@ export function OpportunityScreen({ version, onJump }: { version: number; onJump
 
   return (
     <>
-      <Tabs label={t("Tema peluang")} tabs={TABS.map((x) => ({ ...x, label: t(x.label) }))} active="themes" onChange={() => undefined} />
-      <div className="screen">
-        <section className="screen-main">{main}</section>
-      </div>
+      <Tabs label={t("Tema peluang")} tabs={TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
+      {tab === "forecast" ? <ForecastView version={version} /> : (
+        <div className="screen">
+          <section className="screen-main">{main}</section>
+        </div>
+      )}
     </>
   );
 }

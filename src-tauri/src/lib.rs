@@ -1,3 +1,4 @@
+mod agent;
 mod analysis;
 mod arxiv;
 mod commands;
@@ -34,6 +35,12 @@ mod live_words;
 mod live_e2e;
 #[cfg(test)]
 mod live_ai;
+#[cfg(test)]
+mod live_agent;
+#[cfg(test)]
+mod live_validation;
+#[cfg(test)]
+mod live_corpus;
 mod openai;
 mod openalex;
 mod projects;
@@ -90,6 +97,7 @@ pub fn run() {
             let conn = db::open(&path)?;
             let analysis = db::analysis_conn::AnalysisDb::open(&path)?;
             let http = http::client()?;
+            app.manage(commands::agent::AgentStore::default());
             app.manage(AppState {
                 db: Mutex::new(conn),
                 analysis: Mutex::new(analysis),

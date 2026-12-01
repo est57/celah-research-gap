@@ -16,6 +16,7 @@ import { VerifyScreen } from "./screens/gaps/VerifyScreen";
 import { OpportunityScreen } from "./screens/gaps/OpportunityScreen";
 import { StructureScreen, type StructureTab } from "./screens/structure/StructureScreen";
 import { WorkflowScreen } from "./screens/workflow/WorkflowScreen";
+import { AgentScreen } from "./screens/agent/AgentScreen";
 import type { Jump } from "./lib/commands";
 
 /** The tab and prefilled search the last navigation asked for; `n` remounts the screen. */
@@ -60,6 +61,8 @@ export function Routes({ screen, jump, version, stats, statsError, refresh, sele
       return <StructureScreen key={key} version={version} onDataChanged={changed} initialTab={tab<StructureTab>("references")} />;
     case "social":
       return <SocialScreen key={key} version={version} />;
+    case "assistant":
+      return <AgentScreen key={key} onDataChanged={changed} />;
     case "opportunities":
       return <OpportunityScreen key={key} version={version} onJump={go} />;
     case "gaps":

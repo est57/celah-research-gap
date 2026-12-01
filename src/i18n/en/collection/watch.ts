@@ -27,16 +27,16 @@ export const WATCH: Record<string, string> = {
   "Hapus pantauan ini? Dokumennya tetap di koleksi.": "Delete this monitor? Its documents stay in the collection.",
   "Hapus pantauan": "Delete monitor",
   "Pratinjau browser: pantauan di halaman ini adalah data contoh.": "Browser preview: the monitors on this page are sample data.",
-  "Pantauan adalah pencarian yang disimpan. Jalankan lagi kapan saja: dokumen yang sudah ada di koleksi dilewati, jadi yang ditambahkan adalah terbitan baru sejak terakhir dicek. Buat pantauan dari tombol Simpan sebagai pantauan di tab Koleksi.":
-    "A monitor is a saved search. Run it again any time: documents already in the collection are skipped, so what it adds is new since the last check. Create one with the Save as monitor button in the Collection tab.",
+  "Pantauan adalah pencarian yang disimpan dan dapat dijalankan ulang kapan saja. Dokumen yang sudah ada di koleksi dilewati, sehingga yang ditambahkan hanya terbitan baru sejak pengecekan terakhir. Buat pantauan melalui tombol Simpan sebagai pantauan di tab Koleksi.":
+    "A monitor is a saved search that can be run again at any time. Documents already in the collection are skipped, so only papers published since the last check are added. Create a monitor with the Save as monitor button on the Collection tab.",
   "Belum ada pantauan. Isi pencarian di tab Koleksi, lalu klik Simpan sebagai pantauan.": "No monitors yet. Fill in a search in the Collection tab, then click Save as monitor.",
-  "Satu kueri ke ketiganya sekaligus; duplikat antarsumber digabung menjadi satu dokumen": "One query to all three at once; duplicates across sources merge into one document",
+  "Satu kueri dikirim ke ketiga sumber sekaligus. Duplikat antarsumber digabung menjadi satu dokumen.": "One query is sent to all three sources at once. Duplicates across sources are merged into one document.",
   "Pilih gabungan OpenAlex + PubMed + Scopus": "Choose combined OpenAlex + PubMed + Scopus",
-  "Gabungan: {fetched} rekaman dari {n} sumber menjadi {inserted} dokumen baru; {duplicates} duplikat digabung.": "Combined: {fetched} records from {n} sources became {inserted} new documents; {duplicates} duplicates merged.",
+  "Hasil gabungan: {fetched} rekaman dari {n} sumber menghasilkan {inserted} dokumen baru dan {duplicates} duplikat yang digabungkan.": "Combined result: {fetched} records from {n} sources gave {inserted} new documents and {duplicates} merged duplicates.",
   "Manual": "Manual",
   "Otomatis setiap hari": "Automatic, daily",
   "Otomatis setiap minggu": "Automatic, weekly",
-  "Berjalan sendiri selama Celah terbuka, lalu memberi notifikasi bila ada paper baru": "Runs by itself while Celah is open and notifies you of new papers",
+  "Dijalankan otomatis selama Celah terbuka. Anda akan menerima notifikasi jika ada paper baru.": "Runs automatically while Celah is open. You are notified when there are new papers.",
   "Jadwal pantauan": "Monitor schedule",
   "{n} paper baru dari pantauan otomatis": "{n} new papers from automatic monitors",
 };

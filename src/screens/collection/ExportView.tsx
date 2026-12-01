@@ -7,7 +7,7 @@ import { RestorePanel } from "./RestorePanel";
 import { t, tk } from "../../i18n";
 
 const FORMATS: [CollectionFormat, string, string, string][] = [
-  ["csv", "CSV", ".csv", tk("Semua field per dokumen untuk Excel, R, atau lampiran data. Sel yang mirip rumus dinetralkan.")],
+  ["csv", "CSV", ".csv", tk("Semua field setiap dokumen untuk diolah di Excel, R, atau dijadikan lampiran data. Sel yang menyerupai rumus diamankan.")],
   ["bibtex", "BibTeX", ".bib", tk("Untuk LaTeX, Zotero, atau JabRef.")],
   ["ris", "RIS", ".ris", tk("Untuk Zotero, Mendeley, atau EndNote.")],
 ];
@@ -68,7 +68,7 @@ export function ExportView({ stats, onChanged }: { stats: CollectionStats; onCha
         <div className="ph">{t("Cadangan database")}</div>
         <div className="exp-backup">
           <p className="muted">
-            {t("Salinan utuh satu file: koleksi, review celah, hasil verifikasi, dan filter. Simpan di luar laptop, misalnya di drive cadangan. Untuk memulihkan, pakai panel Pulihkan dari cadangan di bawah.")}
+            {t("Salinan lengkap dalam satu file, berisi koleksi, review celah, hasil verifikasi, dan filter. Simpan di luar laptop, misalnya di drive cadangan. Untuk memulihkan, gunakan panel Pulihkan dari cadangan di bawah.")}
           </p>
           <button type="button" className="btn btn-primary" disabled={!desktop || busy !== null} onClick={() => void backup()}>
             {busy === "backup" ? t("Mencadangkan...") : t("Cadangkan sekarang")}

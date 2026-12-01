@@ -9,7 +9,7 @@ export const SCREENING: Record<string, string> = {
   "Alasan lain": "Other reason",
   "Masuk": "Include",
   "Keluar": "Exclude",
-  "Tanpa abstrak; putuskan dari judul atau buka dokumennya.": "No abstract; decide from the title or open the document.",
+  "Tanpa abstrak. Putuskan berdasarkan judul atau buka dokumennya.": "No abstract. Decide from the title or open the document.",
   "Ringkas": "Show less",
   "Selengkapnya": "Show more",
   "Keluar: {reason}": "Exclude: {reason}",
@@ -20,8 +20,8 @@ export const SCREENING: Record<string, string> = {
   "Pratinjau browser: dokumen di halaman ini adalah data contoh, dan keputusan tidak disimpan.": "Browser preview: the documents on this page are sample data, and decisions are not saved.",
   "Skrining judul dan abstrak": "Title and abstract screening",
   "{done} dari {total} disaring ({pct})": "{done} of {total} screened ({pct})",
-  "Tandai setiap dokumen Masuk atau Keluar. Dokumen yang Keluar tidak ikut dianalisis, dan jumlahnya beserta alasannya masuk ke diagram PRISMA di Laporan & ekspor. Dokumen yang belum disaring tetap dianalisis.":
-    "Mark each document Include or Exclude. Excluded documents leave the analyses, and their number and reasons go into the PRISMA diagram in Report & export. Documents not screened yet are still analyzed.",
+  "Tandai setiap dokumen Masuk atau Keluar. Dokumen yang Keluar tidak diikutkan dalam analisis, dan jumlah serta alasannya dicatat di diagram PRISMA (Laporan & ekspor). Dokumen yang belum disaring tetap dianalisis.":
+    "Mark each document Include or Exclude. Excluded documents are left out of the analyses, and their number and reasons are recorded in the PRISMA diagram (Report & export). Documents not yet screened are still analysed.",
   "Status skrining": "Screening status",
   "Cari judul, abstrak, kata kunci": "Search titles, abstracts, keywords",
   "Alasan keluar": "Exclusion reason",

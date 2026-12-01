@@ -46,7 +46,7 @@ pub async fn fill(state: &AppState, key: &str) -> AppResult<AiRun> {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
         matrix_ai::waiting(&conn, PER_RUN)?
     };
-    let lang = if crate::lang::english() { "English" } else { "Indonesian" };
+    let lang = if crate::lang::english() { "English" } else { "formal academic Indonesian (bahasa Indonesia baku), in plain professional wording" };
     let system = format!(
         "You extract a literature matrix from abstracts. For each document give its aim, method, data (dataset, sample, setting), \
          main result (with numbers when stated) and limitation, each at most 35 words in {lang}. Use only what the abstract states; \

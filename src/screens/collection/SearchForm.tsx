@@ -102,7 +102,7 @@ export function SearchForm({ onImported }: { onImported: () => void }) {
         {saved && !error ? <span className="message" data-kind="ok">{saved}</span> : null}
         {reports.length > 1 ? (
           <span className="message" data-kind="ok">
-            {t("Gabungan: {fetched} rekaman dari {n} sumber menjadi {inserted} dokumen baru; {duplicates} duplikat digabung.", {
+            {t("Hasil gabungan: {fetched} rekaman dari {n} sumber menghasilkan {inserted} dokumen baru dan {duplicates} duplikat yang digabungkan.", {
               fetched: formatInt(reports.reduce((s, r) => s + r.fetched, 0)), n: reports.filter((r) => !r.error).length,
               inserted: formatInt(reports.reduce((s, r) => s + r.inserted, 0)), duplicates: formatInt(reports.reduce((s, r) => s + r.duplicates, 0)),
             })}

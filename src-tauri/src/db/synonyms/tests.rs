@@ -38,3 +38,11 @@ fn analyses_see_synonyms_and_suggestions_find_them() {
     drop((db, main));
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn british_and_american_spellings_share_a_form() {
+    use super::suggest::spelling_form;
+    assert_eq!(spelling_form("Quantisation"), spelling_form("quantization"));
+    assert_eq!(spelling_form("optimised models"), spelling_form("Optimized model"));
+    assert_eq!(spelling_form("analysis"), "analysis");
+}

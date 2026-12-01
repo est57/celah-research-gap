@@ -32,7 +32,7 @@ export function WordsView({ version }: { version: number }) {
   else if (data.documents === 0) main = <EmptyCollection />;
   else if (data.words.length === 0) {
     // Collections from Crossref have no keywords; titles always exist.
-    const toTitle = params.field !== "title" ? <button type="button" className="btn" onClick={() => setParams({ ...params, field: "title" })}>{t("Pakai kata judul")}</button> : null;
+    const toTitle = params.field !== "title" ? <button type="button" className="btn" onClick={() => setParams({ ...params, field: "title" })}>{t("Gunakan kata judul")}</button> : null;
     main = <ScreenMessage>{t("Belum ada dokumen dengan {field}. Pilih bidang lain, atau lengkapi metadata di Koleksi.", { field: data.field.toLowerCase() })} {toTitle} <DataGap need="conceptual" /></ScreenMessage>;
   } else {
     const plural = data.ngram > 1;

@@ -56,7 +56,7 @@ export function WordsSide({ params, data, onParams }: Props) {
       ) : null}
       <p className="muted words-hint">
         {free
-          ? t("Kata umum (the, of, yang, dan) dan kata generik seperti study atau results diabaikan. Bentuk jamak dihitung bersama bentuk tunggalnya. Frasa tidak menyeberangi tanda baca.")
+          ? t("Kata umum (the, of, yang, dan) serta kata generik seperti study atau results diabaikan. Bentuk jamak dihitung bersama bentuk tunggalnya, dan frasa tidak melewati tanda baca.")
           : t("Satu dokumen dihitung sekali per kata kunci. Sinonim yang aktif sudah digabungkan.")}
       </p>
     </aside>

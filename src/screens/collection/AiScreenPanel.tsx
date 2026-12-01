@@ -26,7 +26,7 @@ export function AiScreenPanel({ onDone }: { onDone: () => void }) {
     try {
       const r = await aiScreenSuggest(criteria);
       setRemaining(r.remaining);
-      setNote(r.error ? { text: r.error, error: true } : { text: t("{n} saran baru. {left} dokumen belum punya saran.", { n: formatInt(r.suggested), left: formatInt(r.remaining) }), error: false });
+      setNote(r.error ? { text: r.error, error: true } : { text: t("{n} saran baru ditambahkan. {left} dokumen belum memiliki saran.", { n: formatInt(r.suggested), left: formatInt(r.remaining) }), error: false });
       if (r.suggested > 0) onDone();
     } catch (e) {
       setNote({ text: e instanceof Error ? e.message : String(e), error: true });
@@ -37,7 +37,7 @@ export function AiScreenPanel({ onDone }: { onDone: () => void }) {
 
   return (
     <section className="pnl ai-screen">
-      <div className="ph">{t("Saran AI (OpenAI)")}<span className="ph-aside">{remaining !== null ? t("{n} dokumen belum punya saran", { n: formatInt(remaining) }) : ""}</span></div>
+      <div className="ph">{t("Saran AI (OpenAI)")}<span className="ph-aside">{remaining !== null ? t("{n} dokumen belum memiliki saran", { n: formatInt(remaining) }) : ""}</span></div>
       <div className="ai-screen-body">
         <label htmlFor="ai-criteria" className="muted">{t("Kriteria inklusi dan eksklusi")}</label>
         <textarea id="ai-criteria" className="input" rows={3} maxLength={3000} value={criteria} onChange={(e) => setCriteria(e.target.value)}
@@ -49,7 +49,7 @@ export function AiScreenPanel({ onDone }: { onDone: () => void }) {
           {note ? <span className={note.error ? "refs-error" : "muted"} role="status">{note.text}</span> : null}
         </div>
         <p className="muted ai-screen-note">
-          {t("Judul dan abstrak dikirim ke OpenAI memakai kunci API Anda (atur di Pengaturan). Saran hanya membantu; keputusan Masuk atau Keluar tetap Anda yang menentukan. Mengubah kriteria menghapus saran lama.")}
+          {t("Judul dan abstrak dikirim ke OpenAI menggunakan kunci API Anda (diatur di Pengaturan). Saran AI hanya bersifat membantu, dan keputusan Masuk atau Keluar tetap ditentukan oleh Anda. Saran sebelumnya dihapus jika kriteria diubah.")}
         </p>
       </div>
     </section>

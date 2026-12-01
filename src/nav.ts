@@ -10,6 +10,7 @@ export type ScreenId =
   | "conceptual"
   | "intellectual"
   | "social"
+  | "assistant"
   | "opportunities"
   | "gaps"
   | "verify"
@@ -49,6 +50,7 @@ export const NAV: NavSection[] = [
   {
     title: tk("Pencarian celah"),
     items: [
+      { id: "assistant", label: tk("Asisten riset") },
       { id: "opportunities", label: tk("Tema peluang") },
       { id: "gaps", label: tk("Gap Explorer") },
       { id: "verify", label: tk("Verifikasi") },

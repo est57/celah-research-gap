@@ -9,7 +9,7 @@ use std::io::{Cursor, Write};
 use zip::write::SimpleFileOptions;
 
 /// Text safe inside XML: markup characters escaped, characters XML forbids dropped.
-fn esc(text: &str) -> String {
+pub(super) fn esc(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         match c {
@@ -30,7 +30,7 @@ fn label(text: &str) -> String {
     format!(r#"<w:p><w:pPr><w:keepNext/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">{}</w:t></w:r></w:p>"#, esc(text))
 }
 
-fn para(style: &str, text: &str) -> String {
+pub(super) fn para(style: &str, text: &str) -> String {
     format!(r#"<w:p><w:pPr><w:pStyle w:val="{style}"/></w:pPr><w:r><w:t xml:space="preserve">{}</w:t></w:r></w:p>"#, esc(text))
 }
 
@@ -63,6 +63,11 @@ fn body(title: &str, lead: &str, paragraphs: &[ReportParagraph], refs_title: &st
 
 /// The .docx file as bytes.
 pub fn render(title: &str, lead: &str, paragraphs: &[ReportParagraph], refs_title: &str, refs: &[String], style: Style) -> AppResult<Vec<u8>> {
+    package(title, &parts::document(&body(title, lead, paragraphs, refs_title, refs, style)))
+}
+
+/// Zips a finished `word/document.xml` with the fixed parts into a .docx file.
+pub(super) fn package(title: &str, document: &str) -> AppResult<Vec<u8>> {
     let failed = |_| AppError::Invalid(crate::tr!("dokumen Word tidak bisa dibuat", "the Word document could not be created").into());
     let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
     let options = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
@@ -72,7 +77,7 @@ pub fn render(title: &str, lead: &str, paragraphs: &[ReportParagraph], refs_titl
         ("docProps/core.xml", parts::core(&esc(title))),
         ("word/_rels/document.xml.rels", parts::DOCUMENT_RELS.to_string()),
         ("word/styles.xml", parts::STYLES.to_string()),
-        ("word/document.xml", parts::document(&body(title, lead, paragraphs, refs_title, refs, style))),
+        ("word/document.xml", document.to_string()),
     ];
     for (name, content) in files {
         zip.start_file(name, options).map_err(failed)?;

@@ -11,14 +11,18 @@ import { plainText, ReportPreview, type PreviewView } from "./ReportPreview";
 import { SummaryView } from "./SummaryView";
 import { PrismaView } from "./PrismaView";
 import { MatrixView } from "./MatrixView";
+import { ChapterView } from "./ChapterView";
+import { AuditView } from "./AuditView";
 
-export type ReportTab = "draft" | "summary" | "matrix" | "prisma";
+export type ReportTab = "draft" | "summary" | "matrix" | "chapter" | "prisma" | "audit";
 
 const TABS: TabDef<ReportTab>[] = [
   { id: "draft", label: tk("Draf research gap") },
   { id: "summary", label: tk("Draf metode & hasil") },
   { id: "matrix", label: tk("Matriks literatur") },
+  { id: "chapter", label: tk("Bab 2 (Word)") },
   { id: "prisma", label: tk("Diagram PRISMA") },
+  { id: "audit", label: tk("Audit & replikasi") },
 ];
 
 interface Props {
@@ -100,6 +104,8 @@ export function ReportScreen({ version, onNavigate, defaults, initialTab = "draf
       <Tabs label={t("Laporan")} tabs={TABS.map((x) => ({ ...x, label: t(x.label) }))} active={tab} onChange={setTab} />
       {tab === "summary" ? <SummaryView version={version} defaults={defaults} />
         : tab === "matrix" ? <MatrixView version={version} />
+        : tab === "chapter" ? <ChapterView />
+        : tab === "audit" ? <AuditView />
         : tab === "prisma" ? <PrismaView version={version} onNavigate={onNavigate} /> : body}
     </>
   );

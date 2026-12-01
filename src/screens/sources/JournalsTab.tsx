@@ -53,7 +53,7 @@ export function JournalsTab({ version, onJump, onOpenSjr }: Props) {
           {data.journals.length ? <JournalTable rows={showAll ? data.journals : data.journals.filter((j) => j.matching > 0)} /> : (
             <p className="muted ent-empty">{t("Belum ada jurnal di koleksi yang memuat istilah celah ini.")}</p>
           )}
-          <p className="muted ent-note">{t("Skor = (dokumen cocok + dokumen cocok terbaru) x bonus kuartil (Q1 1,2; Q2 1,1). Jurnal tanpa dokumen cocok disembunyikan kecuali dicentang di atas. Periksa ruang lingkup dan kebijakan setiap jurnal sebelum mengirim.")}</p>
+          <p className="muted ent-note">{t("Skor dihitung dari jumlah dokumen yang cocok ditambah dokumen cocok terbaru, lalu dikalikan bonus kuartil (Q1 1,2 dan Q2 1,1). Jurnal tanpa dokumen yang cocok disembunyikan kecuali opsi di atas dicentang. Periksa ruang lingkup dan kebijakan setiap jurnal sebelum mengirim naskah.")}</p>
           {data.status.journals ? null : (
             <div className="jr-hint">
               <span className="muted">{t("Kuartil tampil \"-\" karena daftar SJR belum diimpor.")}</span>

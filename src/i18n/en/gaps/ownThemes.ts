@@ -5,8 +5,8 @@ export const OWN_THEMES: Record<string, string> = {
   "\"{a}\" x \"{b}\" disimpan sebagai kandidat celah di Gap Explorer.": "\"{a}\" x \"{b}\" saved as a gap candidate in Gap Explorer.",
   "Tema mandiri": "Own themes",
   "{n} tema": "{n} themes",
-  "Unggah RIS, BibTeX, CSV, atau ekspor PubMed berisi literatur tema Anda sendiri, misalnya paper Anda atau artikel dari jurnal incaran. File ini tidak masuk ke koleksi; Celah hanya mengambil istilah utamanya lalu menunjukkan tema koleksi yang jarang bertemu dengan tema Anda.":
-    "Upload RIS, BibTeX, CSV or a PubMed export with the literature of your own theme, for example your papers or articles from a target journal. The file is not added to the collection; Celah only takes its main terms and shows which collection themes rarely meet yours.",
+  "Unggah file RIS, BibTeX, CSV, atau ekspor PubMed berisi literatur tema Anda, misalnya paper Anda sendiri atau artikel dari jurnal sasaran. File ini tidak ditambahkan ke koleksi. Celah hanya mengambil istilah utamanya untuk menunjukkan tema koleksi yang jarang bersinggungan dengan tema Anda.":
+    "Upload an RIS, BibTeX, CSV or PubMed export with literature on your own theme, for example your own papers or articles from a target journal. The file is not added to the collection. Celah only takes its main terms to show collection themes that rarely meet yours.",
   "Membaca file...": "Reading file...",
   "Unggah literatur tema": "Upload theme literature",
   "{n} dokumen diunggah": "{n} documents uploaded",

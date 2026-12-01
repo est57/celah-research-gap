@@ -4,7 +4,7 @@ import { topicReviewDraft, type ReviewDraft } from "../../lib/apiAi";
 import { t } from "../../i18n";
 
 /** Asks OpenAI for review paragraphs on one topic; citations point only to collection documents. */
-export function TopicDraft({ k, topic }: { k: number; topic: number }) {
+export function TopicDraft({ k, topic, title }: { k: number; topic: number; title: string }) {
   const [draft, setDraft] = useState<ReviewDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -12,8 +12,10 @@ export function TopicDraft({ k, topic }: { k: number; topic: number }) {
   const run = async () => {
     setBusy(true);
     setNote(null);
+    setDraft(null);
     try {
-      setDraft(await topicReviewDraft(k, topic));
+      setDraft(await topicReviewDraft(k, topic, title));
+      setNote(t("Draf disimpan dan dapat diekspor sebagai Bab 2 di Laporan & ekspor."));
     } catch (e) {
       setNote(e instanceof Error ? e.message : String(e));
     } finally {
@@ -48,7 +50,7 @@ export function TopicDraft({ k, topic }: { k: number; topic: number }) {
               <ul>{draft.references.map((r) => <li key={r}>{r}</li>)}</ul>
             </>
           ) : null}
-          <p className="muted">{t("Draf dari AI berdasarkan abstrak saja. Periksa setiap klaim dengan membaca dokumennya sebelum dipakai.")}</p>
+          <p className="muted">{t("Draf ini disusun AI hanya berdasarkan abstrak. Periksa setiap pernyataan dengan membaca dokumen aslinya sebelum digunakan.")}</p>
         </div>
       ) : null}
     </div>

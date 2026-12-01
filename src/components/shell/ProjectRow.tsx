@@ -42,8 +42,8 @@ export function ProjectRow({ p, busy, only, onOpen, onRename, onDelete, onExport
           <p className="delete-warn">
             {t("Hapus proyek ini beserta {n} dokumennya?", { n: formatInt(p.documents) })}{" "}
             <span className="muted">{only
-              ? t("Ini satu-satunya proyek, jadi Celah membuat proyek kosong baru.")
-              : p.current ? t("Celah lalu membuka proyek lain.") : ""}
+              ? t("Karena ini satu-satunya proyek, Celah akan membuat proyek kosong baru.")
+              : p.current ? t("Setelah itu, Celah akan membuka proyek lain.") : ""}
             {" "}{t("Salinannya disimpan di folder terhapus.")}</span>
           </p>
           <button type="button" className="btn" onClick={() => setMode("view")}>{t("Batal")}</button>

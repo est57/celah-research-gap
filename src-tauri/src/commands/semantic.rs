@@ -94,7 +94,7 @@ pub async fn names(state: &AppState, key: &str, k: u32) -> AppResult<Vec<TopicNa
     if topics.is_empty() {
         return Ok(Vec::new());
     }
-    let lang = if crate::lang::english() { "English" } else { "Indonesian" };
+    let lang = if crate::lang::english() { "English" } else { "formal academic Indonesian (bahasa Indonesia baku), in plain professional wording" };
     let list: Vec<Value> = topics.iter().map(|t| json!({ "id": t.id, "terms": t.terms, "titles": t.samples.iter().map(|s| &s.title).collect::<Vec<_>>() })).collect();
     let schema = json!({
         "type": "object", "additionalProperties": false, "required": ["topics"],

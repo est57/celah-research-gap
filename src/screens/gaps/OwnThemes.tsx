@@ -55,7 +55,7 @@ export function OwnThemes({ onSaved }: { onSaved?: () => void }) {
       </div>
       <div className="own-body">
         <p className="muted own-intro">
-          {t("Unggah RIS, BibTeX, CSV, atau ekspor PubMed berisi literatur tema Anda sendiri, misalnya paper Anda atau artikel dari jurnal incaran. File ini tidak masuk ke koleksi; Celah hanya mengambil istilah utamanya lalu menunjukkan tema koleksi yang jarang bertemu dengan tema Anda.")}
+          {t("Unggah file RIS, BibTeX, CSV, atau ekspor PubMed berisi literatur tema Anda, misalnya paper Anda sendiri atau artikel dari jurnal sasaran. File ini tidak ditambahkan ke koleksi. Celah hanya mengambil istilah utamanya untuk menunjukkan tema koleksi yang jarang bersinggungan dengan tema Anda.")}
         </p>
         <div className="about-actions">
           <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void upload()}>{busy ? t("Membaca file...") : t("Unggah literatur tema")}</button>

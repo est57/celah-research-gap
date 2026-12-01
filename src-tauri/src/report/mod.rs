@@ -3,6 +3,8 @@
 pub mod bibtex;
 pub mod cite;
 mod citations;
+pub mod ai_methods;
+pub mod chapter;
 pub mod docx;
 mod docx_parts;
 mod framing_text;

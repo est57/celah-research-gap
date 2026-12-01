@@ -53,3 +53,27 @@ async fn combined_sources_merge_their_duplicates() {
     assert_eq!(total as usize, a.0 + b.0);
     assert!(b.1 > 0, "PubMed records already found in OpenAlex merge");
 }
+
+/// Forecast on a copy of a real collection: CELAH_DB=... cargo test --lib live_e2e::forecast -- --ignored --nocapture
+#[test]
+#[ignore]
+fn forecast_on_real_data() {
+    let conn = crate::db::open(std::path::Path::new(&std::env::var("CELAH_DB").expect("CELAH_DB"))).unwrap();
+    let f = crate::analysis::forecast::from_conn(&conn).unwrap();
+    println!("FORECAST {}-{} totals {:?}", f.from, f.to, f.totals);
+    for k in f.keywords.iter().take(12).chain(f.keywords.iter().rev().take(4)) {
+        println!("  {:<38} {:>8} docs {:>4} growth {:>5.0}% cite x{:.1} counts {:?} next {:.1}% [{:.1}-{:.1}]",
+            k.label, k.status, k.documents, k.growth * 100.0, k.citation_ratio, k.counts, k.next[0].share * 100.0, k.next[0].low * 100.0, k.next[0].high * 100.0);
+    }
+}
+
+/// Gap keys must not change between runs on the same data (reviews are stored by key).
+#[test]
+#[ignore]
+fn gaps_are_the_same_on_every_run() {
+    let conn = crate::db::open(std::path::Path::new(&std::env::var("CELAH_DB").expect("CELAH_DB"))).unwrap();
+    let keys = || crate::analysis::gaps::compute(&conn).unwrap().gaps.into_iter().map(|g| (g.key, g.title)).collect::<Vec<_>>();
+    let first = keys();
+    for _ in 0..4 { assert_eq!(keys(), first); }
+    println!("STABLE {} gaps", first.len());
+}
