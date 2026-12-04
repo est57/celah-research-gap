@@ -61,7 +61,9 @@ pub async fn fetch(client: &reqwest::Client, eid: &str, creds: &Creds) -> AppRes
             StatusCode::NOT_FOUND => return Ok(Vec::new()),
             StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => return Err(denied()),
             StatusCode::TOO_MANY_REQUESTS => return Err(super::quota::error(res.headers())),
-            _ => http::check(&res, SERVICE)?,
+            StatusCode::SERVICE_UNAVAILABLE => http::check(&res, SERVICE)?,
+            s if !s.is_success() => return Err(super::quota::refused(res).await),
+            _ => {}
         }
         let body = http::body_limited(res, 8 * 1024 * 1024, SERVICE).await?;
         let json: serde_json::Value = serde_json::from_slice(&body)

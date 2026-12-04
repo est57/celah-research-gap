@@ -22,10 +22,14 @@ const SEARCH_URL: &str = "https://api.elsevier.com/content/search/scopus";
 const MAX_START: u32 = 5_000;
 const PAGE_PAUSE_MS: u64 = 150;
 
-/// Records per request Elsevier allows for each view of the Search API.
+/// Records per request Elsevier allows for each view of the Search API with a subscription.
 fn per_page(view: &str) -> u32 {
     if view == "COMPLETE" { 25 } else { 200 }
 }
+
+/// Records per request every service level accepts. A key without a subscription gets
+/// status 400 when it asks for more.
+const SAFE_PAGE: u32 = 25;
 
 fn type_clause(doc_type: &str) -> Option<&'static str> {
     match doc_type {
@@ -57,11 +61,12 @@ pub async fn search(client: &reqwest::Client, q: &SearchQuery, api_key: Option<&
     let mut view = "COMPLETE";
     let mut out = Vec::new();
     let mut start = 0;
+    let mut limit: Option<u32> = None;
     while start < q.max_results.min(MAX_START) {
         if start > 0 {
             http::pause(PAGE_PAUSE_MS).await;
         }
-        let count = per_page(view).min(q.max_results - start).to_string();
+        let count = limit.unwrap_or_else(|| per_page(view)).min(q.max_results - start).to_string();
         let mut req = client
             .get(SEARCH_URL)
             .header("X-ELS-APIKey", key.clone())
@@ -81,10 +86,19 @@ pub async fn search(client: &reqwest::Client, q: &SearchQuery, api_key: Option<&
                 "Scopus refused access: the key is not linked to an institutional subscription. Use the campus network or enter an institutional token in Settings."
             ).into()));
         }
+        if res.status() == StatusCode::BAD_REQUEST && limit.is_none() && per_page(view) > SAFE_PAGE {
+            limit = Some(SAFE_PAGE);
+            continue;
+        }
         if res.status() == StatusCode::TOO_MANY_REQUESTS {
             return Err(quota::error(res.headers()));
         }
-        http::check(&res, SERVICE)?;
+        if matches!(res.status(), StatusCode::UNAUTHORIZED | StatusCode::SERVICE_UNAVAILABLE) {
+            http::check(&res, SERVICE)?;
+        }
+        if !res.status().is_success() {
+            return Err(quota::refused(res).await);
+        }
         let page: model::Page = serde_json::from_slice(&http::body_limited(res, 8 * 1024 * 1024, SERVICE).await?)
             .map_err(|_| AppError::Http(crate::tr!("format respons Scopus tidak dikenali", "unrecognized Scopus response").into()))?;
         let total: u32 = page.results.total.as_deref().and_then(|t| t.parse().ok()).unwrap_or(0);

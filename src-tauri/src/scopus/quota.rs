@@ -13,6 +13,26 @@ pub fn error(headers: &HeaderMap) -> AppError {
     explain(text("X-ELS-Status"), text("X-RateLimit-Reset"), now)
 }
 
+/// A failed request with the reason Elsevier gives in its "service-error" body, when
+/// there is one.
+pub async fn refused(res: reqwest::Response) -> AppError {
+    let code = res.status().as_u16();
+    let body = crate::http::body_limited(res, 64 * 1024, super::SERVICE).await.unwrap_or_default();
+    let reason = reason(&body);
+    let (id, en) = match &reason {
+        Some(r) => (format!("Scopus membalas status {code}: {r}"), format!("Scopus returned status {code}: {r}")),
+        None => (format!("Scopus membalas status {code}"), format!("Scopus returned status {code}")),
+    };
+    AppError::Http(crate::tr!(id, en))
+}
+
+fn reason(body: &[u8]) -> Option<String> {
+    let json: serde_json::Value = serde_json::from_slice(body).ok()?;
+    let status = &json["service-error"]["status"];
+    let text = status["statusText"].as_str().or_else(|| status["statusCode"].as_str())?;
+    Some(crate::text::clean(text, 200)).filter(|t| !t.is_empty())
+}
+
 fn explain(status: Option<&str>, reset: Option<&str>, now: u64) -> AppError {
     let quota = status.is_some_and(|s| s.contains("QUOTA_EXCEEDED"));
     let wait = reset.and_then(|r| r.trim().parse::<u64>().ok()).filter(|&r| r > now).map(|r| r - now);
@@ -50,7 +70,14 @@ fn span(secs: u64) -> (String, String) {
 
 #[cfg(test)]
 mod tests {
-    use super::{explain, span};
+    use super::{explain, reason, span};
+
+    #[test]
+    fn reads_the_reason_elsevier_gives() {
+        let body = br#"{"service-error":{"status":{"statusCode":"INVALID_INPUT","statusText":"Exceeds the maximum number allowed for the service level"}}}"#;
+        assert_eq!(reason(body).as_deref(), Some("Exceeds the maximum number allowed for the service level"));
+        assert_eq!(reason(b"<html>"), None);
+    }
 
     #[test]
     fn tells_quota_from_throttling_and_says_when_it_resets() {
