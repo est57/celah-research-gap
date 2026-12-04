@@ -37,6 +37,22 @@ pub struct NewPaper {
     pub ref_count: i64,
     /// Journal ISSNs, normalized by `text::normalize_issns`.
     pub issn: Option<String>,
+    /// Scopus ids per byline position, parallel to `author_names`; empty when the source
+    /// has none.
+    pub author_ids: Vec<AuthorId>,
+}
+
+/// Scopus author id and the id of the author's first affiliation, digits only.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct AuthorId {
+    pub scopus: Option<String>,
+    pub afid: Option<String>,
+}
+
+/// A Scopus author or affiliation id: 5 to 15 digits, else None.
+pub fn scopus_number(raw: &str) -> Option<String> {
+    let s = raw.trim();
+    ((5..=15).contains(&s.len()) && s.chars().all(|c| c.is_ascii_digit())).then(|| s.to_string())
 }
 
 #[derive(Serialize)]

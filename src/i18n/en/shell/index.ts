@@ -101,7 +101,7 @@ export const DICT: Record<string, string> = {
   "Dokumen paling disitasi": "Most cited documents",
   "Ikhtisar sumber": "Sources overview",
   "Tabel sumber": "Sources table",
-  "Kuartil jurnal (SJR)": "Journal quartile (SJR)",
+  "Kuartil jurnal": "Journal quartiles",
   "Ikhtisar penulis": "Authors overview",
   "Tabel penulis": "Authors table",
   "Afiliasi": "Affiliations",

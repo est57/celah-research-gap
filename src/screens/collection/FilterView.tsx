@@ -52,10 +52,10 @@ export function FilterView({ version, onApplied }: Props) {
           <FilterChecklist id="f-origin" title={t("Sumber impor")} choices={options.origins} selected={draft.origins}
             label={(v) => v} onChange={(origins) => setDraft({ ...draft, origins })} />
           {options.quartiles.length ? (
-            <FilterChecklist id="f-quartile" title={t("Kuartil jurnal (SJR)")} choices={options.quartiles} selected={draft.quartiles}
+            <FilterChecklist id="f-quartile" title={t("Kuartil jurnal")} choices={options.quartiles} selected={draft.quartiles}
               label={(v) => (v === "none" ? t("Tanpa kuartil") : v)} onChange={(quartiles) => setDraft({ ...draft, quartiles })} />
           ) : (
-            <p className="muted filter-note">{t("Impor data SJR di Sumber, tab Kuartil (SJR), untuk menyaring menurut kuartil jurnal.")}</p>
+            <p className="muted filter-note">{t("Impor data SJR atau ambil metrik jurnal dari Scopus di Sumber, tab Kuartil jurnal, untuk menyaring menurut kuartil jurnal.")}</p>
           )}
         </div>
         <FilterChecklist id="f-source" title={t("Sumber terbitan (jurnal, prosiding)")} choices={options.sources} selected={draft.sources}

@@ -3,6 +3,7 @@ import { PART2 } from "./part2";
 import { PART3 } from "./part3";
 import { JOURNALS } from "./journals";
 import { PICKED } from "./picked";
+import { SCOPUS_JOURNALS } from "./scopusJournals";
 
 export const DICT: Record<string, string> = {
   "{year}: {n} dokumen": "{year}: {n} documents",
@@ -79,4 +80,5 @@ export const DICT: Record<string, string> = {
   ...PART3,
   ...JOURNALS,
   ...PICKED,
+  ...SCOPUS_JOURNALS,
 };

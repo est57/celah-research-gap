@@ -54,10 +54,10 @@ pub fn options(conn: &Connection) -> AppResult<FilterOptions> {
 }
 
 fn quartile_choices(conn: &Connection) -> AppResult<Vec<Choice>> {
-    if super::sjr::status(conn)?.journals == 0 {
+    if super::sjr::status(conn)?.journals == 0 && super::scopus_serials::found(conn)? == 0 {
         return Ok(Vec::new());
     }
-    let mut list = choices(conn, super::sjr::QUARTILE_SQL, 10)?;
+    let mut list = choices(conn, &super::sjr::QUARTILE_SQL, 10)?;
     for c in &mut list {
         if c.value.is_empty() {
             c.value = "none".into();

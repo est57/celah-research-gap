@@ -29,5 +29,5 @@ export const JOURNALS: Record<string, string> = {
   "Skor dihitung dari jumlah dokumen yang cocok ditambah dokumen cocok terbaru, lalu dikalikan bonus kuartil (Q1 1,2 dan Q2 1,1). Jurnal tanpa dokumen yang cocok disembunyikan kecuali opsi di atas dicentang. Periksa ruang lingkup dan kebijakan setiap jurnal sebelum mengirim naskah.":
     "The score is the number of matching documents plus recent matching documents, multiplied by a quartile bonus (Q1 1.2 and Q2 1.1). Journals with no matching documents are hidden unless the option above is ticked. Check each journal's scope and policies before submitting.",
   "Kuartil tampil \"-\" karena daftar SJR belum diimpor.": "Quartiles show \"-\" because no SJR list has been imported.",
-  "Buka tab Kuartil (SJR)": "Open the Quartiles (SJR) tab",
+  "Buka tab Kuartil jurnal": "Open the Journal quartiles tab",
 };

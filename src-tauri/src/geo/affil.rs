@@ -10,6 +10,8 @@ pub struct Affiliation {
     pub key: String,
     /// ISO alpha-2, when known.
     pub country: Option<String>,
+    /// Scopus affiliation id, digits only, when the record came from Scopus.
+    pub scopus_afid: Option<String>,
 }
 
 const MAX_NAME: usize = 200;
@@ -45,7 +47,7 @@ fn is_institution(segment: &str) -> bool {
 fn make(name: &str, country: Option<String>) -> Option<Affiliation> {
     let name: String = name.trim().trim_end_matches('.').chars().filter(|c| !c.is_control()).take(MAX_NAME).collect();
     let key = key(&name);
-    (!key.is_empty()).then_some(Affiliation { name, key, country })
+    (!key.is_empty()).then_some(Affiliation { name, key, country, scopus_afid: None })
 }
 
 /// The institution in an address. `lenient` also accepts a short marker-less name

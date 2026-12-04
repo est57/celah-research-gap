@@ -36,7 +36,7 @@ const inst: [string, string, number][] = [["Universitas Contoh", "ID", 31], ["Co
 export const SAMPLE_AFFILIATIONS: Affiliations = {
   documents: 553,
   withAffiliation: 498,
-  rows: inst.map(([label, country, documents], i) => ({ label, country, documents, citations: documents * (30 - i * 3), firstYear: 2016 + i })),
+  rows: inst.map(([label, country, documents], i) => ({ label, country, documents, citations: documents * (30 - i * 3), firstYear: 2016 + i, spellings: i % 3 === 0 ? 2 : 1 })),
   years,
   dynamics: inst.slice(0, 5).map(([label, , documents]) => ({ label, cumulative: grow(documents, 0) })),
 };

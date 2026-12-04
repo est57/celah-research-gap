@@ -2,7 +2,13 @@
 //! a Scopus subscription, recognised from the campus network or an institutional token.
 
 mod convert;
+mod json;
+mod ref_parse;
+pub mod refs;
 mod model;
+mod quota;
+pub mod serial;
+pub mod serial_parse;
 
 use crate::db::papers::NewPaper;
 use crate::error::{AppError, AppResult};
@@ -12,11 +18,14 @@ use reqwest::StatusCode;
 
 pub const SERVICE: &str = "Scopus";
 const SEARCH_URL: &str = "https://api.elsevier.com/content/search/scopus";
-/// COMPLETE allows 25 records per request.
-const PER_PAGE: u32 = 25;
 /// Scopus serves at most 5,000 records of one query through start/count paging.
 const MAX_START: u32 = 5_000;
 const PAGE_PAUSE_MS: u64 = 150;
+
+/// Records per request Elsevier allows for each view of the Search API.
+fn per_page(view: &str) -> u32 {
+    if view == "COMPLETE" { 25 } else { 200 }
+}
 
 fn type_clause(doc_type: &str) -> Option<&'static str> {
     match doc_type {
@@ -52,7 +61,7 @@ pub async fn search(client: &reqwest::Client, q: &SearchQuery, api_key: Option<&
         if start > 0 {
             http::pause(PAGE_PAUSE_MS).await;
         }
-        let count = PER_PAGE.min(q.max_results - start).to_string();
+        let count = per_page(view).min(q.max_results - start).to_string();
         let mut req = client
             .get(SEARCH_URL)
             .header("X-ELS-APIKey", key.clone())
@@ -71,6 +80,9 @@ pub async fn search(client: &reqwest::Client, q: &SearchQuery, api_key: Option<&
                 "Scopus menolak akses: kunci tidak terhubung ke langganan institusi. Gunakan jaringan kampus atau isi token institusi di Pengaturan.",
                 "Scopus refused access: the key is not linked to an institutional subscription. Use the campus network or enter an institutional token in Settings."
             ).into()));
+        }
+        if res.status() == StatusCode::TOO_MANY_REQUESTS {
+            return Err(quota::error(res.headers()));
         }
         http::check(&res, SERVICE)?;
         let page: model::Page = serde_json::from_slice(&http::body_limited(res, 8 * 1024 * 1024, SERVICE).await?)

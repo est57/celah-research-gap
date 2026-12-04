@@ -35,7 +35,7 @@ export const COMMANDS: Command[] = [
   c(tk("Dokumen paling disitasi"), tk("Ringkasan"), "sitasi global lokal", "overview", "cited"),
   c(tk("Ikhtisar sumber"), tk("Sumber"), "sumber relevan hukum bradford zona jurnal", "sources", "overview"),
   c(tk("Tabel sumber"), tk("Sumber"), "dampak jurnal indeks h dinamika", "sources", "sources"),
-  c(tk("Kuartil jurnal (SJR)"), tk("Sumber"), "q1 q2 q3 q4 scimago sjr peringkat jurnal kuartil impor", "sources", "quartiles"),
+  c(tk("Kuartil jurnal"), tk("Sumber"), "q1 q2 q3 q4 scimago sjr scopus citescore snip peringkat jurnal kuartil impor", "sources", "quartiles"),
   c(tk("Jurnal tujuan"), tk("Sumber"), "rekomendasi jurnal target kirim submit publikasi gap diterima journal recommendation", "sources", "journals"),
   c(tk("Ikhtisar penulis"), tk("Penulis"), "hukum lotka produktivitas produksi dampak lokal", "authors", "overview"),
   c(tk("Tabel penulis"), tk("Penulis"), "penulis terfraksi indeks h nama ejaan", "authors", "authors"),

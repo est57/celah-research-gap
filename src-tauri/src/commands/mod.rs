@@ -30,6 +30,8 @@ pub mod replication;
 pub mod restore;
 pub mod review_draft;
 pub mod screening;
+pub mod scopus_refs;
+pub mod scopus_serials;
 pub mod search;
 pub mod semantic;
 pub mod settings;
@@ -84,6 +86,8 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         meta::metadata_pending, meta::complete_metadata,
         matrix::literature_matrix, matrix::save_matrix_cell, matrix::export_matrix,
         text_refs::text_references_pending, text_refs::complete_text_references,
+        scopus_refs::scopus_references_pending, scopus_refs::complete_scopus_references,
+        scopus_serials::complete_scopus_journals,
         sjr::import_sjr, sjr::clear_sjr, sjr::quartiles, sjr::journal_targets,
         report::report, report::export_report, report::report_summary, report::export_summary,
         export::export_collection,

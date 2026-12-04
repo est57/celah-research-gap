@@ -3,6 +3,7 @@
 //! evidence. Different people with similar names usually share neither.
 
 use crate::error::AppResult;
+mod ids;
 mod rules;
 #[cfg(test)]
 mod tests;
@@ -33,6 +34,12 @@ pub struct Suggestion {
     /// Every variant has the same words in a different order ("Antani, Sameer" and
     /// "Sameer Antani"): almost certainly one person written by two sources.
     pub reordered: bool,
+    /// Every variant carries one same Scopus author id.
+    pub same_scopus_id: bool,
+    /// Every variant has a Scopus author id and no two share one: separate Scopus profiles.
+    pub different_scopus_ids: bool,
+    /// Scopus affiliation ids that at least two variants have in common.
+    pub shared_affiliations: usize,
 }
 
 /// "M. A." -> "ma": initials only, lowercase.
@@ -70,9 +77,18 @@ pub fn suggest(conn: &Connection) -> AppResult<Vec<Suggestion>> {
         }
         by_paper.entry(paper).or_default().push(key);
     }
+    // Names on one Scopus author id come first, whatever their spelling.
+    let ids = ids::load(conn)?;
+    let mut out = Vec::new();
+    let mut taken: HashSet<String> = HashSet::new();
+    for keys in ids::groups(&ids, MAX_GROUP).into_iter().filter(|g| g.iter().all(|k| names.contains_key(k))) {
+        let people: Vec<Person> = keys.iter().map(|k| Person { key: k.clone(), initials: String::new(), first: None }).collect();
+        out.push(suggestion(&people, &names, &by_paper, &ids));
+        taken.extend(keys);
+    }
     // Group by family name + first initial, then pick clusters of mutually compatible names.
     let mut groups: HashMap<(String, char), Vec<Person>> = HashMap::new();
-    for (key, (name, _, _)) in &names {
+    for (key, (name, _, _)) in names.iter().filter(|(k, _)| !taken.contains(*k)) {
         let (family, given) = split(name);
         let ini = initials_of(&given);
         let fam: String = family.chars().filter(|c| c.is_alphabetic()).flat_map(char::to_lowercase).collect();
@@ -80,7 +96,6 @@ pub fn suggest(conn: &Connection) -> AppResult<Vec<Suggestion>> {
             groups.entry((fam, first)).or_default().push(Person { key: key.clone(), initials: ini, first: full_first(&given) });
         }
     }
-    let mut out = Vec::new();
     for mut members in groups.into_values().filter(|m| m.len() >= 2) {
         members.sort_by(|a, b| names[&b.key].1.len().cmp(&names[&a.key].1.len()).then(a.key.cmp(&b.key)));
         while members.len() >= 2 {
@@ -92,12 +107,13 @@ pub fn suggest(conn: &Connection) -> AppResult<Vec<Suggestion>> {
             }
             members = rest;
             if chosen.len() >= 2 {
-                out.push(suggestion(&chosen, &names, &by_paper));
+                out.push(suggestion(&chosen, &names, &by_paper, &ids));
             }
         }
     }
-    // Strongest evidence first: same words reordered, then shared co-authors and sources.
-    let strength = |g: &Suggestion| (usize::from(g.reordered) * 3 + g.shared_coauthors + g.shared_sources, g.variants.iter().map(|v| v.documents).sum::<usize>());
+    // Strongest evidence first: one Scopus id, same words reordered, then shared co-authors,
+    // sources and affiliations.
+    let strength = |g: &Suggestion| (usize::from(g.same_scopus_id) * 5 + usize::from(g.reordered) * 3 + g.shared_coauthors + g.shared_sources + g.shared_affiliations, g.variants.iter().map(|v| v.documents).sum::<usize>());
     out.sort_by(|a, b| strength(b).cmp(&strength(a)).then(a.variants[0].name.cmp(&b.variants[0].name)));
     out.truncate(MAX_SUGGESTIONS);
     Ok(out)

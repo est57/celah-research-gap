@@ -60,6 +60,7 @@ fn to_paper(e: &Entry) -> Option<NewPaper> {
         keywords_plus: keywords("keywords"),
         ref_count: refs.len() as i64,
         issn: crate::text::normalize_issns(get("issn")),
+        author_ids: Vec::new(),
         cites: Vec::new(),
         affiliations,
         refs,

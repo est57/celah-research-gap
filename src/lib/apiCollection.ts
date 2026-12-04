@@ -71,6 +71,15 @@ export function completeTextReferences(): Promise<EnrichReport> {
   return call<EnrichReport>("complete_text_references");
 }
 
+export function scopusReferencesPending(): Promise<number> {
+  return call<number>("scopus_references_pending");
+}
+
+/** Reference lists from the Scopus Abstract Retrieval API for Scopus documents with none yet; up to 100 per run. */
+export function completeScopusReferences(): Promise<EnrichReport> {
+  return call<EnrichReport>("complete_scopus_references");
+}
+
 /** Removes the selected documents; resolves to how many were removed. */
 export function deletePapers(ids: number[]): Promise<number> {
   return call<number>("delete_papers", { ids });

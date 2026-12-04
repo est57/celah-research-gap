@@ -55,6 +55,7 @@ fn to_paper(f: &Fields) -> Option<NewPaper> {
         year: values(f, &["DP", "DEP"]).find_map(tagged::year),
         source_name: first(f, &["JT", "TA"], MAX_FIELD),
         issn: normalize_issns(values(f, &["IS"])),
+        author_ids: Vec::new(),
         doc_type: doc_type(f),
         cited_by: 0,
         authors: authors_display(&names),

@@ -84,6 +84,12 @@
   color: var(--gap-ink);
 }
 
+.name-warn {
+  display: block;
+  margin-top: 2px;
+  color: var(--gap-ink);
+}
+
 .name-more {
   margin: 10px 14px 0;
 }

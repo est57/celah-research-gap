@@ -15,6 +15,7 @@ const COLUMNS: Column<AffiliationRow>[] = [
   { label: tk("Dok"), cell: (r) => formatInt(r.documents), sort: (r) => r.documents },
   { label: tk("Sitasi"), cell: (r) => formatInt(r.citations), sort: (r) => r.citations },
   { label: tk("Mulai"), cell: (r) => r.firstYear ?? "-", wide: true },
+  { label: tk("Ejaan"), cell: (r) => formatInt(r.spellings), sort: (r) => r.spellings, wide: true },
 ];
 
 export function AffiliationsTab({ version, onDataChanged }: { version: number; onDataChanged: () => void }) {
@@ -43,7 +44,7 @@ export function AffiliationsTab({ version, onDataChanged }: { version: number; o
             <section className="pnl">
               <div className="ph">{t("Afiliasi paling produktif")}<span className="ph-aside">{t("tiap dokumen dihitung sekali per institusi")}</span></div>
               <EntityTable id="aff" label={t("Institusi")} rows={data.rows} name={(r) => r.label} columns={COLUMNS} initialSort={1} />
-              <p className="muted ent-note">{t("Ejaan yang berbeda antar sumber digabung bila sama setelah singkatan dibaca penuh (Univ Malaya = University of Malaya). Nama yang benar-benar berbeda tetap terpisah.")}</p>
+              <p className="muted ent-note">{t("Ejaan yang berbeda antar sumber digabung bila sama setelah singkatan dibaca penuh (Univ Malaya = University of Malaya), atau bila Scopus memberinya ID afiliasi yang sama (Dhaka University = University of Dhaka). Kolom Ejaan menunjukkan berapa ejaan yang dihitung sebagai satu institusi.")}</p>
             </section>
           </>
         ) : null}

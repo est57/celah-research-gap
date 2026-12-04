@@ -4,6 +4,7 @@ import { useHistoriograph } from "../../hooks/useHistoriograph";
 import { formatInt } from "../../lib/format";
 import { HistChart } from "./HistChart";
 import { HistDetail } from "./HistDetail";
+import { CompleteScopusRefs } from "../../components/CompleteScopusRefs";
 import { CompleteRefs } from "./CompleteRefs";
 import { ChartExport } from "../../components/ChartExport";
 import { t } from "../../i18n";
@@ -27,6 +28,7 @@ export function HistoriographView({ version, onDataChanged }: { version: number;
           {t("Historiograf butuh daftar rujukan. Lengkapi rujukan dari OpenAlex untuk dokumen yang sudah ada, atau impor ekspor Scopus/Web of Science yang menyertakan referensi.")}
         </span>
         <CompleteRefs version={version} onDone={onDataChanged} />
+        <CompleteScopusRefs onDone={onDataChanged} />
       </ScreenMessage>
     );
   } else {
@@ -72,6 +74,7 @@ export function HistoriographView({ version, onDataChanged }: { version: number;
           ) : null}
         </div>
         {data && data.nodes.length > 0 ? <CompleteRefs version={version} onDone={onDataChanged} /> : null}
+        {data && data.nodes.length > 0 ? <CompleteScopusRefs onDone={onDataChanged} /> : null}
         <div className="ph">{t("Dokumen dipilih")}</div>
         {data && selected !== null ? (
           <HistDetail data={data} index={selected} onSelect={setSelected} />

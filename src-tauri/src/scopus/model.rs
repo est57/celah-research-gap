@@ -57,6 +57,9 @@ pub struct Affiliation {
     pub city: Option<String>,
     #[serde(rename = "affiliation-country")]
     pub country: Option<String>,
+    /// Scopus affiliation id, a string of digits.
+    #[serde(default)]
+    pub afid: serde_json::Value,
 }
 
 #[derive(Deserialize)]
@@ -65,4 +68,10 @@ pub struct Author {
     pub surname: Option<String>,
     #[serde(rename = "given-name")]
     pub given: Option<String>,
+    /// Scopus author id, a string of digits.
+    #[serde(default)]
+    pub authid: serde_json::Value,
+    /// Affiliation ids, a list of {"$": "60012345"} or a single one.
+    #[serde(default)]
+    pub afid: serde_json::Value,
 }

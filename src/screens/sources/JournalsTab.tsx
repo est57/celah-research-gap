@@ -57,7 +57,7 @@ export function JournalsTab({ version, onJump, onOpenSjr }: Props) {
           {data.status.journals ? null : (
             <div className="jr-hint">
               <span className="muted">{t("Kuartil tampil \"-\" karena daftar SJR belum diimpor.")}</span>
-              <button type="button" className="btn" onClick={onOpenSjr}>{t("Buka tab Kuartil (SJR)")}</button>
+              <button type="button" className="btn" onClick={onOpenSjr}>{t("Buka tab Kuartil jurnal")}</button>
             </div>
           )}
         </section>

@@ -40,6 +40,8 @@ export interface AffiliationRow {
   documents: number;
   citations: number;
   firstYear: number | null;
+  /** Spellings counted as this institution; above 1 when Scopus affiliation ids joined them. */
+  spellings: number;
 }
 
 export interface Affiliations {
@@ -63,6 +65,12 @@ export interface NameSuggestion {
   sharedSources: number;
   /** Same words in another order, e.g. "Antani, Sameer" and "Sameer Antani". */
   reordered: boolean;
+  /** Every variant carries one same Scopus author id. */
+  sameScopusId: boolean;
+  /** Every variant has a Scopus author id and no two share one. */
+  differentScopusIds: boolean;
+  /** Scopus affiliation ids shared by at least two variants. */
+  sharedAffiliations: number;
 }
 
 export interface NameMerge {

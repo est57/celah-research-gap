@@ -42,11 +42,11 @@ pub fn insert_and_fill(conn: &mut Connection, items: &[NewPaper], origin: &str) 
         let mut add_ref = tx.prepare_cached("INSERT INTO paper_refs (paper_id, position, raw) VALUES (?1, ?2, ?3)")?;
         let mut add_cite = tx.prepare_cached("INSERT OR IGNORE INTO paper_cites (paper_id, cited) VALUES (?1, ?2)")?;
         let mut add_affil = tx.prepare_cached(
-            "INSERT OR IGNORE INTO paper_affiliations (paper_id, name_key, name, country) VALUES (?1, ?2, ?3, ?4)",
+            "INSERT OR IGNORE INTO paper_affiliations (paper_id, name_key, name, country, scopus_afid) VALUES (?1, ?2, ?3, ?4, ?5)",
         )?;
         let mut alias = tx.prepare_cached("SELECT to_key FROM author_aliases WHERE from_key = ?1")?;
         let mut add_author = tx.prepare_cached(
-            "INSERT INTO paper_authors (paper_id, position, name, name_key) VALUES (?1, ?2, ?3, ?4)",
+            "INSERT INTO paper_authors (paper_id, position, name, name_key, scopus_id, scopus_afid) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
         )?;
         let mut add_country = tx.prepare_cached(
             "INSERT OR IGNORE INTO paper_countries (paper_id, code, corresponding) VALUES (?1, ?2, ?3)",
@@ -59,6 +59,7 @@ pub fn insert_and_fill(conn: &mut Connection, items: &[NewPaper], origin: &str) 
             if same_title.exists(params![key, p.year])? {
                 if let Some(id) = super::fill::existing(&tx, p)? {
                     completed += usize::from(super::fill::fill(&tx, id, p)?);
+                    super::author_ids::backfill(&tx, id, p)?;
                 }
                 continue;
             }
@@ -71,6 +72,7 @@ pub fn insert_and_fill(conn: &mut Connection, items: &[NewPaper], origin: &str) 
                 // Same source id or DOI as a stored record.
                 if let Some(id) = super::fill::existing(&tx, p)? {
                     completed += usize::from(super::fill::fill(&tx, id, p)?);
+                    super::author_ids::backfill(&tx, id, p)?;
                 }
                 continue;
             }
@@ -82,13 +84,14 @@ pub fn insert_and_fill(conn: &mut Connection, items: &[NewPaper], origin: &str) 
                 add_cite.execute(params![id, cited])?;
             }
             for a in &p.affiliations {
-                add_affil.execute(params![id, a.key, a.name, a.country])?;
+                add_affil.execute(params![id, a.key, a.name, a.country, a.scopus_afid])?;
             }
             for (pos, name) in p.author_names.iter().enumerate() {
                 // Names the researcher merged earlier count as the merged author.
                 let raw = name_key(name);
                 let key: String = alias.query_row(params![raw], |r| r.get(0)).optional()?.unwrap_or(raw);
-                add_author.execute(params![id, pos as i64, name, key])?;
+                let ids = p.author_ids.get(pos).cloned().unwrap_or_default();
+                add_author.execute(params![id, pos as i64, name, key, ids.scopus, ids.afid])?;
             }
             // The corresponding country is stored even when it is missing from the affiliation list.
             let corr = p.corresponding_country.as_deref();

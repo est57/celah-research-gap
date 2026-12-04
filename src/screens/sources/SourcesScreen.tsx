@@ -15,7 +15,7 @@ export type SourcesScreenTab = "overview" | "sources" | "quartiles" | "journals"
 const TABS: TabDef<SourcesScreenTab>[] = [
   { id: "overview", label: tk("Ikhtisar sumber") },
   { id: "sources", label: tk("Tabel sumber") },
-  { id: "quartiles", label: tk("Kuartil (SJR)") },
+  { id: "quartiles", label: tk("Kuartil jurnal") },
   { id: "journals", label: tk("Jurnal tujuan") },
 ];
 

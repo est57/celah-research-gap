@@ -1,4 +1,5 @@
 pub mod analysis_conn;
+pub mod author_ids;
 pub mod author_merge;
 pub mod author_suggest;
 pub mod checks;
@@ -33,6 +34,9 @@ mod schema_drafts;
 mod schema_deep;
 mod schema_agent;
 mod schema_audit;
+mod schema_scopus;
+pub mod scopus_refs;
+pub mod scopus_serials;
 pub mod agreement;
 pub mod ai_usage;
 pub mod search_log;

@@ -35,3 +35,32 @@ fn groups_compatible_variants_with_evidence() {
     assert_eq!(antani.shared_coauthors, 1, "Jaeger is matched across name orders");
     assert!(!r.reordered);
 }
+
+#[test]
+fn scopus_ids_group_any_spelling_and_flag_separate_profiles() {
+    use crate::db::papers::AuthorId;
+    let mut conn = open_memory();
+    let id = |s: &str, af: &str| AuthorId { scopus: Some(s.into()), afid: Some(af.into()) };
+    let with_ids = |ext: &str, authors: &[&str], ids: Vec<AuthorId>| NewPaper { author_ids: ids, ..paper(ext, authors, "Radiology") };
+    let items = [
+        with_ids("a", &["Rahman, Mohammad"], vec![id("57200000001", "60000001")]),
+        with_ids("b", &["Al-Rahman M.A."], vec![id("57200000001", "60000001")]),
+        with_ids("c", &["Wang, Yan"], vec![id("57200000002", "60000002")]),
+        with_ids("d", &["Wang Y"], vec![id("57200000003", "60000002")]),
+        with_ids("e", &["Lee, J."], vec![id("57200000004", "60000003")]),
+        with_ids("f", &["Lee, J."], vec![id("57200000005", "60000004")]),
+        with_ids("g", &["Lee, Jisoo"], vec![id("57200000004", "60000003")]),
+    ];
+    insert_many(&mut conn, &items, "Test").unwrap();
+    let s = suggest(&conn).unwrap();
+    let rahman = s.iter().find(|g| g.variants.iter().any(|v| v.name == "Al-Rahman M.A.")).expect("grouped by the shared id despite the spelling");
+    assert!(rahman.same_scopus_id && !rahman.different_scopus_ids);
+    assert_eq!(rahman.shared_affiliations, 1);
+    assert_eq!(s[0].variants.len(), 2, "the shared id ranks first");
+    assert!(s[0].same_scopus_id);
+    let wang = s.iter().find(|g| g.variants.iter().any(|v| v.name == "Wang Y")).expect("names still suggested by spelling");
+    assert!(wang.different_scopus_ids && !wang.same_scopus_id);
+    assert_eq!(wang.shared_affiliations, 1);
+    let lee = s.iter().find(|g| g.variants.iter().any(|v| v.name == "Lee, Jisoo"));
+    assert!(lee.is_none_or(|g| !g.same_scopus_id), "a short name written for two people is no id evidence");
+}

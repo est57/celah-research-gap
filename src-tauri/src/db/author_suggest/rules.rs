@@ -1,5 +1,6 @@
 //! When two author names may belong to one person, and the evidence for it.
 
+use super::ids::Ids;
 use super::{shared, initials_of, Names, Suggestion, Variant};
 use crate::report::names::split;
 use std::collections::{HashMap, HashSet};
@@ -44,7 +45,7 @@ fn word_set(name: &str) -> Vec<String> {
     w
 }
 
-pub fn suggestion(chosen: &[Person], names: &Names, by_paper: &HashMap<i64, Vec<String>>) -> Suggestion {
+pub fn suggestion(chosen: &[Person], names: &Names, by_paper: &HashMap<i64, Vec<String>>, ids: &Ids) -> Suggestion {
     let keys: Vec<&String> = chosen.iter().map(|p| &p.key).collect();
     let own: HashSet<String> = keys.iter().map(|k| canonical(&names[*k].0)).collect();
     let coauthors: Vec<HashSet<String>> = keys
@@ -55,11 +56,15 @@ pub fn suggestion(chosen: &[Person], names: &Names, by_paper: &HashMap<i64, Vec<
         })
         .collect();
     let words: Vec<Vec<String>> = keys.iter().map(|k| word_set(&names[*k].0)).collect();
+    let found = super::ids::evidence(&keys, ids);
     let variants = keys.iter().map(|k| Variant { key: (*k).clone(), name: names[*k].0.clone(), documents: names[*k].1.len() }).collect();
     Suggestion {
         shared_coauthors: shared(&coauthors.iter().collect::<Vec<_>>()),
         shared_sources: shared(&keys.iter().map(|k| &names[*k].2).collect::<Vec<_>>()),
         reordered: words.windows(2).all(|w| w[0] == w[1]),
+        same_scopus_id: found.same_id,
+        different_scopus_ids: found.different_ids,
+        shared_affiliations: found.shared_affiliations,
         variants,
     }
 }

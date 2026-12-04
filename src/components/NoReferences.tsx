@@ -1,3 +1,4 @@
+import { CompleteScopusRefs } from "./CompleteScopusRefs";
 import { CompleteTextRefs } from "./CompleteTextRefs";
 import { ScreenMessage } from "./ScreenMessage";
 import { fill } from "./fill";
@@ -14,6 +15,7 @@ export function NoReferences({ analysis, onDone }: { analysis: string; onDone?: 
       <span className="muted refs-help">
         {t("{analysis} dihitung dari daftar rujukan setiap dokumen. Ekspor Scopus hanya memuat daftar rujukan jika kolom References dipilih saat mengekspor.", { analysis })}
       </span>
+      {onDone ? <CompleteScopusRefs onDone={onDone} /> : null}
       {onDone ? <CompleteTextRefs onDone={onDone} /> : null}
       <span className="muted refs-help">{t("Atau ekspor ulang dari Scopus:")}</span>
       <ol className="refs-steps">

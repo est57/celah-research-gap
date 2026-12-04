@@ -25,7 +25,8 @@ export const PART2: Record<string, string> = {
   "Afiliasi paling produktif": "Most productive affiliations",
   "tiap dokumen dihitung sekali per institusi": "each document counted once per institution",
   "Institusi": "Institutions",
-  "Ejaan yang berbeda antar sumber digabung bila sama setelah singkatan dibaca penuh (Univ Malaya = University of Malaya). Nama yang benar-benar berbeda tetap terpisah.": "Spellings that differ between sources are merged when they match once abbreviations are expanded (Univ Malaya = University of Malaya). Truly different names stay separate.",
+  "Ejaan yang berbeda antar sumber digabung bila sama setelah singkatan dibaca penuh (Univ Malaya = University of Malaya), atau bila Scopus memberinya ID afiliasi yang sama (Dhaka University = University of Dhaka). Kolom Ejaan menunjukkan berapa ejaan yang dihitung sebagai satu institusi.":
+    "Spellings from different sources are joined when they match once abbreviations are read in full (Univ Malaya = University of Malaya), or when Scopus gives them the same affiliation id (Dhaka University = University of Dhaka). The Spellings column shows how many spellings count as one institution.",
   "Satukan nama penulis": "Merge author names",
   "{n} kemungkinan nama ganda": "{n} possible duplicate names",
   "Nama yang mungkin orang yang sama: nama keluarga sama, inisial cocok, dan tidak pernah muncul di paper yang sama. Setelah disatukan, semua analisis menghitungnya sebagai satu penulis; nama di byline dan daftar pustaka tidak berubah.": "Names that may be the same person: same family name, matching initials, and never on the same paper. Once merged, every analysis counts them as one author; names in bylines and reference lists do not change.",

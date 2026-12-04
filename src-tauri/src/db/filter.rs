@@ -71,7 +71,7 @@ impl CollectionFilter {
             }
         }
         if !self.quartiles.is_empty() {
-            parts.push(format!("{} IN ({})", super::sjr::QUARTILE_SQL, vec!["?"; self.quartiles.len()].join(", ")));
+            parts.push(format!("{} IN ({})", *super::sjr::QUARTILE_SQL, vec!["?"; self.quartiles.len()].join(", ")));
             values.extend(self.quartiles.iter().map(|q| Value::Text(if q == "none" { String::new() } else { q.clone() })));
         }
         let sql = if parts.is_empty() { "1".to_string() } else { parts.join(" AND ") };

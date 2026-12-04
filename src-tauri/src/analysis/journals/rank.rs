@@ -48,8 +48,9 @@ pub fn rank(conn: &Connection, gaps: &[GapTerms]) -> AppResult<Ranked> {
     let sql = format!(
         "SELECT lower(trim(COALESCE(source_name, ''))), trim(COALESCE(source_name, '')), year, cited_by,
                 lower(COALESCE(title, '') || ' | ' || COALESCE(abstract, '') || ' | ' || COALESCE(keywords, '') || ' | ' || COALESCE(keywords_plus, '')),
-                {QUARTILE_SQL}, {SJR_SQL}
-         FROM papers"
+                {}, {}
+         FROM papers",
+        *QUARTILE_SQL, *SJR_SQL
     );
     let mut stmt = conn.prepare(&sql)?;
     let mut rows = stmt.query([])?;

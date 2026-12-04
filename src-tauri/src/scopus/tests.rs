@@ -6,9 +6,9 @@ const COMPLETE: &str = r#"{"search-results":{"opensearch:totalResults":"2","entr
   "dc:description":"We screen chest radiographs.","prism:publicationName":"Scientific Reports",
   "prism:issn":"20452322","prism:coverDate":"2023-05-01","prism:doi":"10.1038/S41598-023-0001",
   "citedby-count":"12","subtypeDescription":"Review","authkeywords":"deep learning | tuberculosis",
-  "affiliation":[{"affilname":"University of Dhaka","affiliation-city":"Dhaka","affiliation-country":"Bangladesh"},
+  "affiliation":[{"affilname":"University of Dhaka","affiliation-city":"Dhaka","affiliation-country":"Bangladesh","afid":"60000001"},
                  {"affilname":"Stanford University","affiliation-city":"Stanford","affiliation-country":"United States"}],
-  "author":[{"authname":"Rahman M.","surname":"Rahman","given-name":"Mohammad"},{"authname":"Chen L.","surname":"Chen","given-name":"Li"}]},
+  "author":[{"authname":"Rahman M.","surname":"Rahman","given-name":"Mohammad","authid":"57200000001","afid":[{"@_fa":"true","$":"60000001"}]},{"authname":"Chen L.","surname":"Chen","given-name":"Li"}]},
  {"eid":"bad id","dc:title":"Rejected"}]}}"#;
 
 #[test]
@@ -25,6 +25,10 @@ fn maps_complete_entries_onto_papers() {
     assert_eq!(p.countries, vec!["BD", "US"]);
     assert_eq!(p.issn.as_deref(), Some("20452322"));
     assert!(p.abstract_text.is_some());
+    assert_eq!(p.author_ids[0].scopus.as_deref(), Some("57200000001"));
+    assert_eq!(p.affiliations.iter().map(|a| a.scopus_afid.as_deref()).collect::<Vec<_>>(), vec![Some("60000001"), None]);
+    assert_eq!(p.author_ids[0].afid.as_deref(), Some("60000001"));
+    assert_eq!(p.author_ids[1], Default::default(), "an author without ids keeps its place");
 }
 
 #[test]
@@ -43,4 +47,9 @@ fn standard_entries_keep_the_first_author_and_empty_sets_give_nothing() {
 fn the_query_keeps_user_text_inside_its_field() {
     let q = crate::search::SearchQuery { text: "cough) OR ALL(x".into(), year_from: 2020, year_to: 2025, doc_type: Some("review"), max_results: 25 };
     assert_eq!(super::super::build_query(&q), "TITLE-ABS-KEY(cough OR ALLx) AND PUBYEAR > 2019 AND PUBYEAR < 2026 AND DOCTYPE(re)");
+}
+
+#[test]
+fn standard_pages_are_eight_times_larger_than_complete_pages() {
+    assert_eq!((super::super::per_page("COMPLETE"), super::super::per_page("STANDARD")), (25, 200));
 }

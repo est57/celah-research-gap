@@ -2,7 +2,7 @@
 //! keeps working when the user picks a different column set in Scopus.
 
 use super::limits::{MAX_ABSTRACT, MAX_FIELD, MAX_RECORDS, MAX_REFS, MAX_REF_LEN, MAX_TITLE};
-use crate::db::papers::NewPaper;
+use crate::db::papers::{scopus_number, AuthorId, NewPaper};
 use crate::geo::{self, affil};
 use crate::text::{authors_display, clean_opt, join_list, normalize_doc_type, normalize_doi, split_list};
 use std::collections::HashMap;
@@ -36,7 +36,11 @@ fn to_paper<'a>(get: &dyn Fn(&str) -> Option<&'a str>) -> Option<NewPaper> {
     };
     // "Author full names" ("Liu, Xiaoming (57203456789); ...") beats the initials in "Authors".
     let full = get("author full names").map(full_names).filter(|n| !n.is_empty());
-    let names = full.unwrap_or_else(|| get("authors").map(|a| split_list(a, ';', 2_000, 120)).unwrap_or_default());
+    let (names, ids): (Vec<String>, Vec<Option<String>>) = match full {
+        Some(pairs) => pairs.into_iter().unzip(),
+        None => (get("authors").map(|a| split_list(a, ';', 2_000, 120)).unwrap_or_default(), Vec::new()),
+    };
+    let author_ids = author_ids(names.len(), ids, get("author(s) id"));
     let refs = get("references").map(|r| split_list(r, ';', MAX_REFS, MAX_REF_LEN)).unwrap_or_default();
     let keywords = |col: &str| get(col).and_then(|k| join_list(&split_list(k, ';', 100, 80), MAX_FIELD));
     let (countries, corresponding_country) = geo::from_list(get("affiliations"), get("correspondence address"));
@@ -60,6 +64,7 @@ fn to_paper<'a>(get: &dyn Fn(&str) -> Option<&'a str>) -> Option<NewPaper> {
         corresponding_country,
         abstract_text,
         issn: crate::text::normalize_issns(get("issn")),
+        author_ids,
         keywords: keywords("author keywords"),
         keywords_plus: keywords("index keywords"),
         ref_count: refs.len() as i64,
@@ -69,16 +74,35 @@ fn to_paper<'a>(get: &dyn Fn(&str) -> Option<&'a str>) -> Option<NewPaper> {
     })
 }
 
-/// Names without the trailing Scopus author id: "Liu, Xiaoming (57203456789)" -> "Liu, Xiaoming".
-fn full_names(raw: &str) -> Vec<String> {
+/// Names with their trailing Scopus author id: "Liu, Xiaoming (57203456789)" ->
+/// ("Liu, Xiaoming", Some("57203456789")).
+fn full_names(raw: &str) -> Vec<(String, Option<String>)> {
     split_list(raw, ';', 2_000, 160)
         .into_iter()
         .map(|n| match n.rfind(" (") {
-            Some(i) if n.ends_with(')') && n[i + 2..n.len() - 1].chars().all(|c| c.is_ascii_digit()) => n[..i].trim().to_string(),
-            _ => n,
+            Some(i) if n.ends_with(')') && n[i + 2..n.len() - 1].chars().all(|c| c.is_ascii_digit()) => {
+                (n[..i].trim().to_string(), scopus_number(&n[i + 2..n.len() - 1]))
+            }
+            _ => (n, None),
         })
-        .filter(|n| !n.is_empty())
+        .filter(|(n, _)| !n.is_empty())
         .collect()
+}
+
+/// Author ids from the full names, else from "Author(s) ID" ("57203456789;12345;") when it
+/// lists one id per author. Empty when neither gives any.
+fn author_ids(authors: usize, from_names: Vec<Option<String>>, column: Option<&str>) -> Vec<AuthorId> {
+    let mut ids = from_names;
+    if ids.iter().all(Option::is_none) {
+        let listed: Vec<&str> = column.unwrap_or("").split(';').map(str::trim).filter(|x| !x.is_empty()).collect();
+        if listed.len() == authors {
+            ids = listed.into_iter().map(scopus_number).collect();
+        }
+    }
+    if ids.iter().all(Option::is_none) {
+        return Vec::new();
+    }
+    ids.into_iter().map(|scopus| AuthorId { scopus, afid: None }).collect()
 }
 
 #[cfg(test)]
@@ -110,6 +134,12 @@ Author Keywords,Index Keywords,References,Document Type,EID
         let text = "Authors,Author full names,Title,EID\n\"Liu X.; Wang Y.\",\"Liu, Xiaoming (57203456789); Wang, Yan (12345)\",T,2-s2.0-1\n";
         let p = &super::parse(text)[0];
         assert_eq!(p.author_names, vec!["Liu, Xiaoming", "Wang, Yan"]);
-        assert_eq!(super::full_names("Doe, J. (abc)"), vec!["Doe, J. (abc)"], "only numeric ids are removed");
+        let ids: Vec<Option<&str>> = p.author_ids.iter().map(|a| a.scopus.as_deref()).collect();
+        assert_eq!(ids, vec![Some("57203456789"), Some("12345")]);
+        assert_eq!(super::full_names("Doe, J. (abc)"), vec![("Doe, J. (abc)".to_string(), None)], "only numeric ids are removed");
+        let by_column = "Authors,Author(s) ID,Title,EID\n\"Liu X.; Wang Y.\",\"57203456789;12345;\",T,2-s2.0-2\n";
+        assert_eq!(super::parse(by_column)[0].author_ids[1].scopus.as_deref(), Some("12345"));
+        let uneven = "Authors,Author(s) ID,Title,EID\n\"Liu X.; Wang Y.\",57203456789,T,2-s2.0-3\n";
+        assert!(super::parse(uneven)[0].author_ids.is_empty(), "ids that do not line up with the authors are dropped");
     }
 }

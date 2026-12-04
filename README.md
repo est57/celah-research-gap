@@ -13,9 +13,9 @@ available in Indonesian and English (Settings > Display).*
 ## Fitur
 
 - **Kumpulkan dan rapikan data**: pencarian ke enam sumber terbuka (OpenAlex, Crossref, Semantic Scholar,
-  PubMed, Europe PMC, arXiv), impor file ekspor, penggabungan
-  duplikat, sinonim kata kunci, penyatuan nama penulis, pelengkap rujukan dari Crossref, dan kuartil jurnal
-  dari SJR.
+  PubMed, Europe PMC, arXiv) dan Scopus (dengan kunci API dan langganan institusi), impor file ekspor,
+  penggabungan duplikat, sinonim kata kunci, penyatuan nama penulis dan institusi (dibantu ID Scopus),
+  pelengkap rujukan dari Crossref dan Scopus, serta kuartil jurnal dari SJR dan CiteScore Scopus.
 - **Analisis deskriptif**: produksi tahunan, sitasi, sumber (Bradford), penulis (Lotka), negara dan
   kolaborasi internasional, plot tiga bidang.
 - **Struktur pengetahuan**: peta tematik, evolusi tema, analisis faktorial, jaringan ko-kemunculan,

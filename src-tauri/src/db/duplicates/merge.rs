@@ -59,8 +59,8 @@ pub fn merge(conn: &mut Connection, keep: i64, drop: i64) -> AppResult<()> {
         params![keep, drop],
     )?;
     tx.execute(
-        "INSERT OR IGNORE INTO paper_affiliations (paper_id, name_key, name, country)
-         SELECT ?1, name_key, name, country FROM paper_affiliations WHERE paper_id = ?2",
+        "INSERT OR IGNORE INTO paper_affiliations (paper_id, name_key, name, country, scopus_afid)
+         SELECT ?1, name_key, name, country, scopus_afid FROM paper_affiliations WHERE paper_id = ?2",
         params![keep, drop],
     )?;
     tx.execute("UPDATE paper_aliases SET paper_id = ?1 WHERE paper_id = ?2", params![keep, drop])?;

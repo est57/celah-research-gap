@@ -71,6 +71,7 @@ fn to_paper(f: &Fields) -> Option<NewPaper> {
         year,
         source_name: first(f, &["T2", "JF", "JO", "JA", "J2", "BT"], MAX_FIELD),
         issn: normalize_issns(values(f, &["SN"])),
+        author_ids: Vec::new(),
         doc_type: doc_type(f),
         cited_by: cited_by.unwrap_or(0).max(0),
         authors: authors_display(&names),

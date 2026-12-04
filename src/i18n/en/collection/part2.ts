@@ -2,7 +2,7 @@
 export const PART2: Record<string, string> = {
   "Hasil filter ({n})": "Filter results ({n})",
   "Hilang": "Missing",
-  "Impor data SJR di Sumber, tab Kuartil (SJR), untuk menyaring menurut kuartil jurnal.": "Import SJR data in Sources, Quartiles (SJR) tab, to filter by journal quartile.",
+  "Impor data SJR atau ambil metrik jurnal dari Scopus di Sumber, tab Kuartil jurnal, untuk menyaring menurut kuartil jurnal.": "Import SJR data or fetch journal metrics from Scopus in Sources, Journal quartiles tab, to filter by journal quartile.",
   "Impor file ekspor": "Import export file",
   "Jenis dokumen": "Document type",
   "Jenis": "Type",
@@ -20,7 +20,6 @@ export const PART2: Record<string, string> = {
   "Koleksi": "Collection",
   "Kosongkan": "Clear",
   "Kualitas metadata": "Metadata quality",
-  "Kuartil jurnal (SJR)": "Journal quartile (SJR)",
   "Maks. per sumber": "Max. per source",
   "Memeriksa kelengkapan metadata...": "Checking metadata completeness...",
   "Memeriksa...": "Checking...",

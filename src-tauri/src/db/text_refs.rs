@@ -3,7 +3,7 @@
 
 use crate::error::AppResult;
 use crate::openalex::refs::filter_safe_doi;
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, Transaction};
 
 const PENDING: &str = "FROM papers p WHERE p.doi IS NOT NULL
      AND NOT EXISTS (SELECT 1 FROM paper_refs r WHERE r.paper_id = p.id)
@@ -30,9 +30,9 @@ pub fn mark_checked(conn: &Connection, id: i64) -> AppResult<()> {
     Ok(())
 }
 
-/// Stores `refs` for a document that still has none. Returns true when references were added.
-pub fn store(conn: &mut Connection, id: i64, refs: &[String]) -> AppResult<bool> {
-    let tx = conn.transaction()?;
+/// Writes `refs` for a document that still has none, inside the caller's transaction.
+/// Returns true when references were added. Shared with the Scopus lookup.
+pub fn add_refs(tx: &Transaction, id: i64, refs: &[String]) -> AppResult<bool> {
     let has: bool = tx.query_row("SELECT EXISTS (SELECT 1 FROM paper_refs WHERE paper_id = ?1)", params![id], |r| r.get(0))?;
     let added = !has && !refs.is_empty();
     if added {
@@ -43,6 +43,13 @@ pub fn store(conn: &mut Connection, id: i64, refs: &[String]) -> AppResult<bool>
         drop(add);
         tx.execute("UPDATE papers SET ref_count = MAX(ref_count, ?2) WHERE id = ?1", params![id, refs.len() as i64])?;
     }
+    Ok(added)
+}
+
+/// Stores `refs` for a document that still has none. Returns true when references were added.
+pub fn store(conn: &mut Connection, id: i64, refs: &[String]) -> AppResult<bool> {
+    let tx = conn.transaction()?;
+    let added = add_refs(&tx, id, refs)?;
     tx.execute("INSERT OR IGNORE INTO crossref_checked (paper_id) VALUES (?1)", params![id])?;
     tx.commit()?;
     Ok(added)

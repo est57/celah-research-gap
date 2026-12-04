@@ -11,9 +11,11 @@ interface Props {
 
 function evidence(s: NameSuggestion): string {
   const parts = [
+    s.sameScopusId ? t("ID penulis Scopus sama") : null,
     s.reordered ? t("nama sama, urutan berbeda") : null,
     s.sharedCoauthors ? t("{n} rekan penulis sama", { n: formatInt(s.sharedCoauthors) }) : null,
     s.sharedSources ? t("{n} sumber sama", { n: formatInt(s.sharedSources) }) : null,
+    s.sharedAffiliations ? t("{n} afiliasi Scopus sama", { n: formatInt(s.sharedAffiliations) }) : null,
   ].filter(Boolean);
   return parts.length ? parts.join(" · ") : t("Belum ada bukti: periksa dulu sebelum menyatukan");
 }
@@ -22,7 +24,7 @@ function evidence(s: NameSuggestion): string {
 export function NameSuggestionCard({ s, busy, onMerge }: Props) {
   const [picked, setPicked] = useState<Set<string>>(new Set(s.variants.map((v) => v.key)));
   const [target, setTarget] = useState(s.variants[0].key);
-  const strong = s.reordered || s.sharedCoauthors > 0;
+  const strong = s.sameScopusId || s.reordered || s.sharedCoauthors > 0;
   const toggle = (key: string) => setPicked((p) => {
     const next = new Set(p);
     if (next.has(key)) next.delete(key); else next.add(key);
@@ -48,7 +50,10 @@ export function NameSuggestionCard({ s, busy, onMerge }: Props) {
         ))}
       </ul>
       <div className="name-foot">
-        <span className={strong ? "name-evidence" : "name-evidence name-weak"}>{evidence(s)}</span>
+        <span className={strong ? "name-evidence" : "name-evidence name-weak"}>
+          {evidence(s)}
+          {s.differentScopusIds ? <span className="name-warn">{t("ID penulis Scopus berbeda: Scopus mencatatnya sebagai profil terpisah, periksa dulu sebelum menyatukan.")}</span> : null}
+        </span>
         <button type="button" className="btn" disabled={busy || !ok} onClick={() => onMerge([...picked], target)}>{t("Satukan")}</button>
       </div>
     </li>

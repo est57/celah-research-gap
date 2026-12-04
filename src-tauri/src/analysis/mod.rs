@@ -1,6 +1,7 @@
 //! Descriptive bibliometric analysis computed from the local database.
 
 pub mod annual;
+mod affil_groups;
 pub mod affiliations;
 pub mod author_table;
 pub mod authors;

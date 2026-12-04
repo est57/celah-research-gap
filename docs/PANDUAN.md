@@ -22,14 +22,22 @@ penelitian yang didukung bukti dokumen. Semua data tersimpan di komputer Anda.
 | PubMed | opsional | Kunci menaikkan batas 3 menjadi 10 permintaan per detik |
 | Crossref | tidak | Rujukan berupa teks, berguna untuk RPYS dan rujukan teratas |
 | Europe PMC, arXiv | tidak | Biomedis dan pracetak |
+| Scopus | wajib | Perlu langganan Scopus institusi; memuat abstrak, semua penulis, dan ID penulis serta afiliasi Scopus |
 
 Kunci API diatur di **Pengaturan → Sumber data** dan disimpan di keychain sistem, bukan di file.
 Koleksi yang memadai biasanya berisi ratusan sampai beberapa ribu dokumen.
 
+**Scopus** memerlukan kunci API Elsevier (gratis di dev.elsevier.com dengan akun institusi) dan langganan
+Scopus institusi. Langganan dikenali dari jaringan kampus; di luar kampus, isi *Token institusi Scopus* yang
+diminta ke perpustakaan. Elsevier membatasi pemakaian per minggu: 20.000 permintaan untuk pencarian dan metrik
+jurnal, serta 10.000 untuk daftar rujukan. Bila kuota habis, Celah menampilkan perkiraan waktu kuota pulih.
+
 **Daftar rujukan** dibutuhkan Ko-sitasi, Rujukan teratas, Akar sejarah, dan Kopling. Ekspor Scopus hanya
 menyertakannya bila kolom References dicentang. Bila rujukan kosong, layar-layar itu menampilkan tombol
-*Lengkapi rujukan dari Crossref*, yang mengambil daftar rujukan lewat DOI (600 dokumen sekali jalan). Mengimpor
-ulang file yang sama juga melengkapi dokumen yang sudah ada tanpa menggandakannya.
+*Lengkapi rujukan dari Crossref*, yang mengambil daftar rujukan lewat DOI (600 dokumen sekali jalan). Untuk
+dokumen dari Scopus tersedia juga *Lengkapi rujukan dari Scopus* (100 dokumen sekali jalan), di layar yang sama
+dan di tab Historiograf. Tombol ini memerlukan langganan Scopus institusi, dan setiap dokumen dihitung dalam kuota
+mingguan kunci API. Mengimpor ulang file yang sama juga melengkapi dokumen yang sudah ada tanpa menggandakannya.
 
 **Kualitas metadata** menunjukkan kelengkapan tiap bidang dan analisis mana yang siap. Bila rujukan atau
 institusi kurang, buka **Intelektual → Historiograf** atau **Penulis → Afiliasi**, lalu klik
@@ -39,7 +47,9 @@ institusi kurang, buka **Intelektual → Historiograf** atau **Penulis → Afili
 
 - **Duplikat**: pasangan rekaman yang sama dari sumber berbeda. Gabungkan agar tidak dihitung dua kali.
 - **Sinonim kata kunci**: misalnya *CNN* dan *convolutional neural network*. Sinonim aktif berlaku di semua analisis.
-- **Nama penulis**: ejaan berbeda untuk orang yang sama (*Rahman, M.* dan *Rahman M*).
+- **Nama penulis**: ejaan berbeda untuk orang yang sama (*Rahman, M.* dan *Rahman M*). Nama dengan ID penulis
+  Scopus yang sama diusulkan paling atas, apa pun ejaannya; bila ID Scopus setiap nama berbeda, Celah memberi
+  peringatan. ID berasal dari pencarian Scopus dan ekspor CSV Scopus (kolom *Author(s) ID*).
 - **Filter analisis**: batasi tahun, jenis dokumen, asal, atau sumber. Filter berlaku di semua analisis
   sampai diubah lagi.
 
@@ -48,7 +58,7 @@ institusi kurang, buka **Intelektual → Historiograf** atau **Penulis → Afili
 | Layar | Isi |
 | --- | --- |
 | Ringkasan | Informasi utama, produksi tahunan, sitasi per tahun, plot tiga bidang, dokumen paling disitasi |
-| Sumber | Sumber paling relevan, hukum Bradford, tabel dan dinamika sumber, kuartil jurnal (SJR) |
+| Sumber | Sumber paling relevan, hukum Bradford, tabel dan dinamika sumber, kuartil jurnal (SJR dan Scopus) |
 | Penulis | Hukum Lotka, produksi dan dampak penulis, tabel penulis (dengan penyatuan nama), afiliasi |
 | Negara & kolaborasi | Produksi dan dampak per negara (SCP/MCP), peta dunia dan jaringan kolaborasi negara |
 | Konseptual | Peta tematik, analisis kata, ko-kemunculan, evolusi tematik, analisis faktorial, sinonim |
@@ -57,9 +67,16 @@ institusi kurang, buka **Intelektual → Historiograf** atau **Penulis → Afili
 
 Setiap menu membuka halaman sendiri; tidak ada dua menu yang menampilkan isi yang sama.
 
-**Kuartil jurnal (SJR)**: unduh data dari scimagojr.com (*Download data*), lalu impor di Sumber, tab Kuartil (SJR).
+**Kuartil jurnal**: unduh data dari scimagojr.com (*Download data*), lalu impor di Sumber, tab Kuartil jurnal.
 Celah mencocokkan jurnal lewat ISSN, lalu lewat judul, dan memakai kuartil terbaik jurnal pada tahun peringkat yang
-diimpor. Kuartil lalu bisa dipakai sebagai filter di Filter analisis dan muncul di Draf metode & hasil.
+diimpor. Dengan kunci API Elsevier, tab yang sama juga mengambil CiteScore, SNIP, SJR, dan bidang ilmu jurnal dari
+Scopus lewat ISSN (200 jurnal sekali jalan). Kuartil SJR tetap diutamakan; jurnal di luar data SJR mendapat kuartil
+dari persentil CiteScore terbaik (75 ke atas = Q1). Kolom *Dasar* menunjukkan asal kuartil setiap sumber. Kuartil
+dapat dipakai sebagai filter di Filter analisis dan muncul di Draf metode & hasil.
+
+**Afiliasi**: ejaan institusi digabung bila sama setelah singkatan dibaca penuh (*Univ Malaya* = *University of
+Malaya*) atau bila Scopus memberinya ID afiliasi yang sama (*Dhaka University* = *University of Dhaka*); nama umum
+yang dipakai di lebih dari satu negara tidak ikut digabung. Kolom *Ejaan* menunjukkan jumlah ejaan per institusi.
 
 Grafik jaringan dan historiograf bisa di-zoom dengan roda mouse dan digeser dengan menyeret. Hampir semua
 grafik bisa disimpan sebagai SVG atau PNG lewat tombol di kanan atas panelnya.
@@ -128,3 +145,5 @@ Periksa angka dan sesuaikan kalimatnya sebelum dipakai.
 | Historiograf atau kopling kosong | Lengkapi rujukan dari OpenAlex di tab Historiograf |
 | Peta negara kosong | Lengkapi afiliasi di Penulis → Afiliasi |
 | Kandidat celah terasa palsu | Satukan sinonim dan nama penulis, lalu hitung ulang |
+| Scopus menolak rujukan atau metrik jurnal | Gunakan jaringan kampus atau isi token institusi di Pengaturan |
+| Kuota Scopus habis | Tunggu sampai waktu yang ditampilkan; kuota pulih tujuh hari setelah periode dimulai |
