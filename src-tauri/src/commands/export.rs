@@ -57,7 +57,7 @@ pub fn backup_database(app: AppHandle, state: State<'_, AppState>) -> AppResult<
         return Ok(None);
     };
     let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-    export::backup(&conn, &path)?;
+    export::backup_portable(&conn, &path)?;
     Ok(Some(file_name(&path)))
 }
 

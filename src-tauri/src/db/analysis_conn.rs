@@ -9,7 +9,7 @@ use super::filter::{self, CollectionFilter};
 use super::screening;
 use super::synonyms;
 use crate::error::AppResult;
-use rusqlite::{params, params_from_iter, Connection, OpenFlags};
+use rusqlite::{params, params_from_iter, Connection};
 use std::path::Path;
 
 const CHILDREN: [(&str, &str); 5] = [
@@ -28,7 +28,7 @@ pub struct AnalysisDb {
 
 impl AnalysisDb {
     pub fn open(path: &Path) -> AppResult<Self> {
-        let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
+        let conn = super::crypt::open_ro(path)?;
         conn.pragma_update(None, "temp_store", "MEMORY")?;
         Ok(Self { conn, built: None })
     }

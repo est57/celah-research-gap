@@ -6,7 +6,7 @@ use crate::error::{AppError, AppResult};
 use crate::export::{self, restore};
 use crate::projects::{self, ProjectInfo};
 use crate::AppState;
-use rusqlite::{Connection, OpenFlags};
+
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
@@ -22,10 +22,11 @@ pub fn export_project(app: AppHandle, state: State<'_, AppState>, id: String) ->
     };
     if id == r.current {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-        export::backup(&conn, &path)?;
+        export::backup_portable(&conn, &path)?;
     } else {
-        let conn = Connection::open_with_flags(projects::path_of(&state.data_dir, &id)?, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-        export::backup(&conn, &path)?;
+        // Read-write: the plain copy is written through an attached file.
+        let conn = crate::db::crypt::open_rw(&projects::path_of(&state.data_dir, &id)?)?;
+        export::backup_portable(&conn, &path)?;
     }
     Ok(Some(file_name(&path)))
 }

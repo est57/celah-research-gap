@@ -121,11 +121,11 @@ Periksa angka dan sesuaikan kalimatnya sebelum dipakai.
 
 ## 7. Proyek, cadangan, dan privasi
 
-- **Proyek**: setiap proyek punya basis data sendiri. Ganti atau buat proyek dari menu di sebelah logo.
-- **Cadangan**: **Koleksi & impor → Ekspor & cadangan** menyimpan salinan proyek dan memulihkannya lagi.
-  Jangan menyalin berkas basis data saat aplikasi terbuka.
-- **Lokasi data**: lihat **Pengaturan → Tentang**. Tombol *Salin info untuk laporan masalah* menyalin versi
-  dan ukuran data tanpa isi koleksi.
+- **Proyek**: tiap proyek punya basis data sendiri, diganti dari menu di sebelah logo; lokasinya di **Pengaturan → Tentang**.
+- **Enkripsi**: basis data dienkripsi (SQLCipher) dengan kunci acak di keychain sistem; folder datanya hanya untuk
+  akun Anda. Bila keychain hilang (misalnya setelah instal ulang sistem), data hanya pulih dari cadangan.
+- **Cadangan**: **Koleksi & impor → Ekspor & cadangan** menyimpan dan memulihkan salinan proyek. File cadangan
+  dan ekspor proyek tidak dienkripsi agar bisa dibuka di komputer lain; simpan di tempat aman dan buat berkala.
 - **Jaringan**: Celah hanya menghubungi API riset yang tercantum di atas, lewat HTTPS. Tidak ada telemetri.
 
 ## 8. Pintasan

@@ -87,6 +87,8 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
+            // Owner-only permissions and encrypted databases, before any database opens.
+            db::crypt_init::init(&dir)?;
             // The project open last time; a missing file falls back to the main project.
             let registry = projects::load(&dir);
             let path = projects::path_of(&dir, &registry.current)

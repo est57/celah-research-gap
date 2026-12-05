@@ -68,6 +68,22 @@ pub fn clear(service: Service) -> AppResult<()> {
     }
 }
 
+/// Keychain account of the database encryption key. Kept out of `Service`, so the
+/// frontend can never read, set or clear it.
+const DB_KEY: &str = "database-key";
+
+pub fn db_key() -> AppResult<Option<String>> {
+    match Entry::new(SERVICE, DB_KEY).map_err(map)?.get_password() {
+        Ok(key) => Ok(Some(key)),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(err) => Err(map(err)),
+    }
+}
+
+pub fn set_db_key(key: &str) -> AppResult<()> {
+    Entry::new(SERVICE, DB_KEY).map_err(map)?.set_password(key).map_err(map)
+}
+
 /// Last four characters only, enough for the user to recognise the key.
 pub fn hint(key: &str) -> String {
     let tail: String = key.chars().rev().take(4).collect::<Vec<_>>().into_iter().rev().collect();

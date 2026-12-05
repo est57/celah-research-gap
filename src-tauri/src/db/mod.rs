@@ -60,13 +60,17 @@ pub mod sjr;
 pub mod synonyms;
 pub mod text_refs;
 pub mod workflow;
+pub mod crypt;
+pub mod crypt_init;
+#[cfg(test)]
+mod crypt_live;
 
 use crate::error::AppResult;
 use rusqlite::Connection;
 use std::path::Path;
 
 pub fn open(path: &Path) -> AppResult<Connection> {
-    let mut conn = Connection::open(path)?;
+    let mut conn = crypt::open_rw(path)?;
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "foreign_keys", "ON")?;
     migrate(&mut conn)?;

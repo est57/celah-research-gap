@@ -65,13 +65,29 @@ pub fn build_ids(conn: &Connection, ids: &[i64], format: &str) -> AppResult<(Vec
 
 /// A consistent copy of the whole database at `target` (VACUUM INTO), written next to it
 /// first and then moved into place, so a failed backup never leaves a half-written file.
+/// The copy keeps the encryption of `conn`: use it for copies inside the data folder.
 pub fn backup(conn: &Connection, target: &Path) -> AppResult<()> {
     let tmp = target.with_extension("celah-tmp");
     let _ = std::fs::remove_file(&tmp);
     let tmp_text = tmp.to_str().ok_or_else(|| AppError::Invalid(crate::tr!("lokasi file tidak didukung", "unsupported file location").into()))?;
     conn.execute("VACUUM main INTO ?1", params![tmp_text])?;
-    std::fs::rename(&tmp, target).map_err(|_| {
+    place(&tmp, target)
+}
+
+/// As `backup`, but always a plain SQLite file, so it opens on another computer.
+pub fn backup_portable(conn: &Connection, target: &Path) -> AppResult<()> {
+    let tmp = target.with_extension("celah-tmp");
+    let _ = std::fs::remove_file(&tmp);
+    if let Err(e) = crate::db::crypt::export(conn, &tmp, None) {
         let _ = std::fs::remove_file(&tmp);
+        return Err(e);
+    }
+    place(&tmp, target)
+}
+
+fn place(tmp: &Path, target: &Path) -> AppResult<()> {
+    std::fs::rename(tmp, target).map_err(|_| {
+        let _ = std::fs::remove_file(tmp);
         AppError::Invalid(crate::tr!("cadangan tidak bisa disimpan di lokasi itu", "the backup cannot be saved in that location").into())
     })
 }

@@ -12,7 +12,7 @@ pub use remove::{delete, keep_copy, successor};
 use crate::analysis::gaps::model::slug;
 use crate::db;
 use crate::error::{AppError, AppResult};
-use rusqlite::{Connection, OpenFlags};
+
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -88,7 +88,7 @@ pub fn list(dir: &Path, r: &Registry) -> Vec<ProjectInfo> {
         .map(|(id, name)| {
             let documents = path_of(dir, id)
                 .ok()
-                .and_then(|p| Connection::open_with_flags(p, OpenFlags::SQLITE_OPEN_READ_ONLY).ok())
+                .and_then(|p| db::crypt::open_ro(&p).ok())
                 .and_then(|c| c.query_row("SELECT COUNT(*) FROM papers", [], |row| row.get(0)).ok())
                 .unwrap_or(0);
             // The default name of the main project follows the interface language.
@@ -115,8 +115,14 @@ pub fn create_from(dir: &Path, r: &mut Registry, raw_name: &str, from: Option<&P
     let path = path_of(dir, &id)?;
     std::fs::create_dir_all(dir.join("proyek")).map_err(|_| AppError::Internal)?;
     if let Some(source) = from {
-        let src = Connection::open_with_flags(source, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        let src = db::crypt::open_ro(source)?;
         crate::export::backup(&src, &path)?;
+        // A plain file from another computer is copied plain; encrypt it here.
+        if let Some(key) = db::crypt::key() {
+            db::crypt::encrypt_file(&path, key).inspect_err(|_| {
+                let _ = std::fs::remove_file(&path);
+            })?;
+        }
     }
     if let Err(e) = db::open(&path) {
         let _ = std::fs::remove_file(&path);

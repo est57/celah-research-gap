@@ -4,7 +4,7 @@
 use super::{create, path_of, save, Registry};
 use crate::error::{AppError, AppResult};
 use crate::export;
-use rusqlite::{Connection, OpenFlags};
+use rusqlite::Connection;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -23,7 +23,7 @@ pub fn keep_copy(dir: &Path, id: &str, open: Option<&Connection>) -> AppResult<(
         None => {
             let source = path_of(dir, id)?;
             if source.exists() {
-                let conn = Connection::open_with_flags(&source, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+                let conn = crate::db::crypt::open_ro(&source)?;
                 export::backup(&conn, &target)?;
             }
         }

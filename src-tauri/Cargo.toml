@@ -1,6 +1,6 @@
 [package]
 name = "celah"
-version = "0.1.9"
+version = "0.1.10"
 license = "MIT"
 description = "Bibliometric analysis and research gap finder"
 edition = "2021"
@@ -17,7 +17,10 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rusqlite = { version = "0.40", features = ["bundled", "backup"] }
+# SQLCipher encrypts the database files. Apple targets use CommonCrypto; elsewhere OpenSSL
+# is built from source, so no system library is needed.
+rusqlite = { version = "0.40", features = ["backup"] }
+getrandom = "0.3"
 reqwest = { version = "0.13", features = ["json", "query"] }
 csv = "1.4"
 roxmltree = "0.21"
@@ -28,6 +31,12 @@ keyring = { version = "3.6", features = ["apple-native", "windows-native", "sync
 zip = { version = "9", default-features = false, features = ["deflate"] }
 tauri-plugin-opener = "2"
 tauri-plugin-notification = "2"
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+rusqlite = { version = "0.40", features = ["bundled-sqlcipher"] }
+
+[target.'cfg(not(target_vendor = "apple"))'.dependencies]
+rusqlite = { version = "0.40", features = ["bundled-sqlcipher-vendored-openssl"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
