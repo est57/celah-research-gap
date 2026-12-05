@@ -49,6 +49,7 @@ mod pubmed;
 mod scopus;
 mod search;
 mod secrets;
+mod startup;
 mod semantic_scholar;
 mod text;
 mod unpaywall;
@@ -57,7 +58,6 @@ mod verify;
 mod watch_auto;
 
 use std::sync::Mutex;
-use tauri::Manager;
 
 pub struct AppState {
     /// Read-write connection to the whole collection: imports, reviews, merges, settings.
@@ -84,33 +84,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         // Notifications are raised from Rust (watch_auto) only; no permission is granted to the frontend.
         .plugin(tauri_plugin_notification::init())
-        .setup(|app| {
-            let dir = app.path().app_data_dir()?;
-            std::fs::create_dir_all(&dir)?;
-            // Owner-only permissions and encrypted databases, before any database opens.
-            db::crypt_init::init(&dir)?;
-            // The project open last time; a missing file falls back to the main project.
-            let registry = projects::load(&dir);
-            let path = projects::path_of(&dir, &registry.current)
-                .ok()
-                .filter(|p| p.exists())
-                .unwrap_or_else(|| dir.join("celah.sqlite"));
-            // The main connection runs the migrations before the analysis connection opens.
-            let conn = db::open(&path)?;
-            let analysis = db::analysis_conn::AnalysisDb::open(&path)?;
-            let http = http::client()?;
-            app.manage(commands::agent::AgentStore::default());
-            app.manage(AppState {
-                db: Mutex::new(conn),
-                analysis: Mutex::new(analysis),
-                db_path: Mutex::new(path),
-                data_dir: dir,
-                pending_restore: Mutex::new(None),
-                http,
-            });
-            watch_auto::start(app.handle().clone());
-            Ok(())
-        })
+        .setup(startup::setup)
         .invoke_handler(commands::handler())
         .run(tauri::generate_context!())
         .expect("failed to start Celah");
