@@ -9,20 +9,23 @@ interface Props {
   reason: Reason;
   links: DocLinks | undefined;
   onDecide: (decision: Decision | null, reason?: Reason, note?: string) => void;
+  checked: boolean;
+  onCheck: () => void;
 }
 
 const AI_LABEL = { include: tk("Masuk"), exclude: tk("Keluar"), unsure: tk("Ragu") } as const;
 
 /** One document to screen: title, abstract and keywords, with Include and Exclude. */
-export function ScreenCard({ row, reason, links, onDecide }: Props) {
+export function ScreenCard({ row, reason, links, onDecide, checked, onCheck }: Props) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState(row.note);
   const meta = [row.authors, row.year ?? t("t.t."), row.sourceName].filter(Boolean).join(" · ");
   const long = (row.abstractText?.length ?? 0) > 420;
 
   return (
-    <li className="scr-card" data-decision={row.decision || "none"}>
+    <li className="scr-card" data-decision={row.decision || "none"} data-checked={checked}>
       <div className="scr-head">
+        <input type="checkbox" className="scr-check" checked={checked} onChange={onCheck} aria-label={t("Pilih {title}", { title: row.title })} />
         <strong className="scr-title">{row.title}</strong>
         {row.decision ? (
           <span className="scr-badge" data-decision={row.decision}>

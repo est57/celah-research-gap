@@ -101,4 +101,5 @@ export const PART3: Record<string, string> = {
   "Proyek ditambahkan. Buka dari daftar di atas.": "Project added. Open it from the list above.",
   "Ekspor": "Export",
   "Disimpan sebagai {file}": "Saved as {file}",
+  "Buka dokumen di browser": "Open the document in the browser",
 };

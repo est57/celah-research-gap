@@ -36,13 +36,16 @@ fn gather(state: &AppState, gap_key: &str) -> AppResult<(String, Vec<String>, Ve
     with_analysis(state, |conn| {
         let gap = gaps::compute(conn)?.gaps.into_iter().find(|g| g.key == gap_key)
             .ok_or_else(|| AppError::Invalid(crate::tr!("celah tidak ditemukan; muat ulang Gap Explorer", "gap not found; reload Gap Explorer").into()))?;
-        let mut stmt = conn.prepare("SELECT id, title, year, COALESCE(abstract, '') FROM papers WHERE abstract IS NOT NULL ORDER BY cited_by DESC")?;
+        let mut stmt = conn.prepare("SELECT id, title, year, COALESCE(abstract, ''), COALESCE(keywords, '') FROM papers ORDER BY cited_by DESC")?;
         let evidence: Vec<i64> = gap.evidence.iter().map(|e| e.paper_id).collect();
         let mut passages = Vec::new();
-        for row in stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<i32>>(2)?, r.get::<_, String>(3)?)))? {
-            let (id, title, year, abs) = row?;
-            if evidence.contains(&id) || verify::matches_all(&title, Some(&abs), &gap.terms) {
-                passages.push(Passage { source: "collection".into(), title, year, text: abs.chars().take(1200).collect() });
+        for row in stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<i32>>(2)?, r.get::<_, String>(3)?, r.get::<_, String>(4)?)))? {
+            let (id, title, year, abs, keywords) = row?;
+            // Evidence documents always count; one without an abstract (Scopus API records,
+            // Crossref) is read from its title and keywords, so the check still has text.
+            let text = if abs.trim().is_empty() { format!("{title}. {keywords}") } else { abs };
+            if evidence.contains(&id) || verify::matches_all(&title, Some(&text), &gap.terms) {
+                passages.push(Passage { source: "collection".into(), title, year, text: text.chars().take(1200).collect() });
             }
             if passages.len() >= 10 { break; }
         }

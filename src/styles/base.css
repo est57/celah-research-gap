@@ -91,6 +91,13 @@ a {
   min-width: 0;
 }
 
+/* Text areas keep the input look but grow with their rows. */
+textarea.input {
+  height: auto;
+  padding: 6px 8px;
+  line-height: 1.5;
+}
+
 .ph {
   height: 32px;
   flex: none;

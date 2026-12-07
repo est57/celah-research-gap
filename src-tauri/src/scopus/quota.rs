@@ -19,6 +19,12 @@ pub async fn refused(res: reqwest::Response) -> AppError {
     let code = res.status().as_u16();
     let body = crate::http::body_limited(res, 64 * 1024, super::SERVICE).await.unwrap_or_default();
     let reason = reason(&body);
+    if reason.as_deref().is_some_and(|r| r.contains("translating query")) {
+        return AppError::Http(crate::tr!(
+            "Scopus tidak dapat membaca kata kunci pencarian. Periksa pasangan tanda kutip dan tanda kurung, lalu coba kata kunci yang lebih sederhana.",
+            "Scopus could not read the search keywords. Check that quotes and brackets are paired, then try simpler keywords."
+        ).into());
+    }
     let (id, en) = match &reason {
         Some(r) => (format!("Scopus membalas status {code}: {r}"), format!("Scopus returned status {code}: {r}")),
         None => (format!("Scopus membalas status {code}"), format!("Scopus returned status {code}")),

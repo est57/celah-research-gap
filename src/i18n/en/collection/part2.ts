@@ -32,6 +32,8 @@ export const PART2: Record<string, string> = {
   "Mencari...": "Searching...",
   "Menerapkan...": "Applying...",
   "Mengambil data dari {n} sumber...": "Fetching data from {n} sources...",
+  "Semua dokumen terbit pada tahun {year}, sehingga perkembangan antartahun belum dapat ditampilkan. Jumlah dokumen tertera di samping nama.": "All documents were published in {year}, so change across years cannot be shown yet. The number of documents is shown next to each name.",
+  "Untuk Scopus, gunakan kata kunci bahasa Inggris. Kata yang ditulis berurutan dicari bersama (sama dengan AND). Gunakan OR untuk sinonim, tanda kutip untuk frasa, dan tanda kurung untuk mengelompokkan, misalnya: (\"deep learning\" OR CNN) AND tuberculosis.": "For Scopus, use English keywords. Words typed together are searched together (the same as AND). Use OR for synonyms, quotes for phrases and brackets for grouping, for example: (\"deep learning\" OR CNN) AND tuberculosis.",
   "Menggabungkan...": "Merging...",
   "Menghapus...": "Removing...",
   "Menghitung...": "Counting...",

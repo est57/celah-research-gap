@@ -123,6 +123,6 @@ export function restoreBackup(): Promise<{ documents: number; safetyFile: string
 }
 
 /** Saves the documents of the chosen authors (name keys), countries (ISO codes) or documents (ids); null when cancelled. */
-export function exportDocumentsOf(kind: "authors" | "countries" | "papers", format: "bibtex" | "ris", keys: string[]): Promise<{ file: string; count: number } | null> {
+export function exportDocumentsOf(kind: "authors" | "countries" | "papers" | "selection", format: "csv" | "bibtex" | "ris", keys: string[]): Promise<{ file: string; count: number } | null> {
   return call<{ file: string; count: number } | null>("export_documents_of", { kind, format, keys });
 }

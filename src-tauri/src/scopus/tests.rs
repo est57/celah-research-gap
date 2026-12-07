@@ -44,12 +44,6 @@ fn standard_entries_keep_the_first_author_and_empty_sets_give_nothing() {
 }
 
 #[test]
-fn the_query_keeps_user_text_inside_its_field() {
-    let q = crate::search::SearchQuery { text: "cough) OR ALL(x".into(), year_from: 2020, year_to: 2025, doc_type: Some("review"), max_results: 25 };
-    assert_eq!(super::super::build_query(&q), "TITLE-ABS-KEY(cough OR ALLx) AND PUBYEAR > 2019 AND PUBYEAR < 2026 AND DOCTYPE(re)");
-}
-
-#[test]
 fn standard_pages_are_eight_times_larger_than_complete_pages() {
     assert_eq!((super::super::per_page("COMPLETE"), super::super::per_page("STANDARD")), (25, 200));
 }

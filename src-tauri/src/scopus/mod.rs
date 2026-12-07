@@ -7,6 +7,7 @@ mod ref_parse;
 pub mod refs;
 mod model;
 mod quota;
+mod query;
 pub mod serial;
 pub mod serial_parse;
 
@@ -15,6 +16,8 @@ use crate::error::{AppError, AppResult};
 use crate::http;
 use crate::search::SearchQuery;
 use reqwest::StatusCode;
+
+use query::build_query;
 
 pub const SERVICE: &str = "Scopus";
 const SEARCH_URL: &str = "https://api.elsevier.com/content/search/scopus";
@@ -30,25 +33,6 @@ fn per_page(view: &str) -> u32 {
 /// Records per request every service level accepts. A key without a subscription gets
 /// status 400 when it asks for more.
 const SAFE_PAGE: u32 = 25;
-
-fn type_clause(doc_type: &str) -> Option<&'static str> {
-    match doc_type {
-        "article" => Some(" AND DOCTYPE(ar)"),
-        "review" => Some(" AND DOCTYPE(re)"),
-        "proceedings" => Some(" AND DOCTYPE(cp)"),
-        "book-chapter" => Some(" AND DOCTYPE(ch)"),
-        _ => None,
-    }
-}
-
-/// The user's words go inside TITLE-ABS-KEY; brackets and braces are dropped so the text
-/// cannot close the field early. AND, OR and quoted phrases keep working.
-pub fn build_query(q: &SearchQuery) -> String {
-    let text: String = q.text.chars().filter(|c| !matches!(c, '(' | ')' | '{' | '}' | '[' | ']')).collect();
-    let mut query = format!("TITLE-ABS-KEY({}) AND PUBYEAR > {} AND PUBYEAR < {}", text.trim(), q.year_from - 1, q.year_to + 1);
-    query.extend(q.doc_type.and_then(type_clause));
-    query
-}
 
 /// `insttoken` is the institution token for use off campus, when the library issued one.
 pub async fn search(client: &reqwest::Client, q: &SearchQuery, api_key: Option<&str>, insttoken: Option<&str>) -> AppResult<Vec<NewPaper>> {

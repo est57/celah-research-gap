@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SCREEN_PAGE, useScreening } from "../../hooks/useScreening";
 import { t } from "../../i18n";
 import { formatInt, formatPct } from "../../lib/format";
@@ -6,6 +6,7 @@ import { REASON_LABEL, type Reason, type ScreenStatus } from "../../lib/screenin
 import { NumText } from "./NumText";
 import { ScreenCard } from "./ScreenCard";
 import { AiScreenPanel } from "./AiScreenPanel";
+import { ScreenSelectBar } from "./ScreenSelectBar";
 import { useDocLinks } from "../../hooks/useDocLinks";
 
 const STATUSES: ScreenStatus[] = ["none", "include", "exclude", "all"];
@@ -24,7 +25,12 @@ export function ScreeningView({ onChanged }: { onChanged: () => void }) {
   const count: Partial<Record<ScreenStatus, number>> = { none: c.unscreened, include: c.included, exclude: c.excluded, all: total };
   const label: Record<ScreenStatus, string> = { none: t("Belum disaring"), include: t("Masuk"), exclude: t("Keluar"), all: t("Semua"), ai_include: t("AI: masuk"), ai_exclude: t("AI: keluar") };
   const pages = Math.max(1, Math.ceil(data.total / SCREEN_PAGE));
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  // A new page, status or search starts with nothing ticked, so a bulk action never hits hidden rows.
+  useEffect(() => setSelected(new Set()), [status, query, page]);
   const pick = (s: ScreenStatus) => (setStatus(s), setPage(0));
+  const toggle = (id: number) => setSelected((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  const bulk = (d: "include" | "exclude") => void decide([...selected], d, d === "exclude" ? reason : "").then(() => setSelected(new Set()));
 
   return (
     <div className="dup-page scr-page">
@@ -66,9 +72,15 @@ export function ScreeningView({ onChanged }: { onChanged: () => void }) {
       {!loading && data.items.length === 0 ? (
         <p className="muted scr-empty">{status === "none" && total > 0 ? t("Semua dokumen sudah disaring.") : t("Tidak ada dokumen di sini.")}</p>
       ) : null}
+      {data.items.length ? (
+        <ScreenSelectBar count={selected.size} pageSize={data.items.length} reason={reason}
+          onAll={() => setSelected(selected.size === data.items.length ? new Set() : new Set(data.items.map((r) => r.id)))}
+          onClear={() => setSelected(new Set())} onDecide={bulk} />
+      ) : null}
       <ul className="dup-list" aria-busy={loading}>
         {data.items.map((row) => (
           <ScreenCard key={`${row.id}-${row.decision}`} row={row} reason={reason} links={links.get(row.id)}
+            checked={selected.has(row.id)} onCheck={() => toggle(row.id)}
             onDecide={(d, r, note) => void decide([row.id], d, d === "exclude" ? (r ?? reason) : "", note ?? "")} />
         ))}
       </ul>

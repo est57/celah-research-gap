@@ -28,4 +28,8 @@ export const SCREENING: Record<string, string> = {
   "Semua dokumen sudah disaring.": "All documents have been screened.",
   "Tidak ada dokumen di sini.": "No documents here.",
   "Masukkan semua di halaman ini ({n})": "Include all on this page ({n})",
+  "Pilih {title}": "Select {title}",
+  "Pilih semua di halaman ini ({n})": "Select all on this page ({n})",
+  "Masuk ({n})": "Include ({n})",
+  "Keluar: {reason} ({n})": "Exclude: {reason} ({n})",
 };

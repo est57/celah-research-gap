@@ -97,6 +97,9 @@ export function SearchForm({ onImported }: { onImported: () => void }) {
         {t("Simpan sebagai pantauan")}
       </button>
       <div className="search-results" role="status">
+        {sources.includes("scopus") && !busy && reports.length === 0 ? (
+          <span className="message muted">{t("Untuk Scopus, gunakan kata kunci bahasa Inggris. Kata yang ditulis berurutan dicari bersama (sama dengan AND). Gunakan OR untuk sinonim, tanda kutip untuk frasa, dan tanda kurung untuk mengelompokkan, misalnya: (\"deep learning\" OR CNN) AND tuberculosis.")}</span>
+        ) : null}
         {busy ? <span className="message">{t("Mengambil data dari {n} sumber...", { n: sources.length })}</span> : null}
         {error ? <span className="message" data-kind="error">{error}</span> : null}
         {saved && !error ? <span className="message" data-kind="ok">{saved}</span> : null}

@@ -40,7 +40,7 @@ export function AiScreenPanel({ onDone }: { onDone: () => void }) {
       <div className="ph">{t("Saran AI (OpenAI)")}<span className="ph-aside">{remaining !== null ? t("{n} dokumen belum memiliki saran", { n: formatInt(remaining) }) : ""}</span></div>
       <div className="ai-screen-body">
         <label htmlFor="ai-criteria" className="muted">{t("Kriteria inklusi dan eksklusi")}</label>
-        <textarea id="ai-criteria" className="input" rows={3} maxLength={3000} value={criteria} onChange={(e) => setCriteria(e.target.value)}
+        <textarea id="ai-criteria" className="input" rows={6} maxLength={3000} value={criteria} onChange={(e) => setCriteria(e.target.value)}
           placeholder={t("mis. Masuk: studi deteksi TB dari suara batuk atau citra. Keluar: kebijakan, tinjauan naratif, data genomik.")} />
         <div className="about-actions">
           <button type="button" className="btn btn-primary" disabled={busy || !desktop || criteria.trim().length < 10} onClick={() => void run()}>

@@ -11,36 +11,38 @@ mod geo;
 mod http;
 mod import;
 mod lang;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_authors;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_check;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_coupling;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_duplicates;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_evolution;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_hist;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_idea;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_rpys;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_scale;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_words;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_e2e;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_ai;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_agent;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_validation;
-#[cfg(test)]
+#[cfg(all(test, celah_live))]
 mod live_corpus;
+#[cfg(all(test, celah_live))]
+mod live_check_db;
 mod openai;
 mod openalex;
 mod projects;

@@ -46,7 +46,7 @@ fn body(title: &str, lead: &str, paragraphs: &[ReportParagraph], refs_title: &st
             let (ro, rq) = super::framing_text::numbered(f);
             out.push_str(&label(problem));
             out.push_str(&para("Normal", &f.problem));
-            for (title, items) in [(objectives, ro), (questions, rq)] {
+            for (title, items) in [(questions, rq), (objectives, ro)] {
                 out.push_str(&label(title));
                 items.iter().for_each(|x| out.push_str(&para("Reference", x)));
             }

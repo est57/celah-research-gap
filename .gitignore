@@ -24,3 +24,6 @@ playwright-report/
 hki/
 # Validation study and paper drafts, kept local until submission.
 riset/
+
+# Live tests use real data and real API calls; they stay on the developer machine.
+src-tauri/src/live_*.rs

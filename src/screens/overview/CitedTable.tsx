@@ -1,6 +1,7 @@
 import type { CitedDoc, CitedSort } from "../../lib/citedTypes";
 import { formatDecimal, formatInt } from "../../lib/format";
 import { t } from "../../i18n";
+import { DoiLink } from "../../components/DoiLink";
 
 export function CitedTable({ docs, sort }: { docs: CitedDoc[]; sort: CitedSort }) {
   const value = (d: CitedDoc) => (sort === "local" ? d.local : sort === "normalized" ? d.normalized : d.global);
@@ -21,6 +22,7 @@ export function CitedTable({ docs, sort }: { docs: CitedDoc[]; sort: CitedSort }
           <div className="cited-doc" role="cell">
             <span className="cited-title">{d.title}</span>
             <span className="muted cited-meta">{[d.authors, d.year, d.source].filter(Boolean).join(" · ")}</span>
+            <DoiLink id={d.id} doi={d.doi} />
             <span className="cited-bar-track" aria-hidden="true"><span style={{ width: `${(value(d) / max) * 100}%` }} /></span>
           </div>
           <span className="num cell-right" role="cell">{formatInt(d.global)}</span>

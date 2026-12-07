@@ -53,8 +53,12 @@ pub fn build(conn: &Connection, format: &str) -> AppResult<(Vec<u8>, &'static st
     })
 }
 
-/// BibTeX or RIS for the given documents only, with the file extension and the count.
+/// CSV, BibTeX or RIS for the given documents only, with the file extension and the count.
 pub fn build_ids(conn: &Connection, ids: &[i64], format: &str) -> AppResult<(Vec<u8>, &'static str, usize)> {
+    if format == "csv" {
+        let (bytes, n) = csv_out::write_ids(conn, ids)?;
+        return Ok((bytes, "csv", n));
+    }
     let list = works_of(conn, ids)?;
     match format {
         "bibtex" => Ok((bibtex::bibtex(&list).into_bytes(), "bib", list.len())),

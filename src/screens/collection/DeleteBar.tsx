@@ -3,6 +3,7 @@ import { isDesktop } from "../../lib/api";
 import { deletePapers } from "../../lib/apiCollection";
 import { formatInt } from "../../lib/format";
 import { t } from "../../i18n";
+import { SelectionExport } from "./SelectionExport";
 
 interface Props {
   selected: Set<number>;
@@ -10,7 +11,7 @@ interface Props {
   onDeleted: (removed: number) => void;
 }
 
-/** Shown while documents are ticked: clear the selection or remove them after confirming. */
+/** Shown while documents are ticked: export them, clear the selection, or remove them after confirming. */
 export function DeleteBar({ selected, onClear, onDeleted }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -47,6 +48,7 @@ export function DeleteBar({ selected, onClear, onDeleted }: Props) {
         </>
       ) : (
         <>
+          <SelectionExport ids={[...selected]} />
           <button type="button" className="btn" onClick={onClear}>{t("Batalkan pilihan")}</button>
           <button type="button" className="btn btn-danger" onClick={() => setConfirming(true)}>{t("Hapus {n} dokumen", { n: formatInt(n) })}</button>
         </>

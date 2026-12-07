@@ -57,4 +57,5 @@ export const PART3: Record<string, string> = {
   "{n} sitasi": "{n} citations",
   "{origin}: {fetched} rekaman dibaca, {inserted} baru, {duplicates} sudah ada ({completed} di antaranya dilengkapi, misalnya dengan daftar rujukan).": "{origin}: {fetched} records read, {inserted} new, {duplicates} already present ({completed} of them completed, for example with reference lists).",
   "{origin}: {fetched} rekaman dibaca, {inserted} baru, {duplicates} sudah ada.": "{origin}: {fetched} records read, {inserted} new, {duplicates} already present.",
+  "Ekspor dokumen terpilih": "Export selected documents",
 };

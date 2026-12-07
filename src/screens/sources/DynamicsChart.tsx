@@ -37,10 +37,18 @@ export function DynamicsChart({ data, label = t("sumber"), aria }: { data: Dynam
             <title>{t("{name}: {n} dokumen", { name: s.label, n: formatInt(s.cumulative[s.cumulative.length - 1] ?? 0) })}</title>
           </path>
         ))}
+        {years.length <= 3 ? dynamics.map((s, k) => s.cumulative.map((v, i) => (
+          <circle key={`${s.label}-${i}`} cx={x(i)} cy={y(v)} r={4.5} fill={clusterColor(k)}>
+            <title>{t("{name}: {n} dokumen", { name: s.label, n: formatInt(v) })}</title>
+          </circle>
+        ))) : null}
       </svg>
+      {years.length === 1 ? (
+        <p className="muted dyn-note">{t("Semua dokumen terbit pada tahun {year}, sehingga perkembangan antartahun belum dapat ditampilkan. Jumlah dokumen tertera di samping nama.", { year: years[0] })}</p>
+      ) : null}
       <div className="dyn-legend">
         {dynamics.map((s, k) => (
-          <span key={s.label}><span className="dyn-swatch" style={{ background: clusterColor(k) }} />{s.label}</span>
+          <span key={s.label}><span className="dyn-swatch" style={{ background: clusterColor(k) }} />{s.label}{years.length === 1 ? ` (${formatInt(s.cumulative[0] ?? 0)})` : ""}</span>
         ))}
       </div>
     </div>

@@ -25,5 +25,6 @@ pub fn markdown(f: &Framing) -> String {
     let (problem, objectives, questions) = labels();
     let (ro, rq) = numbered(f);
     let list = |items: Vec<String>| items.iter().map(|x| format!("- {x}\n")).collect::<String>();
-    format!("**{problem}.** {}\n\n**{objectives}**\n\n{}\n**{questions}**\n\n{}\n", f.problem, list(ro), list(rq))
+    // Questions come before objectives, as in a thesis proposal: each objective answers a question.
+    format!("**{problem}.** {}\n\n**{questions}**\n\n{}\n**{objectives}**\n\n{}\n", f.problem, list(rq), list(ro))
 }

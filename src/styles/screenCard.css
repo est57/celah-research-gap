@@ -89,3 +89,45 @@
   flex: 1 1 200px;
   min-width: 0;
 }
+
+.scr-check {
+  flex: none;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.scr-card[data-checked="true"] {
+  border-color: var(--accent);
+}
+
+.scr-select-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 12.5px;
+}
+
+.scr-select-bar[data-active="true"] {
+  background: var(--gap-soft);
+  border-color: var(--gap-line);
+}
+
+.scr-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  cursor: pointer;
+}
+
+.scr-select-all input {
+  accent-color: var(--accent);
+}
+.scr-head .scr-title { flex: 1; }

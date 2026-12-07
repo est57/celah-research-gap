@@ -37,10 +37,10 @@ export function ReportPreview({ report, view, copyStatus, onView, onCopy }: Prop
                 {p.framing ? (
                   <div className="paper-framing">
                     <p><strong>{t("Masalah penelitian")}.</strong> {p.framing.problem}</p>
-                    <p><strong>{t("Tujuan penelitian")}</strong></p>
-                    <ol className="paper-list">{p.framing.objectives.map((o, k) => <li key={o}>{`RO${k + 1}. ${o}`}</li>)}</ol>
                     <p><strong>{t("Pertanyaan penelitian")}</strong></p>
                     <ol className="paper-list">{p.framing.questions.map((q, k) => <li key={q}>{`RQ${k + 1}. ${q}`}</li>)}</ol>
+                    <p><strong>{t("Tujuan penelitian")}</strong></p>
+                    <ol className="paper-list">{p.framing.objectives.map((o, k) => <li key={o}>{`RO${k + 1}. ${o}`}</li>)}</ol>
                   </div>
                 ) : null}
               </section>
@@ -64,8 +64,8 @@ export function plainText(r: Report): string {
     const f = p.framing;
     const block = f ? [
       `${t("Masalah penelitian")}. ${f.problem}`,
-      [t("Tujuan penelitian"), ...f.objectives.map((o, k) => `RO${k + 1}. ${o}`)].join("\n"),
       [t("Pertanyaan penelitian"), ...f.questions.map((q, k) => `RQ${k + 1}. ${q}`)].join("\n"),
+      [t("Tujuan penelitian"), ...f.objectives.map((o, k) => `RO${k + 1}. ${o}`)].join("\n"),
     ] : [];
     return [`${i + 1}. ${p.heading}`, p.text, ...block].join("\n\n");
   });

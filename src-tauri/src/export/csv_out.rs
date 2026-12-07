@@ -21,19 +21,30 @@ pub fn safe_cell(value: &str) -> String {
 /// Every document `conn` can see (the whole collection, or the filtered set on the
 /// analysis connection), oldest first. Starts with a UTF-8 byte order mark for Excel.
 pub fn write(conn: &Connection) -> AppResult<(Vec<u8>, usize)> {
-    let mut stmt = conn.prepare(
+    write_where(conn, None)
+}
+
+/// Only the given documents, in the same columns and order.
+pub fn write_ids(conn: &Connection, ids: &[i64]) -> AppResult<(Vec<u8>, usize)> {
+    write_where(conn, Some(ids))
+}
+
+fn write_where(conn: &Connection, ids: Option<&[i64]>) -> AppResult<(Vec<u8>, usize)> {
+    // The id list is bound as parameters; only the number of placeholders enters the SQL.
+    let filter = ids.map(|v| format!("WHERE p.id IN ({})", vec!["?"; v.len()].join(", "))).unwrap_or_default();
+    let mut stmt = conn.prepare(&format!(
         "SELECT p.id, p.title,
                 (SELECT group_concat(name, '; ') FROM (SELECT name FROM paper_authors a WHERE a.paper_id = p.id ORDER BY a.position)),
                 p.year, p.source_name, p.doc_type, p.doi, p.cited_by, p.keywords, p.keywords_plus, p.abstract,
                 (SELECT group_concat(code, '; ') FROM paper_countries c WHERE c.paper_id = p.id),
                 (SELECT group_concat(name, '; ') FROM paper_affiliations f WHERE f.paper_id = p.id),
                 p.origin
-         FROM papers p ORDER BY p.year IS NULL, p.year, p.id",
-    )?;
+         FROM papers p {filter} ORDER BY p.year IS NULL, p.year, p.id"
+    ))?;
     let mut out = Vec::from(&b"\xEF\xBB\xBF"[..]);
     let mut writer = csv::Writer::from_writer(&mut out);
     writer.write_record(HEADER).map_err(|_| AppError::Internal)?;
-    let mut rows = stmt.query([])?;
+    let mut rows = stmt.query(rusqlite::params_from_iter(ids.unwrap_or(&[])))?;
     let mut count = 0;
     while let Some(r) = rows.next()? {
         let text = |i: usize| -> rusqlite::Result<String> {

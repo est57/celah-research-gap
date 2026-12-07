@@ -1,5 +1,6 @@
-//! Exports the documents of chosen authors or countries as BibTeX or RIS, from the
-//! analysis connection so it follows the active filter like the tables do.
+//! Exports the documents of chosen authors, countries or documents as CSV, BibTeX or RIS.
+//! Author and country exports use the analysis connection so they follow the active
+//! filter like the tables do; documents ticked in the collection are exported as they are.
 
 use super::export::{ask_path, file_name, Saved};
 use super::with_analysis;
@@ -8,7 +9,7 @@ use crate::{export, tr, AppState};
 use rusqlite::{params_from_iter, Connection};
 use tauri::{AppHandle, State};
 
-const MAX_KEYS: usize = 500;
+const MAX_KEYS: usize = 5000;
 
 /// Checks the request: a known kind and format, 1 to 500 short printable keys,
 /// and two-letter codes for countries.
@@ -17,17 +18,17 @@ fn checked<'a>(kind: &str, format: &str, keys: &'a [String]) -> AppResult<(&'sta
         "authors" => "SELECT DISTINCT paper_id FROM paper_authors WHERE name_key IN",
         "countries" => "SELECT DISTINCT paper_id FROM paper_countries WHERE code IN",
         // The supporting documents of a gap, by paper id.
-        "papers" => "SELECT id FROM papers WHERE id IN",
+        "papers" | "selection" => "SELECT id FROM papers WHERE id IN",
         _ => return Err(AppError::Invalid(tr!("jenis ekspor tidak dikenal", "unknown export kind").into())),
     };
-    if !matches!(format, "bibtex" | "ris") {
+    if !matches!(format, "csv" | "bibtex" | "ris") {
         return Err(AppError::Invalid(tr!("format ekspor tidak dikenal", "unknown export format").into()));
     }
     let bad = |k: &String| k.is_empty() || k.chars().count() > 200 || k.chars().any(char::is_control)
         || (kind == "countries" && !(k.len() == 2 && k.bytes().all(|b| b.is_ascii_uppercase())))
-        || (kind == "papers" && !(k.len() <= 18 && k.bytes().all(|b| b.is_ascii_digit())));
+        || (matches!(kind, "papers" | "selection") && !(k.len() <= 18 && k.bytes().all(|b| b.is_ascii_digit())));
     if keys.is_empty() || keys.len() > MAX_KEYS || keys.iter().any(bad) {
-        return Err(AppError::Invalid(tr!("pilih 1 sampai 500 baris yang valid", "choose 1 to 500 valid rows").into()));
+        return Err(AppError::Invalid(tr!("pilih 1 sampai 5.000 baris yang valid", "choose 1 to 5,000 valid rows").into()));
     }
     Ok((column, keys))
 }
@@ -42,12 +43,18 @@ fn ids(conn: &Connection, select: &str, keys: &[String]) -> AppResult<Vec<i64>> 
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-/// `kind` is "authors" (name keys), "countries" (ISO codes) or "papers" (document ids);
-/// `format` is "bibtex" or "ris".
+/// `kind` is "authors" (name keys), "countries" (ISO codes), "papers" (gap evidence ids) or
+/// "selection" (ids ticked in the collection, outside any filter); `format` is "csv",
+/// "bibtex" or "ris".
 #[tauri::command(async)]
 pub fn export_documents_of(app: AppHandle, state: State<'_, AppState>, kind: String, format: String, keys: Vec<String>) -> AppResult<Option<Saved>> {
     let (select, keys) = checked(&kind, &format, &keys)?;
-    let (bytes, ext, count) = with_analysis(&state, |conn| export::build_ids(conn, &ids(conn, select, keys)?, &format))?;
+    let (bytes, ext, count) = if kind == "selection" {
+        let conn = state.db.lock().map_err(|_| AppError::Internal)?;
+        export::build_ids(&conn, &ids(&conn, select, keys)?, &format)?
+    } else {
+        with_analysis(&state, |conn| export::build_ids(conn, &ids(conn, select, keys)?, &format))?
+    };
     if count == 0 {
         return Err(AppError::Invalid(tr!("tidak ada dokumen untuk baris yang dipilih", "no documents for the chosen rows").into()));
     }
@@ -56,10 +63,12 @@ pub fn export_documents_of(app: AppHandle, state: State<'_, AppState>, kind: Str
         ("authors", true) => "celah-author-documents",
         ("papers", false) => "celah-bukti-celah",
         ("papers", true) => "celah-gap-evidence",
+        ("selection", false) => "celah-dokumen-terpilih",
+        ("selection", true) => "celah-selected-documents",
         (_, false) => "celah-dokumen-negara",
         (_, true) => "celah-country-documents",
     };
-    let label = if ext == "bib" { "BibTeX" } else { "RIS" };
+    let label = match ext { "bib" => "BibTeX", "csv" => "CSV", _ => "RIS" };
     let Some(path) = ask_path(&app, tr!("Ekspor dokumen", "Export documents"), format!("{stem}.{ext}"), label, ext)? else { return Ok(None) };
     std::fs::write(&path, bytes).map_err(|_| AppError::Invalid(tr!("file tidak bisa disimpan di lokasi itu", "the file cannot be saved in that location").into()))?;
     Ok(Some(Saved { file: file_name(&path), count }))
@@ -101,7 +110,7 @@ mod tests {
         assert_eq!(ids(&conn, sel, k).unwrap().len(), 2);
         assert!(checked("countries", "ris", &["bd".to_string()]).is_err());
         assert!(checked("journals", "ris", &keys).is_err());
-        assert!(checked("authors", "csv", &keys).is_err());
+        assert!(checked("authors", "pdf", &keys).is_err());
         assert!(checked("authors", "ris", &[]).is_err());
         let first: i64 = conn.query_row("SELECT MIN(id) FROM papers", [], |r| r.get(0)).unwrap();
         let one = vec![first.to_string()];
