@@ -47,12 +47,13 @@ pub async fn agent_start(app: AppHandle, state: State<'_, AppState>, store: Stat
     }
     let _busy = claim(&store)?;
     let key = openai::key().await?;
-    let previous = if follow_up { store.run.lock().map_err(|_| AppError::Internal)?.clone().filter(|r| r.pending.is_none()) } else { None };
+    let previous = if follow_up { store.run.lock().map_err(|_| AppError::Internal)?.clone().filter(|r| r.pending.is_none() && r.provider == Some(key.provider)) } else { None };
     let mut run = previous.unwrap_or_else(|| {
         let id = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
         Run { id: format!("run-{id}"), ..Default::default() }
     });
     run.prompt = prompt.clone();
+    run.provider = Some(key.provider);
     (run.answer, run.error) = (None, None);
     run.input.push(json!({ "role": "user", "content": prompt }));
     let result = agent::drive(Some(&app), &state, &key, &mut run).await;
@@ -65,6 +66,9 @@ pub async fn agent_decide(app: AppHandle, state: State<'_, AppState>, store: Sta
     let key = openai::key().await?;
     let mut run = store.run.lock().map_err(|_| AppError::Internal)?.clone()
         .ok_or_else(|| AppError::Invalid(tr!("tidak ada percakapan yang aktif", "there is no active conversation").into()))?;
+    if run.provider != Some(key.provider) {
+        return Err(AppError::Invalid(tr!("penyedia AI telah diganti; mulai percakapan baru", "the AI provider was changed; start a new conversation").into()));
+    }
     let result = agent::decide(Some(&app), &state, &key, &mut run, approve).await;
     finish(&store, run, result)
 }

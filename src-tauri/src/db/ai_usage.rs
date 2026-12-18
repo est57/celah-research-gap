@@ -5,8 +5,7 @@
 use super::agreement;
 use crate::analysis::kappa::Agreement;
 use crate::error::AppResult;
-use crate::openai::{responses::AGENT_MODEL, CHAT_MODEL, EMBED_MODEL};
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -31,13 +30,28 @@ pub struct AiUsage {
     pub agent_declined: i64,
     pub agreement: Option<Agreement>,
     pub agreement_unsure: i64,
-    pub models: [&'static str; 3],
+    /// Chat, embedding and agent model: the ones stored with the results where there are any.
+    pub models: [String; 3],
     pub first_use: Option<String>,
     pub last_use: Option<String>,
 }
 
 fn n(conn: &Connection, sql: &str) -> AppResult<i64> {
     Ok(conn.query_row(sql, [], |r| r.get(0))?)
+}
+
+/// The model used most for stored suggestions and vectors, else the current provider's.
+fn models(conn: &Connection) -> AppResult<[String; 3]> {
+    let p = crate::ai::current();
+    let most = |sql: &str, fallback: &str| -> AppResult<String> {
+        let m: Option<String> = conn.query_row(sql, [], |r| r.get(0)).optional()?;
+        Ok(m.unwrap_or_else(|| fallback.to_string()))
+    };
+    Ok([
+        most("SELECT model FROM screening_ai GROUP BY model ORDER BY COUNT(*) DESC LIMIT 1", p.chat_model())?,
+        most("SELECT model FROM paper_embeddings GROUP BY model ORDER BY COUNT(*) DESC LIMIT 1", p.embed_model())?,
+        p.agent_model().to_string(),
+    ])
 }
 
 pub fn usage(conn: &Connection) -> AppResult<AiUsage> {
@@ -67,7 +81,7 @@ pub fn usage(conn: &Connection) -> AppResult<AiUsage> {
         agent_declined: n(conn, "SELECT COUNT(*) FROM agent_steps WHERE approved = 0")?,
         agreement_unsure: a.unsure,
         agreement: a.result,
-        models: [CHAT_MODEL, EMBED_MODEL, AGENT_MODEL],
+        models: models(conn)?,
         first_use: dates.0.map(|d| d.chars().take(10).collect()),
         last_use: dates.1.map(|d| d.chars().take(10).collect()),
     })

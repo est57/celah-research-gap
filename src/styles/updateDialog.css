@@ -1,0 +1,42 @@
+.update-dialog {
+  width: min(480px, calc(100vw - 32px));
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.update-dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.update-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.update-dialog p {
+  margin: 0 0 12px;
+  line-height: 1.55;
+}
+
+.update-dialog-notes {
+  max-height: 180px;
+  overflow-y: auto;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--sunken);
+  white-space: pre-wrap;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.update-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -74,3 +74,16 @@ pub fn app_info(state: tauri::State<'_, crate::AppState>) -> AppResult<AppInfo> 
         documents,
     })
 }
+
+/// The AI provider the language-model features use.
+#[tauri::command(async)]
+pub fn ai_provider() -> AppResult<crate::ai::Provider> {
+    Ok(crate::ai::current())
+}
+
+/// Chooses the AI provider; the enum rejects any other value at the invoke boundary.
+#[tauri::command(async)]
+pub fn set_ai_provider(state: tauri::State<'_, crate::AppState>, provider: crate::ai::Provider) -> AppResult<crate::ai::Provider> {
+    crate::ai::save(&state.data_dir, provider)?;
+    Ok(provider)
+}

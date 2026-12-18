@@ -8,7 +8,7 @@ use crate::analysis::{current_year, semantic};
 use crate::db::conflicts::{self, Conflict};
 use crate::db::embeddings;
 use crate::error::{AppError, AppResult};
-use crate::openai::{self, Effort, EMBED_MODEL};
+use crate::openai::{self, embed_model, Effort};
 use crate::AppState;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -42,12 +42,12 @@ pub async fn find_conflicts(state: State<'_, AppState>, k: u32, topic: u32, titl
     run(state.inner(), &key, k, topic, &title).await
 }
 
-pub async fn run(state: &AppState, key: &str, k: u32, topic: u32, title: &str) -> AppResult<Vec<ConflictView>> {
+pub async fn run(state: &AppState, key: &crate::ai::Ai, k: u32, topic: u32, title: &str) -> AppResult<Vec<ConflictView>> {
     if k > 20 || topic > 20 || title.trim().is_empty() || title.chars().count() > 120 {
         return Err(AppError::Invalid(crate::tr!("topik tidak dikenal", "unknown topic").into()));
     }
     let docs: Vec<(i64, Cited, String, String)> = with_analysis(state, |conn| {
-        let topics = semantic::compute(conn, embeddings::load(conn, EMBED_MODEL)?, k as usize, current_year(conn)?)?.topics;
+        let topics = semantic::compute(conn, embeddings::load(conn, embed_model())?, k as usize, current_year(conn)?)?.topics;
         let t = topics.get(topic as usize).ok_or_else(|| AppError::Invalid(crate::tr!("topik tidak dikenal", "unknown topic").into()))?;
         Ok(t.members.iter().take(SOURCES).filter_map(|&id| load(conn, id).ok().map(|(c, ti, ab)| (id, c, ti, ab))).collect())
     })?;

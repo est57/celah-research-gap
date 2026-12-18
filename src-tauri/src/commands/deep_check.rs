@@ -53,7 +53,7 @@ fn gather(state: &AppState, gap_key: &str) -> AppResult<(String, Vec<String>, Ve
     })
 }
 
-pub async fn run(state: &AppState, key: &str, gap_key: &str) -> AppResult<DeepCheck> {
+pub async fn run(state: &AppState, key: &crate::ai::Ai, gap_key: &str) -> AppResult<DeepCheck> {
     let (statement, terms, mut passages, year) = gather(state, gap_key)?;
     let query = verify::query_text(&terms);
     let (oa_key, s2_key) = tauri::async_runtime::spawn_blocking(|| (secrets::get(Service::Openalex), secrets::get(Service::SemanticScholar)))

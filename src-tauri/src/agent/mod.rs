@@ -11,7 +11,7 @@ pub use run::{Pending, Run, Step};
 
 use crate::db::agent_log;
 use crate::error::{AppError, AppResult};
-use crate::openai::responses::{respond, text_of};
+use crate::openai::{chat_tools::turn, responses::text_of};
 use crate::AppState;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter};
@@ -38,7 +38,7 @@ fn emit(app: Option<&AppHandle>, run: &Run) {
     if let Some(app) = app { let _ = app.emit(EVENT, run.clone()); }
 }
 
-async fn call(state: &AppState, key: &str, name: &str, args: &Value) -> AppResult<exec::Out> {
+async fn call(state: &AppState, key: &crate::ai::Ai, name: &str, args: &Value) -> AppResult<exec::Out> {
     match name {
         "collection_overview" => exec::overview(state),
         "list_gaps" => exec::list_gaps(state, args),
@@ -59,7 +59,7 @@ async fn call(state: &AppState, key: &str, name: &str, args: &Value) -> AppResul
 /// One function call from the model: tool name, parsed arguments, call id.
 struct ToolCall<'a>(&'a str, &'a Value, &'a str);
 
-async fn perform(app: Option<&AppHandle>, state: &AppState, key: &str, run: &mut Run, tc: ToolCall<'_>, approved: Option<bool>) -> AppResult<()> {
+async fn perform(app: Option<&AppHandle>, state: &AppState, key: &crate::ai::Ai, run: &mut Run, tc: ToolCall<'_>, approved: Option<bool>) -> AppResult<()> {
     let ToolCall(name, args, call_id) = tc;
     let label = tools::label(name).to_string();
     run.steps.push(Step { tool: name.into(), label: label.clone(), status: "running".into(), summary: String::new() });
@@ -76,10 +76,10 @@ async fn perform(app: Option<&AppHandle>, state: &AppState, key: &str, run: &mut
 }
 
 /// Continues the conversation until an answer, an approval request, or the turn limit.
-pub async fn drive(app: Option<&AppHandle>, state: &AppState, key: &str, run: &mut Run) -> AppResult<()> {
+pub async fn drive(app: Option<&AppHandle>, state: &AppState, key: &crate::ai::Ai, run: &mut Run) -> AppResult<()> {
     let tools = tools::schemas();
     for _ in 0..MAX_TURNS {
-        let output = respond(&state.http, key, &instructions(), &run.input, &tools).await?;
+        let output = turn(&state.http, key, &instructions(), &run.input, &tools).await?;
         run.input.extend(output.iter().cloned());
         let calls: Vec<&Value> = output.iter().filter(|o| o["type"] == "function_call").collect();
         if calls.is_empty() {
@@ -114,7 +114,7 @@ fn drop_unanswered(input: &mut Vec<Value>, keep: &str) {
 }
 
 /// Applies the user's decision on the pending step, then continues.
-pub async fn decide(app: Option<&AppHandle>, state: &AppState, key: &str, run: &mut Run, approve: bool) -> AppResult<()> {
+pub async fn decide(app: Option<&AppHandle>, state: &AppState, key: &crate::ai::Ai, run: &mut Run, approve: bool) -> AppResult<()> {
     let p = run.pending.take().ok_or_else(|| AppError::Invalid(crate::tr!("tidak ada langkah yang menunggu persetujuan", "no step is waiting for approval").into()))?;
     if approve {
         perform(app, state, key, run, ToolCall(&p.tool, &p.arguments, &p.call_id), Some(true)).await?;

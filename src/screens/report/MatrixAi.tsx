@@ -31,10 +31,10 @@ export function MatrixAi({ onDone }: { onDone: () => void }) {
   return (
     <div className="matrix-ai">
       <button type="button" className="btn btn-primary" disabled={!desktop || busy || pending === 0} onClick={() => void run()}
-        title={t("Abstrak dikirim ke OpenAI memakai kunci API Anda")}>
+        title={t("Abstrak dikirim ke penyedia AI memakai kunci API Anda")}>
         {busy ? t("AI sedang membaca abstrak...") : t("Isi dengan AI (30 dokumen berikutnya)")}
       </button>
-      <span className="muted">{pending !== null ? t("{n} dokumen dengan abstrak belum diisi AI", { n: formatInt(pending) }) : t("Butuh kunci API OpenAI di Pengaturan")}</span>
+      <span className="muted">{pending !== null ? t("{n} dokumen dengan abstrak belum diisi AI", { n: formatInt(pending) }) : t("Butuh kunci API penyedia AI di Pengaturan")}</span>
       {note ? <span className={note.error ? "refs-error" : "muted"} role="status">{note.text}</span> : null}
     </div>
   );

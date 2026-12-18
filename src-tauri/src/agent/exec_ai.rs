@@ -9,7 +9,7 @@ use crate::search::{SearchQuery, Source};
 use crate::{tr, validate, AppState};
 use serde_json::{json, Value};
 
-pub async fn deep(state: &AppState, key: &str, args: &Value) -> AppResult<Out> {
+pub async fn deep(state: &AppState, key: &crate::ai::Ai, args: &Value) -> AppResult<Out> {
     let gap = text(args, "gap_key", 300)?;
     let d = deep_check::run(state, key, &gap).await?;
     let quotes: Vec<Value> = d.evidence.iter().take(8).map(|e| json!({ "stance": e.stance, "quote": e.quote, "title": e.title, "year": e.year, "source": e.source })).collect();
@@ -25,7 +25,7 @@ pub async fn deep(state: &AppState, key: &str, args: &Value) -> AppResult<Out> {
         "recent_papers_with_all_terms": d.recent_matching, "verified_quotes": quotes }), note))
 }
 
-pub async fn vectors(state: &AppState, key: &str) -> AppResult<Out> {
+pub async fn vectors(state: &AppState, key: &crate::ai::Ai) -> AppResult<Out> {
     let mut made = 0;
     for _ in 0..4 {
         let r = semantic::embed(state, key).await?;
@@ -36,7 +36,7 @@ pub async fn vectors(state: &AppState, key: &str) -> AppResult<Out> {
     Ok((json!({ "created": made }), tr!(format!("{made} vektor dibuat"), format!("{made} vectors created"))))
 }
 
-pub async fn conflicts(state: &AppState, key: &str, args: &Value) -> AppResult<Out> {
+pub async fn conflicts(state: &AppState, key: &crate::ai::Ai, args: &Value) -> AppResult<Out> {
     let (topic, title) = (int(args, "topic_id", 0, 20)? as u32, text(args, "title", 120)?);
     let found = conflicts::run(state, key, 0, topic, &title).await?;
     let items: Vec<Value> = found.iter().map(|c| json!({ "about": c.conflict.about, "claim_a": c.conflict.claim_a, "cite_a": c.cite_a, "claim_b": c.conflict.claim_b, "cite_b": c.cite_b })).collect();
@@ -44,7 +44,7 @@ pub async fn conflicts(state: &AppState, key: &str, args: &Value) -> AppResult<O
     Ok((json!({ "conflicts": items }), note))
 }
 
-pub async fn draft(state: &AppState, key: &str, args: &Value) -> AppResult<Out> {
+pub async fn draft(state: &AppState, key: &crate::ai::Ai, args: &Value) -> AppResult<Out> {
     let (topic, title) = (int(args, "topic_id", 0, 20)? as u32, text(args, "title", 120)?);
     let d = review_draft::draft(state, key, 0, topic).await?;
     {
@@ -75,7 +75,7 @@ pub async fn search(state: &AppState, args: &Value) -> AppResult<Out> {
     Ok((json!({ "sources": reports, "added": added }), tr!(format!("{added} dokumen baru ditambahkan"), format!("{added} new documents added"))))
 }
 
-pub async fn screening(state: &AppState, key: &str, args: &Value) -> AppResult<Out> {
+pub async fn screening(state: &AppState, key: &crate::ai::Ai, args: &Value) -> AppResult<Out> {
     let r = ai_screen::suggest(state, key, &text(args, "criteria", 3000)?).await?;
     let note = tr!(format!("{} saran skrining, {} dokumen tersisa", r.suggested, r.remaining), format!("{} screening suggestions, {} documents left", r.suggested, r.remaining));
     Ok((json!({ "suggested": r.suggested, "remaining": r.remaining, "error": r.error }), note))

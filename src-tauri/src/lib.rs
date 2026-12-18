@@ -43,6 +43,7 @@ mod live_validation;
 mod live_corpus;
 #[cfg(all(test, celah_live))]
 mod live_check_db;
+mod ai;
 mod openai;
 mod openalex;
 mod projects;

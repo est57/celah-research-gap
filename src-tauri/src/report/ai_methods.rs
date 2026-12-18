@@ -26,12 +26,13 @@ fn strength(s: &str) -> &'static str {
 
 /// Sentences only for what was actually used; empty when no AI feature was used.
 pub fn paragraph(u: &AiUsage, version: &str) -> String {
-    let [chat, embed, agent] = u.models;
+    let [chat, embed, agent] = &u.models;
+    let vendor = crate::ai::vendor_of(chat);
     let mut out: Vec<String> = Vec::new();
     if u.suggestions > 0 {
         out.push(tr!(
-            format!("Penyaringan judul dan abstrak dibantu model bahasa {chat} (OpenAI) melalui aplikasi Celah {version}. Model memberikan saran masuk, keluar, atau ragu beserta alasannya untuk {} dokumen berdasarkan kriteria inklusi yang ditetapkan peneliti, sedangkan seluruh keputusan akhir ditetapkan oleh peneliti.", u.suggestions),
-            format!("Title and abstract screening was assisted by the language model {chat} (OpenAI) through Celah {version}. The model suggested include, exclude or unsure, with a reason, for {} documents against the inclusion criteria set by the researcher, and the researcher made every final decision.", u.suggestions)
+            format!("Penyaringan judul dan abstrak dibantu model bahasa {chat} ({vendor}) melalui aplikasi Celah {version}. Model memberikan saran masuk, keluar, atau ragu beserta alasannya untuk {} dokumen berdasarkan kriteria inklusi yang ditetapkan peneliti, sedangkan seluruh keputusan akhir ditetapkan oleh peneliti.", u.suggestions),
+            format!("Title and abstract screening was assisted by the language model {chat} ({vendor}) through Celah {version}. The model suggested include, exclude or unsure, with a reason, for {} documents against the inclusion criteria set by the researcher, and the researcher made every final decision.", u.suggestions)
         ));
         if u.decided > 0 {
             out.push(tr!(

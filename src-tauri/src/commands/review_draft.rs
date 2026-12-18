@@ -6,7 +6,7 @@ use crate::analysis::review_draft::{load, resolve, Cited};
 use crate::analysis::{current_year, semantic};
 use crate::db::{embeddings, review_drafts};
 use crate::error::{AppError, AppResult};
-use crate::openai::{self, EMBED_MODEL};
+use crate::openai::{self, embed_model};
 use crate::AppState;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -49,12 +49,12 @@ pub fn delete_review_draft(state: State<'_, AppState>, id: i64) -> AppResult<boo
     review_drafts::delete(&conn, id)
 }
 
-pub async fn draft(state: &AppState, key: &str, k: u32, topic: u32) -> AppResult<ReviewDraft> {
+pub async fn draft(state: &AppState, key: &crate::ai::Ai, k: u32, topic: u32) -> AppResult<ReviewDraft> {
     if k > 20 || topic > 20 {
         return Err(AppError::Invalid(crate::tr!("topik tidak dikenal", "unknown topic").into()));
     }
     let docs = with_analysis(state, |conn| {
-        let topics = semantic::compute(conn, embeddings::load(conn, EMBED_MODEL)?, k as usize, current_year(conn)?)?.topics;
+        let topics = semantic::compute(conn, embeddings::load(conn, embed_model())?, k as usize, current_year(conn)?)?.topics;
         let t = topics.get(topic as usize).ok_or_else(|| AppError::Invalid(crate::tr!("topik tidak dikenal", "unknown topic").into()))?;
         Ok(sources(conn, &t.members.iter().take(SOURCES).copied().collect::<Vec<_>>()))
     })?;

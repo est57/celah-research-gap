@@ -1,6 +1,6 @@
-// AI features (OpenAI): screening suggestions, semantic topics and the API key panel.
+// AI features (OpenAI, Google Gemini or DeepSeek): screening suggestions, semantic topics and the API key panel.
 export const AI: Record<string, string> = {
-  "Saran AI (OpenAI)": "AI suggestions (OpenAI)",
+  "Saran AI": "AI suggestions",
   "{n} dokumen belum memiliki saran": "{n} documents without a suggestion",
   "Kriteria inklusi dan eksklusi": "Inclusion and exclusion criteria",
   "mis. Masuk: studi deteksi TB dari suara batuk atau citra. Keluar: kebijakan, tinjauan naratif, data genomik.":
@@ -8,8 +8,8 @@ export const AI: Record<string, string> = {
   "Meminta saran...": "Asking for suggestions...",
   "Minta saran untuk 50 dokumen berikutnya": "Get suggestions for the next 50 documents",
   "{n} saran baru ditambahkan. {left} dokumen belum memiliki saran.": "{n} new suggestions added. {left} documents still have none.",
-  "Judul dan abstrak dikirim ke OpenAI menggunakan kunci API Anda (diatur di Pengaturan). Saran AI hanya bersifat membantu, dan keputusan Masuk atau Keluar tetap ditentukan oleh Anda. Saran sebelumnya dihapus jika kriteria diubah.":
-    "Titles and abstracts are sent to OpenAI with your API key (set in Settings). AI suggestions only assist you, and you still decide Include or Exclude. Earlier suggestions are removed when the criteria change.",
+  "Judul dan abstrak dikirim ke penyedia AI yang dipilih di Pengaturan, menggunakan kunci API Anda. Saran AI hanya bersifat membantu, dan keputusan Masuk atau Keluar tetap ditentukan oleh Anda. Saran sebelumnya dihapus jika kriteria diubah.":
+    "Titles and abstracts are sent to the AI provider chosen in Settings, with your API key. AI suggestions only assist you, and you still decide Include or Exclude. Earlier suggestions are removed when the criteria change.",
   "Saran AI: {s}": "AI suggests: {s}",
   "Ragu": "Unsure",
   "Ikuti saran": "Follow suggestion",
@@ -17,18 +17,29 @@ export const AI: Record<string, string> = {
   "AI: keluar": "AI: exclude",
   "Belum disaring, dengan saran AI ini": "Not screened yet, with this AI suggestion",
   "Ikuti saran AI untuk halaman ini ({n})": "Follow AI suggestions on this page ({n})",
+  "Penyedia AI": "AI provider",
+  "Pilih layanan yang digunakan untuk saran skrining, topik semantik, pemeriksaan mendalam, draf tinjauan, dan asisten riset. Judul dan abstrak hanya dikirim ke penyedia yang dipilih saat Anda menjalankan fitur AI. Vektor makna disimpan per model, sehingga perlu dibuat ulang setelah penyedia diganti.":
+    "Choose the service used for screening suggestions, semantic topics, deep checks, review drafts and the research assistant. Titles and abstracts are sent to the chosen provider only when you run an AI feature. Meaning vectors are stored per model, so they need to be built again after the provider is changed.",
+  "Kunci API Google Gemini (fitur AI)": "Google Gemini API key (AI features)",
+  "Buat kunci di {link}. Biaya pemakaian ditagih oleh Google sesuai paket Gemini API Anda. Pada paket gratis, Google dapat memakai data yang dikirim untuk meningkatkan layanannya, sehingga untuk data yang bersifat rahasia sebaiknya gunakan paket berbayar.":
+    "Create a key at {link}. Google bills usage according to your Gemini API plan. On the free tier Google may use the data sent to improve its services, so use a paid plan for confidential data.",
+  "Kunci API DeepSeek (fitur AI)": "DeepSeek API key (AI features)",
+  "Buat kunci di {link}. Biaya pemakaian ditagih oleh DeepSeek per permintaan. Data diproses di server DeepSeek di Tiongkok, sehingga periksa kebijakan institusi Anda sebelum mengirim data yang bersifat rahasia. DeepSeek tidak menyediakan vektor makna, sehingga topik semantik dan fitur turunannya tidak tersedia.":
+    "Create a key at {link}. DeepSeek bills usage per request. Data is processed on DeepSeek servers in China, so check your institution's policy before sending confidential data. DeepSeek offers no meaning vectors, so semantic topics and the features built on them are unavailable.",
+  "Topik semantik memerlukan vektor makna, sedangkan DeepSeek tidak menyediakannya. Pilih OpenAI atau Google Gemini di Pengaturan untuk memakai fitur ini.":
+    "Semantic topics need meaning vectors, which DeepSeek does not offer. Choose OpenAI or Google Gemini in Settings to use this feature.",
   "Kunci API OpenAI (fitur AI)": "OpenAI API key (AI features)",
   "Digunakan untuk saran skrining, topik semantik, dan fitur AI lainnya. Buat kunci di {link}. Biaya pemakaian ditagih oleh OpenAI per permintaan dan terpisah dari langganan ChatGPT. Judul dan abstrak hanya dikirim ke OpenAI saat Anda menjalankan fitur AI.":
     "Used for screening suggestions, semantic topics and other AI features. Create a key at {link}. OpenAI bills usage per request, separately from a ChatGPT subscription. Titles and abstracts are sent to OpenAI only when you run an AI feature.",
   "Topik semantik": "Semantic topics",
   "Vektor makna dibuat untuk {n} dokumen.": "Meaning vectors created for {n} documents.",
   "Mengelompokkan dokumen...": "Grouping documents...",
-  "Vektor makna belum tersedia. Klik Buat vektor makna untuk mengirim judul dan abstrak ke OpenAI. Topik akan ditampilkan setelah proses selesai.":
-    "No meaning vectors yet. Click Build meaning vectors to send titles and abstracts to OpenAI. Topics appear once this is done.",
+  "Vektor makna belum tersedia. Klik Buat vektor makna untuk mengirim judul dan abstrak ke penyedia AI. Topik akan ditampilkan setelah proses selesai.":
+    "No meaning vectors yet. Click Build meaning vectors to send titles and abstracts to the AI provider. Topics appear once this is done.",
   "{n} dokumen dikelompokkan menurut makna abstrak": "{n} documents grouped by abstract meaning",
   "{n} belum memiliki vektor": "{n} without a vector",
   "Jumlah topik": "Number of topics",
-  "Mengirim ke OpenAI...": "Sending to OpenAI...",
+  "Mengirim ke penyedia AI...": "Sending to the AI provider...",
   "Buat vektor makna": "Build meaning vectors",
   "Menamai...": "Naming...",
   "Beri nama dengan AI": "Name with AI",

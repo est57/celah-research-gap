@@ -31,4 +31,7 @@ pub struct Run {
     pub error: Option<String>,
     #[serde(skip)]
     pub input: Vec<Value>,
+    /// Provider the conversation runs on; its items cannot move to another provider.
+    #[serde(skip)]
+    pub provider: Option<crate::ai::Provider>,
 }

@@ -12,6 +12,11 @@
 
 .agent-form textarea {
   width: 100%;
+  /* .input fixes one line of height; the request needs room for a few sentences. */
+  height: auto;
+  min-height: 96px;
+  padding: 8px 10px;
+  line-height: 1.5;
   resize: vertical;
   font-size: 13px;
 }

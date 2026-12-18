@@ -4,7 +4,7 @@
 
 use crate::db::ai_screening::{self, MAX_REASON};
 use crate::error::{AppError, AppResult};
-use crate::openai::{self, CHAT_MODEL};
+use crate::openai;
 use crate::AppState;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -49,7 +49,7 @@ pub async fn ai_screen_suggest(state: State<'_, AppState>, criteria: String) -> 
     suggest(state.inner(), &key, &criteria).await
 }
 
-pub async fn suggest(state: &AppState, key: &str, criteria: &str) -> AppResult<AiRun> {
+pub async fn suggest(state: &AppState, key: &crate::ai::Ai, criteria: &str) -> AppResult<AiRun> {
     let (criteria, todo) = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
         let c = ai_screening::set_criteria(&conn, criteria)?;
@@ -82,7 +82,7 @@ pub async fn suggest(state: &AppState, key: &str, criteria: &str) -> AppResult<A
         }).collect();
         let asked: Vec<i64> = chunk.iter().map(|c| c.0).collect();
         let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
-        suggested += ai_screening::save(&mut conn, CHAT_MODEL, &asked, &items)?;
+        suggested += ai_screening::save(&mut conn, key.provider.chat_model(), &asked, &items)?;
     }
     let conn = state.db.lock().map_err(|_| AppError::Internal)?;
     Ok(AiRun { suggested, remaining: ai_screening::remaining(&conn)?, error })

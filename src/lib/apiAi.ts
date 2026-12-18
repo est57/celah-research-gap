@@ -1,5 +1,10 @@
-// OpenAI-backed helpers: screening suggestions and semantic topics. Keys stay in the backend.
+// AI helpers (OpenAI, Google Gemini or DeepSeek): screening suggestions and semantic topics. Keys stay in the backend.
 import { call } from "./api";
+
+export type AiProvider = "openai" | "gemini" | "deepseek";
+/** The AI provider the AI features use. */
+export const aiProvider = () => call<AiProvider>("ai_provider");
+export const setAiProvider = (provider: AiProvider) => call<AiProvider>("set_ai_provider", { provider });
 
 export interface AiRun {
   suggested: number;

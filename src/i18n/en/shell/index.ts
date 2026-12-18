@@ -3,6 +3,7 @@ import { PART2 } from "./part2";
 import { PART3 } from "./part3";
 import { OPEN_ACCESS } from "./openAccess";
 import { SCOPUS } from "./scopus";
+import { UPDATE } from "./update";
 
 export const DICT: Record<string, string> = {
   "Data": "Data",
@@ -145,4 +146,5 @@ export const DICT: Record<string, string> = {
   ...PART3,
   ...OPEN_ACCESS,
   ...SCOPUS,
+  ...UPDATE,
 };

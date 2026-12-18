@@ -5,7 +5,7 @@ use crate::analysis::{current_year, forecast, gaps, semantic};
 use crate::commands::with_analysis;
 use crate::db::{embeddings, papers::like_pattern, stats};
 use crate::error::{AppError, AppResult};
-use crate::openai::EMBED_MODEL;
+use crate::openai::embed_model;
 use crate::{tr, AppState};
 use serde_json::{json, Value};
 
@@ -55,7 +55,7 @@ pub fn forecast(state: &AppState) -> AppResult<Out> {
 }
 
 pub fn topics(state: &AppState) -> AppResult<Out> {
-    let t = with_analysis(state, |conn| semantic::compute(conn, embeddings::load(conn, EMBED_MODEL)?, 0, current_year(conn)?))?;
+    let t = with_analysis(state, |conn| semantic::compute(conn, embeddings::load(conn, embed_model())?, 0, current_year(conn)?))?;
     if t.topics.is_empty() {
         let note = tr!("belum ada vektor makna", "no meaning vectors yet").to_string();
         return Ok((json!({ "topics": [], "hint": "No meaning vectors yet: call build_vectors first." }), note));

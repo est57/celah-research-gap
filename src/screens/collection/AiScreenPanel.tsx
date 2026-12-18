@@ -37,7 +37,7 @@ export function AiScreenPanel({ onDone }: { onDone: () => void }) {
 
   return (
     <section className="pnl ai-screen">
-      <div className="ph">{t("Saran AI (OpenAI)")}<span className="ph-aside">{remaining !== null ? t("{n} dokumen belum memiliki saran", { n: formatInt(remaining) }) : ""}</span></div>
+      <div className="ph">{t("Saran AI")}<span className="ph-aside">{remaining !== null ? t("{n} dokumen belum memiliki saran", { n: formatInt(remaining) }) : ""}</span></div>
       <div className="ai-screen-body">
         <label htmlFor="ai-criteria" className="muted">{t("Kriteria inklusi dan eksklusi")}</label>
         <textarea id="ai-criteria" className="input" rows={6} maxLength={3000} value={criteria} onChange={(e) => setCriteria(e.target.value)}
@@ -49,7 +49,7 @@ export function AiScreenPanel({ onDone }: { onDone: () => void }) {
           {note ? <span className={note.error ? "refs-error" : "muted"} role="status">{note.text}</span> : null}
         </div>
         <p className="muted ai-screen-note">
-          {t("Judul dan abstrak dikirim ke OpenAI menggunakan kunci API Anda (diatur di Pengaturan). Saran AI hanya bersifat membantu, dan keputusan Masuk atau Keluar tetap ditentukan oleh Anda. Saran sebelumnya dihapus jika kriteria diubah.")}
+          {t("Judul dan abstrak dikirim ke penyedia AI yang dipilih di Pengaturan, menggunakan kunci API Anda. Saran AI hanya bersifat membantu, dan keputusan Masuk atau Keluar tetap ditentukan oleh Anda. Saran sebelumnya dihapus jika kriteria diubah.")}
         </p>
       </div>
     </section>

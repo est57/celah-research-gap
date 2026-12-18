@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { TitleBar } from "./components/shell/TitleBar";
 import { NavSidebar } from "./components/shell/NavSidebar";
 import { StatusBar } from "./components/shell/StatusBar";
+import { UpdatePrompt } from "./components/shell/UpdatePrompt";
 import { useCollectionStats } from "./hooks/useCollectionStats";
 import { useApiKey } from "./hooks/useApiKey";
 import { useAutoMetadata } from "./hooks/useAutoMetadata";
@@ -79,6 +80,7 @@ export function App() {
         keyConfigured={openalexKey.status.configured}
         note={metaNote ?? watchNote}
       />
+      <UpdatePrompt />
     </div>
   );
 }

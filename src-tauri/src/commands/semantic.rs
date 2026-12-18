@@ -5,7 +5,7 @@ use super::with_analysis;
 use crate::analysis::{current_year, semantic::{self, SemanticTopics}};
 use crate::db::embeddings;
 use crate::error::{AppError, AppResult};
-use crate::openai::{self, EMBED_BATCH, EMBED_MODEL};
+use crate::openai::{self, embed_model, EMBED_BATCH};
 use crate::AppState;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -39,7 +39,7 @@ fn checked_k(k: u32) -> AppResult<usize> {
 #[tauri::command(async)]
 pub fn embeddings_pending(state: State<'_, AppState>) -> AppResult<i64> {
     let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-    embeddings::remaining(&conn, EMBED_MODEL)
+    embeddings::remaining(&conn, embed_model())
 }
 
 /// Sends titles and abstracts still without a vector to OpenAI, up to 1,000 per run.
@@ -49,10 +49,11 @@ pub async fn embed_documents(state: State<'_, AppState>) -> AppResult<EmbedRun> 
     embed(state.inner(), &key).await
 }
 
-pub async fn embed(state: &AppState, key: &str) -> AppResult<EmbedRun> {
+pub async fn embed(state: &AppState, key: &crate::ai::Ai) -> AppResult<EmbedRun> {
+    key.provider.embed_url()?;
     let todo = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-        embeddings::waiting(&conn, EMBED_MODEL, PER_RUN)?
+        embeddings::waiting(&conn, embed_model(), PER_RUN)?
     };
     let (mut embedded, mut error) = (0, None);
     for chunk in todo.chunks(EMBED_BATCH) {
@@ -61,7 +62,7 @@ pub async fn embed(state: &AppState, key: &str) -> AppResult<EmbedRun> {
             Ok(vectors) => {
                 let items: Vec<(i64, Vec<f32>)> = chunk.iter().map(|c| c.0).zip(vectors).collect();
                 let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
-                embeddings::save(&mut conn, EMBED_MODEL, &items)?;
+                embeddings::save(&mut conn, embed_model(), &items)?;
                 embedded += items.len();
             }
             Err(e) => {
@@ -71,14 +72,14 @@ pub async fn embed(state: &AppState, key: &str) -> AppResult<EmbedRun> {
         }
     }
     let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-    Ok(EmbedRun { embedded, remaining: embeddings::remaining(&conn, EMBED_MODEL)?, error })
+    Ok(EmbedRun { embedded, remaining: embeddings::remaining(&conn, embed_model())?, error })
 }
 
 /// Topics of the embedded documents the analyses use; `k` 0 picks the number itself.
 #[tauri::command(async)]
 pub fn semantic_topics(state: State<'_, AppState>, k: u32) -> AppResult<SemanticTopics> {
     let k = checked_k(k)?;
-    with_analysis(&state, |conn| semantic::compute(conn, embeddings::load(conn, EMBED_MODEL)?, k, current_year(conn)?))
+    with_analysis(&state, |conn| semantic::compute(conn, embeddings::load(conn, embed_model())?, k, current_year(conn)?))
 }
 
 /// A short name and one-sentence summary per topic, from its terms and typical titles.
@@ -88,9 +89,9 @@ pub async fn name_semantic_topics(state: State<'_, AppState>, k: u32) -> AppResu
     names(state.inner(), &key, k).await
 }
 
-pub async fn names(state: &AppState, key: &str, k: u32) -> AppResult<Vec<TopicName>> {
+pub async fn names(state: &AppState, key: &crate::ai::Ai, k: u32) -> AppResult<Vec<TopicName>> {
     let k = checked_k(k)?;
-    let topics = with_analysis(state, |conn| semantic::compute(conn, embeddings::load(conn, EMBED_MODEL)?, k, current_year(conn)?))?.topics;
+    let topics = with_analysis(state, |conn| semantic::compute(conn, embeddings::load(conn, embed_model())?, k, current_year(conn)?))?.topics;
     if topics.is_empty() {
         return Ok(Vec::new());
     }

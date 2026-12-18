@@ -102,7 +102,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         screening::screening_page, screening::set_screening, screening::prisma_flow,
         oa::open_access_status, oa::find_open_access, oa::document_links, oa::open_document,
         watch::save_watch, watch::list_watches, watch::delete_watch, watch::watch_hits, watch::run_watch, watch::set_watch_auto,
-        settings::api_key_status, settings::set_api_key, settings::clear_api_key, settings::app_info,
+        settings::api_key_status, settings::set_api_key, settings::clear_api_key, settings::app_info, settings::ai_provider, settings::set_ai_provider,
         update::check_update, update::install_update,
         crate::lang::set_language
     ]

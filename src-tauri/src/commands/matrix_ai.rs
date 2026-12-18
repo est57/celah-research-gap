@@ -41,7 +41,7 @@ pub async fn ai_fill_matrix(state: State<'_, AppState>) -> AppResult<AiRun> {
     fill(state.inner(), &key).await
 }
 
-pub async fn fill(state: &AppState, key: &str) -> AppResult<AiRun> {
+pub async fn fill(state: &AppState, key: &crate::ai::Ai) -> AppResult<AiRun> {
     let todo = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
         matrix_ai::waiting(&conn, PER_RUN)?

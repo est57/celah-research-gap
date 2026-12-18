@@ -47,6 +47,7 @@ import "./styles/chartExport.css";
 import "./styles/cited.css";
 import "./styles/years.css";
 import "./styles/workflow.css";
+import "./styles/updateDialog.css";
 import "./styles/welcome.css";
 import "./styles/workflowMark.css";
 import "./styles/entities.css";

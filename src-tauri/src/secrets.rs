@@ -23,6 +23,10 @@ pub enum Service {
     ScopusToken,
     /// OpenAI API key, for AI screening suggestions and semantic topics.
     Openai,
+    /// Google Gemini API key, the alternative provider for the AI features.
+    Gemini,
+    /// DeepSeek API key, an alternative provider without embeddings.
+    Deepseek,
 }
 
 impl Service {
@@ -35,6 +39,8 @@ impl Service {
             Service::Scopus => "scopus-api-key",
             Service::ScopusToken => "scopus-insttoken",
             Service::Openai => "openai-api-key",
+            Service::Gemini => "gemini-api-key",
+            Service::Deepseek => "deepseek-api-key",
         }
     }
 }

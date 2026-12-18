@@ -8,7 +8,7 @@ import { AboutPanel } from "./AboutPanel";
 import { UpdatePanel } from "./UpdatePanel";
 import { UnpaywallPanel } from "./UnpaywallPanel";
 import { ScopusPanel } from "./ScopusPanel";
-import { OpenAiPanel } from "./OpenAiPanel";
+import { AiPanel } from "./AiPanel";
 import type { DisplaySettings } from "../../lib/display";
 import { fill } from "../../components/fill";
 import { t, tk } from "../../i18n";
@@ -78,7 +78,7 @@ export function SettingsScreen({ openalex, semanticScholar, ncbi, display, onDis
         />
         <ScopusPanel />
         <UnpaywallPanel />
-        <OpenAiPanel />
+        <AiPanel />
         <p className="muted" style={{ margin: 0, fontSize: 12 }}>
           {t("Crossref, Europe PMC, dan arXiv tidak memerlukan kunci API.")}
         </p>

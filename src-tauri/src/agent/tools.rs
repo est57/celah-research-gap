@@ -7,15 +7,15 @@ use serde_json::{json, Value};
 const TOOLS: [(&str, &str, &str, bool); 11] = [
     ("collection_overview", "Size of the collection, documents used by the analyses (filter), sources and how complete the metadata is.", "{}", false),
     ("list_gaps", "Research gap candidates from all detectors, best first: key, title, kind, score, review status and terms.", r#"{"limit":{"type":"integer","description":"1 to 20"}}"#, false),
-    ("deep_check_gap", "Deep check of one gap (by key): verdict open/partly/answered, verified quotes from abstracts and recent papers, feasibility, methods and datasets. Takes 20-40 seconds and uses OpenAI.", r#"{"gap_key":{"type":"string"}}"#, false),
+    ("deep_check_gap", "Deep check of one gap (by key): verdict open/partly/answered, verified quotes from abstracts and recent papers, feasibility, methods and datasets. Takes 20-40 seconds and uses the AI provider.", r#"{"gap_key":{"type":"string"}}"#, false),
     ("trend_forecast", "Keywords whose share of papers is forecast to rise or fall in the next two years, with ranges and an early citation signal.", "{}", false),
     ("semantic_topics", "Topics grouped by abstract meaning: id, size, distinctive terms, typical titles, recent share. Needs meaning vectors.", "{}", false),
-    ("build_vectors", "Creates meaning vectors for documents that lack them (sends titles and abstracts to OpenAI). Needed before semantic_topics.", "{}", false),
-    ("find_conflicts", "Pairs of papers in one semantic topic whose findings conflict. Uses OpenAI.", r#"{"topic_id":{"type":"integer"},"title":{"type":"string","description":"short topic name"}}"#, false),
-    ("write_review_draft", "Writes and saves a literature review draft for one semantic topic, with citations to collection documents only. Uses OpenAI.", r#"{"topic_id":{"type":"integer"},"title":{"type":"string","description":"short topic name"}}"#, false),
+    ("build_vectors", "Creates meaning vectors for documents that lack them (sends titles and abstracts to the AI provider). Needed before semantic_topics.", "{}", false),
+    ("find_conflicts", "Pairs of papers in one semantic topic whose findings conflict. Uses the AI provider.", r#"{"topic_id":{"type":"integer"},"title":{"type":"string","description":"short topic name"}}"#, false),
+    ("write_review_draft", "Writes and saves a literature review draft for one semantic topic, with citations to collection documents only. Uses the AI provider.", r#"{"topic_id":{"type":"integer"},"title":{"type":"string","description":"short topic name"}}"#, false),
     ("search_collection", "Documents in the collection whose title, abstract or keywords contain the text, most cited first.", r#"{"query":{"type":"string"},"limit":{"type":"integer","description":"1 to 30"}}"#, false),
     ("search_literature", "Searches OpenAlex, PubMed or Crossref and ADDS new documents to the collection. Requires the user's approval.", r#"{"query":{"type":"string"},"year_from":{"type":"integer"},"year_to":{"type":"integer"},"sources":{"type":"array","items":{"type":"string","enum":["openalex","pubmed","crossref"]}}}"#, true),
-    ("screening_suggestions", "Saves inclusion criteria and asks OpenAI for include/exclude suggestions on 50 unscreened documents; changing criteria removes earlier suggestions. Requires the user's approval.", r#"{"criteria":{"type":"string"}}"#, true),
+    ("screening_suggestions", "Saves inclusion criteria and asks the AI provider for include/exclude suggestions on 50 unscreened documents; changing criteria removes earlier suggestions. Requires the user's approval.", r#"{"criteria":{"type":"string"}}"#, true),
 ];
 
 /// The tool list in the Responses API format, with strict schemas.

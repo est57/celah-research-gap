@@ -24,6 +24,11 @@ pub fn check(res: &Response, service: &'static str) -> AppResult<()> {
         // arXiv signals throttling with 503 instead of 429.
         StatusCode::TOO_MANY_REQUESTS | StatusCode::SERVICE_UNAVAILABLE => Err(AppError::RateLimited(service)),
         StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => Err(AppError::Unauthorized(service)),
+        // Prepaid APIs (DeepSeek) answer 402 when the account balance has run out.
+        StatusCode::PAYMENT_REQUIRED => Err(AppError::Http(crate::tr!(
+            format!("saldo akun {service} tidak mencukupi; isi saldo di situs {service}, lalu coba lagi"),
+            format!("the {service} account balance is too low; top up on the {service} site, then try again")
+        ))),
         s => Err(AppError::Http(crate::tr!(format!("{service} membalas status {}", s.as_u16()), format!("{service} returned status {}", s.as_u16())))),
     }
 }
