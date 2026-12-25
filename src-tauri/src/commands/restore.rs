@@ -48,6 +48,7 @@ pub fn restore_backup(app: AppHandle, state: State<'_, AppState>) -> AppResult<R
     let stamp: String = conn.query_row("SELECT strftime('%Y%m%d-%H%M%S', 'now', 'localtime')", [], |r| r.get(0))?;
     let safety = dir.join(format!("celah-sebelum-pulih-{stamp}.sqlite"));
     export::backup(&conn, &safety)?;
+    state.reopened();
     export::restore::restore(&mut conn, &from)?;
     let documents = conn.query_row("SELECT COUNT(*) FROM papers", [], |r| r.get(0))?;
     let safety_file = safety.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_string();

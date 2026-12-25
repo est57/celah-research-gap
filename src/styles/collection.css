@@ -89,11 +89,11 @@
 
 .meta-row {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 58px 92px;
+  grid-template-columns: 34px minmax(0, 1fr) 50px 104px;
   gap: 0 8px;
   align-items: center;
-  height: 26px;
-  padding: 0 12px;
+  min-height: 26px;
+  padding: 2px 12px;
   font-size: 12px;
 }
 

@@ -63,6 +63,8 @@ pub struct Report {
     pub bibtex: String,
     pub ris: String,
     pub markdown: String,
+    /// Titles of cited documents that were retracted, so the window can warn.
+    pub retracted: Vec<String>,
 }
 
 pub fn build(conn: &Connection, p: &ReportParams) -> AppResult<Report> {
@@ -102,6 +104,10 @@ pub fn build(conn: &Connection, p: &ReportParams) -> AppResult<Report> {
             let main = cites.group(&evidence_ids(g, false, MAIN_CITES));
             let near = cites.group(&evidence_ids(g, true, NEAR_CITES));
             let mut parts = vec![text::claim(lang, g.kind, &g.terms, &main, i)];
+            // One quote with its page, from a document this paragraph already cites.
+            if let Some((id, quote, page)) = g.evidence.iter().filter(|e| core[i].contains(&e.paper_id)).find_map(|e| Some((e.paper_id, e.quote.as_deref()?, e.page?))) {
+                parts.push(text::quoted(lang, &cites.narrative(id), quote, page));
+            }
             parts.extend(text::closest(lang, &near));
             let more: Vec<i64> = extra[i].iter().copied().filter(|id| works.contains_key(id)).collect();
             if !more.is_empty() {
@@ -135,6 +141,7 @@ pub fn build(conn: &Connection, p: &ReportParams) -> AppResult<Report> {
         bibtex: bibtex::bibtex(&owned),
         ris: bibtex::ris(&owned),
         markdown,
+        retracted: crate::db::retractions::retracted_titles(conn, &cites.order)?,
     })
 }
 

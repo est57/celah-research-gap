@@ -21,6 +21,7 @@ pub mod reviews;
 mod schema;
 mod schema_late;
 mod schema_screening;
+mod schema_dual;
 mod schema_oa;
 mod schema_watch;
 mod schema_notes;
@@ -35,9 +36,17 @@ mod schema_deep;
 mod schema_agent;
 mod schema_audit;
 mod schema_scopus;
+mod schema_retract;
+mod schema_pdf;
+mod schema_pdf_ai;
+mod schema_models;
+pub mod pdf_ai;
+pub mod pdf_quotes;
+pub mod retractions;
 pub mod scopus_refs;
 pub mod scopus_serials;
 pub mod agreement;
+pub mod ai_models;
 pub mod ai_usage;
 pub mod search_log;
 pub mod agent_log;
@@ -64,6 +73,8 @@ pub mod crypt;
 pub mod crypt_init;
 #[cfg(test)]
 mod crypt_live;
+#[cfg(test)]
+mod upgrade_tests;
 
 use crate::error::AppResult;
 use rusqlite::Connection;

@@ -30,6 +30,10 @@ export interface GapEvidence {
   citedBy: number;
   role: "mendukung" | "hampir menjawab" | "konteks";
   quote: string | null;
+  /** Page of the quote in the attached PDF; null when it comes from the abstract. */
+  page: number | null;
+  /** The authors' own suggestion in the attached PDF, when no quote names the gap's terms. */
+  authorNote?: { text: string; page: number | null } | null;
 }
 
 export type Verdict = "open" | "new" | "answered";

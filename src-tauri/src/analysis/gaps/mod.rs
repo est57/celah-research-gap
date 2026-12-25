@@ -55,12 +55,13 @@ pub fn compute(conn: &Connection) -> AppResult<GapList> {
     let cited: HashMap<i64, i64> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<_, _>>()?;
     let ctx = Ctx::new(net, current_year(conn)?, cited);
 
+    let pdf = crate::db::pdf_quotes::all(conn)?;
     let mut drafts: Vec<Draft> = Vec::new();
     if !ctx.net.labels.is_empty() {
         drafts.extend(pairs::detect(&ctx));
         drafts.extend(themes::detect(&ctx));
         drafts.extend(structural::detect(&ctx));
-        drafts.extend(explicit::detect(conn, &ctx)?);
+        drafts.extend(explicit::detect(conn, &ctx, &pdf)?);
     }
     drafts.extend(fronts::detect(conn, &ctx)?);
     drafts.extend(ideas::detect(conn)?);
@@ -76,8 +77,8 @@ pub fn compute(conn: &Connection) -> AppResult<GapList> {
         }
     }
 
-    let refs: Vec<_> = drafts.iter().map(|d| d.evidence.clone()).collect();
-    let resolved = evidence::resolve_all(conn, &refs)?;
+    let refs: Vec<_> = drafts.iter().map(|d| (d.terms.clone(), d.evidence.clone())).collect();
+    let resolved = evidence::resolve_all(conn, &refs, &pdf)?;
     let reviews = reviews::all(conn)?;
     let mut checks = checks::all(conn)?;
     let mut gaps: Vec<Gap> = drafts

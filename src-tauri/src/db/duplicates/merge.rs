@@ -63,6 +63,9 @@ pub fn merge(conn: &mut Connection, keep: i64, drop: i64) -> AppResult<()> {
          SELECT ?1, name_key, name, country, scopus_afid FROM paper_affiliations WHERE paper_id = ?2",
         params![keep, drop],
     )?;
+    crate::db::matrix::move_edits(&tx, keep, drop)?;
+    crate::db::pdf_quotes::move_to(&tx, keep, drop)?;
+    crate::dual::move_to(&tx, keep, drop)?;
     tx.execute("UPDATE paper_aliases SET paper_id = ?1 WHERE paper_id = ?2", params![keep, drop])?;
     tx.execute("INSERT OR IGNORE INTO paper_aliases (ext_id, doi, paper_id) VALUES (?1, ?2, ?3)", params![ext_id, doi, keep])?;
 

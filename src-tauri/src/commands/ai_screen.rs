@@ -28,6 +28,13 @@ pub fn screening_criteria(state: State<'_, AppState>) -> AppResult<(String, i64)
     Ok((ai_screening::criteria(&conn)?, ai_screening::remaining(&conn)?))
 }
 
+/// Saves the criteria without asking the AI, e.g. to send them to a second researcher.
+#[tauri::command(async)]
+pub fn save_screening_criteria(state: State<'_, AppState>, criteria: String) -> AppResult<(String, i64)> {
+    let conn = state.db.lock().map_err(|_| AppError::Internal)?;
+    Ok((ai_screening::set_criteria(&conn, &criteria)?, ai_screening::remaining(&conn)?))
+}
+
 fn schema() -> Value {
     json!({
         "type": "object", "additionalProperties": false, "required": ["items"],
@@ -50,6 +57,7 @@ pub async fn ai_screen_suggest(state: State<'_, AppState>, criteria: String) -> 
 }
 
 pub async fn suggest(state: &AppState, key: &crate::ai::Ai, criteria: &str) -> AppResult<AiRun> {
+    let opening = state.opening();
     let (criteria, todo) = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
         let c = ai_screening::set_criteria(&conn, criteria)?;
@@ -81,7 +89,7 @@ pub async fn suggest(state: &AppState, key: &crate::ai::Ai, criteria: &str) -> A
             Some((it["id"].as_i64()?, it["decision"].as_str()?.to_string(), it["reason"].as_str()?.chars().take(MAX_REASON).collect()))
         }).collect();
         let asked: Vec<i64> = chunk.iter().map(|c| c.0).collect();
-        let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
+        let mut conn = state.db_of(opening)?;
         suggested += ai_screening::save(&mut conn, key.provider.chat_model(), &asked, &items)?;
     }
     let conn = state.db.lock().map_err(|_| AppError::Internal)?;

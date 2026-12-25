@@ -2,10 +2,11 @@
 //! honestly in a thesis or paper: suggestions made and followed, cells and drafts written,
 //! agent steps approved, and the blind agreement check.
 
+use super::ai_models::{self, ModelsByUse};
 use super::agreement;
 use crate::analysis::kappa::Agreement;
 use crate::error::AppResult;
-use rusqlite::{Connection, OptionalExtension};
+use rusqlite::Connection;
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -19,7 +20,10 @@ pub struct AiUsage {
     pub decided: i64,
     pub followed: i64,
     pub matrix_ai_cells: i64,
+    /// Part of `matrix_ai_cells`: filled from the full text, each with a quote and page.
+    pub matrix_pdf_cells: i64,
     pub matrix_user_cells: i64,
+    pub pdf_reads: i64,
     pub vectors: i64,
     pub drafts: i64,
     pub deep_checks: i64,
@@ -30,8 +34,11 @@ pub struct AiUsage {
     pub agent_declined: i64,
     pub agreement: Option<Agreement>,
     pub agreement_unsure: i64,
-    /// Chat, embedding and agent model: the ones stored with the results where there are any.
-    pub models: [String; 3],
+    /// Models per kind of result, and all of them once, as stored with the results.
+    pub models: ModelsByUse,
+    pub used_models: Vec<String>,
+    /// Some results were made before Celah stored the model name.
+    pub models_unrecorded: bool,
     pub first_use: Option<String>,
     pub last_use: Option<String>,
 }
@@ -40,25 +47,15 @@ fn n(conn: &Connection, sql: &str) -> AppResult<i64> {
     Ok(conn.query_row(sql, [], |r| r.get(0))?)
 }
 
-/// The model used most for stored suggestions and vectors, else the current provider's.
-fn models(conn: &Connection) -> AppResult<[String; 3]> {
-    let p = crate::ai::current();
-    let most = |sql: &str, fallback: &str| -> AppResult<String> {
-        let m: Option<String> = conn.query_row(sql, [], |r| r.get(0)).optional()?;
-        Ok(m.unwrap_or_else(|| fallback.to_string()))
-    };
-    Ok([
-        most("SELECT model FROM screening_ai GROUP BY model ORDER BY COUNT(*) DESC LIMIT 1", p.chat_model())?,
-        most("SELECT model FROM paper_embeddings GROUP BY model ORDER BY COUNT(*) DESC LIMIT 1", p.embed_model())?,
-        p.agent_model().to_string(),
-    ])
-}
-
 pub fn usage(conn: &Connection) -> AppResult<AiUsage> {
     let a = agreement::state(conn)?;
+    let models = ai_models::by_use(conn)?;
+    let used = models.all();
     let dates: (Option<String>, Option<String>) = conn.query_row(
         "SELECT MIN(t), MAX(t) FROM (SELECT created_at t FROM screening_ai UNION ALL SELECT created_at FROM agent_steps
-         UNION ALL SELECT created_at FROM review_drafts UNION ALL SELECT created_at FROM gap_deep_checks)",
+         UNION ALL SELECT updated_at FROM paper_matrix WHERE source = 'ai' UNION ALL SELECT created_at FROM topic_conflicts
+         UNION ALL SELECT created_at FROM review_drafts UNION ALL SELECT created_at FROM gap_deep_checks
+         UNION ALL SELECT ai_read_at FROM paper_pdfs WHERE ai_read_at IS NOT NULL)",
         [],
         |r| Ok((r.get(0)?, r.get(1)?)),
     )?;
@@ -70,6 +67,8 @@ pub fn usage(conn: &Connection) -> AppResult<AiUsage> {
         decided: n(conn, "SELECT COUNT(*) FROM screening_ai a JOIN screening s ON s.paper_id = a.paper_id WHERE a.suggestion <> 'unsure'")?,
         followed: n(conn, "SELECT COUNT(*) FROM screening_ai a JOIN screening s ON s.paper_id = a.paper_id WHERE a.suggestion = s.decision")?,
         matrix_ai_cells: n(conn, "SELECT COUNT(*) FROM paper_matrix WHERE source = 'ai'")?,
+        matrix_pdf_cells: n(conn, "SELECT COUNT(*) FROM paper_matrix m JOIN pdf_ai_cells c ON c.paper_id = m.paper_id AND c.col = m.col AND c.text = m.text WHERE m.source = 'ai'")?,
+        pdf_reads: n(conn, "SELECT COUNT(*) FROM paper_pdfs WHERE ai_model IS NOT NULL")?,
         matrix_user_cells: n(conn, "SELECT COUNT(*) FROM paper_matrix WHERE source = 'user'")?,
         vectors: n(conn, "SELECT COUNT(*) FROM paper_embeddings")?,
         drafts: n(conn, "SELECT COUNT(*) FROM review_drafts")?,
@@ -81,7 +80,9 @@ pub fn usage(conn: &Connection) -> AppResult<AiUsage> {
         agent_declined: n(conn, "SELECT COUNT(*) FROM agent_steps WHERE approved = 0")?,
         agreement_unsure: a.unsure,
         agreement: a.result,
-        models: models(conn)?,
+        models,
+        used_models: used.names,
+        models_unrecorded: used.unrecorded,
         first_use: dates.0.map(|d| d.chars().take(10).collect()),
         last_use: dates.1.map(|d| d.chars().take(10).collect()),
     })

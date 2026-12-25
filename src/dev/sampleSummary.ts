@@ -16,4 +16,5 @@ export const SAMPLE_SUMMARY: Report = {
   bibtex: "@article{aria2017,\n  title = {bibliometrix: An R-tool for comprehensive science mapping analysis}\n}",
   ris: "TY  - JOUR\nTI  - bibliometrix: An R-tool for comprehensive science mapping analysis\nER  - ",
   markdown: "",
+  retracted: [],
 };

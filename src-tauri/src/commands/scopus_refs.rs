@@ -23,6 +23,7 @@ pub fn scopus_references_pending(state: State<'_, AppState>) -> AppResult<i64> {
 /// failed request stops the run; documents before it are saved.
 #[tauri::command]
 pub async fn complete_scopus_references(state: State<'_, AppState>) -> AppResult<TextRefsReport> {
+    let opening = state.opening();
     let (key, token) = tauri::async_runtime::spawn_blocking(|| Ok::<_, AppError>((secrets::get(Service::Scopus)?, secrets::get(Service::ScopusToken)?)))
         .await
         .map_err(|_| AppError::Internal)??;
@@ -44,7 +45,7 @@ pub async fn complete_scopus_references(state: State<'_, AppState>) -> AppResult
                 break;
             }
         };
-        let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
+        let mut conn = state.db_of(opening)?;
         gained += usize::from(scopus_refs::store(&mut conn, *id, &list)?);
         checked += 1;
     }

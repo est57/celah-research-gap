@@ -1,0 +1,33 @@
+// English texts for screening by two researchers.
+export const DUAL: Record<string, string> = {
+  "Skrining oleh dua peneliti": "Screening by two researchers",
+  "{done} dari {total} dokumen sudah Anda saring": "You have screened {done} of {total} documents",
+  "Anda {done}, rekan {received} dari {total} dokumen": "You {done}, colleague {received} of {total} documents",
+  "{n} dokumen dari rekan siap disaring di bawah.": "{n} documents from your colleague are ready to screen below.",
+  "{n} keputusan rekan ditambahkan.": "{n} decisions from your colleague were added.",
+  "{n} dokumen tersimpan di {file}. Kirim berkas ini kepada rekan Anda.": "{n} documents saved to {file}. Send this file to your colleague.",
+  "{n} keputusan tersimpan di {file}. Kirim berkas ini kembali kepada rekan Anda.": "{n} decisions saved to {file}. Send this file back to your colleague.",
+  "Dokumen di proyek ini berasal dari rekan Anda. Saring semuanya tanpa membahas keputusan dengan rekan, lalu simpan hasilnya dan kirimkan kembali.":
+    "The documents in this project come from your colleague. Screen them all without discussing your decisions, then save the results and send them back.",
+  "Simpan berkas skrining dan kirimkan kepada rekan Anda. Rekan membukanya di proyek kosong pada Celah miliknya, menyaring tanpa melihat keputusan Anda, lalu mengirimkan hasilnya kembali. Berkas memuat data dokumen dan kriteria yang tersimpan, tanpa keputusan Anda.":
+    "Save the screening file and send it to your colleague. They open it in an empty project in their own Celah, screen without seeing your decisions, and send the results back. The file holds the document data and the saved criteria, not your decisions.",
+  "Simpan hasil untuk rekan": "Save results for your colleague",
+  "Buka berkas dari rekan": "Open a file from your colleague",
+  "Anda: masuk": "You: include",
+  "Anda: keluar": "You: exclude",
+  "Rekan: masuk": "Colleague: include",
+  "Rekan: keluar": "Colleague: exclude",
+  "Tidak ada perbedaan keputusan.": "No differing decisions.",
+  "Semua perbedaan sudah diselesaikan ({n} dokumen). Nilai kappa tetap dihitung dari keputusan awal.": "All differences are settled ({n} documents). Kappa is still calculated from the original decisions.",
+  "{n} dari {total} perbedaan belum diselesaikan. Sebelum diselesaikan, analisis memakai keputusan Anda.": "{n} of {total} differences are not settled yet. Until then, the analyses use your decisions.",
+  "Simpan berkas lagi": "Save the file again",
+  "Mulai dari awal": "Start over",
+  "Berkas lama tidak berlaku lagi, dan hasil dari rekan beserta kappa dihapus. Keputusan skrining Anda tetap.": "The old file will no longer be valid, and your colleague's results and kappa are removed. Your screening decisions stay.",
+  "Dokumen yang dikirim": "Documents to send",
+  "Semua dokumen": "All documents",
+  "{n}% dipilih acak": "{n}% chosen at random",
+  "Simpan berkas untuk rekan": "Save the file for your colleague",
+  "Anda": "You",
+  "Rekan": "Colleague",
+  "Keputusan akhir": "Final decision",
+};

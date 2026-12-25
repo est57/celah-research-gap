@@ -2,6 +2,7 @@ import { useState } from "react";
 import { isDesktop } from "../../lib/api";
 import { cancelRestore, chooseBackup, restoreBackup, type BackupInfo } from "../../lib/apiCollection";
 import { formatInt } from "../../lib/format";
+import { forgetPdfWork } from "../../lib/pdfReset";
 import { t } from "../../i18n";
 
 interface Props {
@@ -38,6 +39,7 @@ export function RestorePanel({ current, onRestored }: Props) {
   });
   const restore = () => step(async () => {
     const r = await restoreBackup();
+    forgetPdfWork();
     setInfo(null);
     setMessage(t("Koleksi dipulihkan: {n} dokumen. Data sebelumnya disimpan otomatis sebagai {file} di folder cadangan-otomatis.",
       { n: formatInt(r.documents), file: r.safetyFile }));

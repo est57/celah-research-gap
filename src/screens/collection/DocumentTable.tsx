@@ -1,6 +1,7 @@
 import { docTypeLabel, formatInt } from "../../lib/format";
 import { PAGE_SIZES } from "../../hooks/usePapers";
 import type { PaperPage, PaperRow } from "../../lib/types";
+import { RetractionBadge } from "../../components/RetractionBadge";
 import { NumText } from "./NumText";
 import { t } from "../../i18n";
 
@@ -58,8 +59,9 @@ export function DocumentTable({ data, page, size, onSize, loading, error, onPage
               {start + i + 1}
             </label>
             <span className="cell doc-title-cell">
+              <RetractionBadge status={p.retraction} />
               <button type="button" className="doc-title" data-open={openId === p.id} title={p.title} onClick={() => onOpen(p)}>{p.title}</button>
-              {p.tags || p.hasNote ? <span className="doc-tags muted" title={p.tags ?? undefined}>{[p.hasNote ? t("catatan") : "", p.tags ?? ""].filter(Boolean).join(" · ")}</span> : null}
+              {p.tags || p.hasNote || p.hasPdf ? <span className="doc-tags muted" title={p.tags ?? undefined}>{[p.hasPdf ? "PDF" : "", p.hasNote ? t("catatan") : "", p.tags ?? ""].filter(Boolean).join(" · ")}</span> : null}
             </span>
             <span className="cell col-authors" style={{ color: "var(--ink-2)" }}>{p.authors || "-"}</span>
             <span className="num">{p.year ?? "-"}</span>

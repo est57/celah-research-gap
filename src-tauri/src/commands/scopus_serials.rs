@@ -18,6 +18,7 @@ const PAUSE_MS: u64 = 200;
 /// it are saved. `gained` counts journals Scopus knows.
 #[tauri::command]
 pub async fn complete_scopus_journals(state: State<'_, AppState>) -> AppResult<TextRefsReport> {
+    let opening = state.opening();
     let (key, token) = tauri::async_runtime::spawn_blocking(|| Ok::<_, AppError>((secrets::get(Service::Scopus)?, secrets::get(Service::ScopusToken)?)))
         .await
         .map_err(|_| AppError::Internal)??;
@@ -54,7 +55,7 @@ pub async fn complete_scopus_journals(state: State<'_, AppState>) -> AppResult<T
         if error.is_some() {
             break;
         }
-        let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
+        let mut conn = state.db_of(opening)?;
         gained += usize::from(scopus_serials::store(&mut conn, issns, serial.as_ref())?);
         checked += 1;
     }

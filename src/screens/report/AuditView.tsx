@@ -33,11 +33,12 @@ export function AuditView() {
   const rows: [string, string][] = u ? [
     [t("Saran skrining AI"), t("{n} dokumen ({i} masuk, {e} keluar, {r} ragu)", { n: formatInt(u.suggestions), i: formatInt(u.suggestInclude), e: formatInt(u.suggestExclude), r: formatInt(u.suggestUnsure) })],
     [t("Saran yang sesuai keputusan peneliti"), t("{f} dari {d}", { f: formatInt(u.followed), d: formatInt(u.decided) })],
-    [t("Sel matriks literatur"), t("{a} diisi AI, {u} diisi peneliti", { a: formatInt(u.matrixAiCells), u: formatInt(u.matrixUserCells) })],
+    [t("Sel matriks literatur"), t("{a} diisi AI dari abstrak, {p} diisi AI dari PDF, {u} diisi peneliti", { a: formatInt(u.matrixAiCells - u.matrixPdfCells), p: formatInt(u.matrixPdfCells), u: formatInt(u.matrixUserCells) })],
+    [t("Artikel yang dibaca AI dari PDF"), formatInt(u.pdfReads)],
     [t("Vektor makna"), formatInt(u.vectors)],
     [t("Draf tinjauan, uji mendalam, kontradiksi"), `${formatInt(u.drafts)} · ${formatInt(u.deepChecks)} · ${formatInt(u.conflicts)}`],
     [t("Asisten riset"), t("{r} percakapan, {s} langkah, {a} disetujui, {d} ditolak", { r: formatInt(u.agentRuns), s: formatInt(u.agentSteps), a: formatInt(u.agentApproved), d: formatInt(u.agentDeclined) })],
-    [t("Model"), u.models.join(", ")],
+    [t("Model"), [...u.usedModels, ...(u.modelsUnrecorded ? [t("sebagian hasil lama tidak mencatat nama modelnya")] : [])].join("; ") || "-"],
   ] : [];
 
   return (
@@ -59,7 +60,7 @@ export function AuditView() {
       <section className="pnl">
         <div className="ph">{t("Paket replikasi")}</div>
         <div className="ai-screen-body">
-          <p className="muted ai-screen-note">{t("Satu file .zip berisi kueri pencarian, catatan impor, koleksi, keputusan skrining beserta saran AI, sampel uji kesepakatan, dokumen yang dianalisis, kandidat celah dan review, hasil uji mendalam, matriks literatur, jejak AI, dan angka PRISMA. Lampirkan pada naskah atau bagikan kepada penelaah agar proses Anda dapat diperiksa dan diulang.")}</p>
+          <p className="muted ai-screen-note">{t("Satu file .zip berisi kueri pencarian, catatan impor, koleksi, keputusan skrining beserta saran AI, sampel uji kesepakatan, hasil skrining dua peneliti, dokumen yang dianalisis, kandidat celah dan review, hasil uji mendalam, matriks literatur, jejak AI, dan angka PRISMA. Lampirkan pada naskah atau bagikan kepada penelaah agar proses Anda dapat diperiksa dan diulang.")}</p>
           <div className="topic-draft-bar">
             <button type="button" className="btn btn-primary" disabled={!desktop} onClick={() => void save()}>{t("Simpan paket replikasi")}</button>
             {note ? <span className="muted" role="status">{note}</span> : null}

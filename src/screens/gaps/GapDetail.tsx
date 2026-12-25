@@ -7,6 +7,7 @@ import { Collaborators } from "./Collaborators";
 import { FramingSection } from "./FramingSection";
 import { kindLabel } from "./labels";
 import { OpenDocButton } from "../../components/OpenDocButton";
+import { RetractionBadge } from "../../components/RetractionBadge";
 import { useDocLinks } from "../../hooks/useDocLinks";
 import { EvidenceExport } from "./EvidenceExport";
 import { DeepCheckPanel } from "./DeepCheckPanel";
@@ -51,13 +52,18 @@ export function GapDetail({ gap, onNavigate }: Props) {
             <div className="evidence-body">
               {e.quote ? <q className="evidence-quote">{e.quote}</q> : <span className="evidence-title">{e.title}</span>}
               <span className="muted evidence-src">
+                {e.page ? `${t("hlm. PDF {n}", { n: e.page })} · ` : ""}
                 {e.quote ? `${e.title} · ` : ""}
                 {e.authors || "-"} · {e.year ?? "-"}
                 {e.source ? ` · ${e.source}` : ""} · {t("{n} sitasi", { n: formatInt(e.citedBy) })}
               </span>
+              {e.authorNote ? (
+                <span className="muted evidence-note">{t("Saran penulis (hlm. PDF {n}):", { n: e.authorNote.page ?? "-" })} <q>{e.authorNote.text}</q></span>
+              ) : null}
             </div>
             <span className="evidence-side">
               <span className="role-pill" data-role={e.role}>{t(e.role)}</span>
+              <RetractionBadge status={links.get(e.paperId)?.retraction} />
               <OpenDocButton links={links.get(e.paperId)} />
             </span>
           </div>

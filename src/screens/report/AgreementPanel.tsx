@@ -1,27 +1,12 @@
 import { useEffect, useState } from "react";
+import { AgreementResult } from "../../components/AgreementResult";
 import { isDesktop } from "../../lib/api";
-import { agreementDecide, agreementStart, agreementState, type Agreement, type AgreementState } from "../../lib/apiAudit";
-import { formatDecimal, formatInt } from "../../lib/format";
-import { t, tk } from "../../i18n";
+import { agreementDecide, agreementStart, agreementState, type AgreementState } from "../../lib/apiAudit";
+import { formatInt } from "../../lib/format";
+import { t } from "../../i18n";
 
 const sample = import.meta.env.DEV ? () => import("../../dev/sampleAudit").then((m) => m.SAMPLE_AGREEMENT) : null;
-const STRENGTH = { poor: tk("buruk"), slight: tk("sangat lemah"), fair: tk("cukup"), moderate: tk("sedang"), substantial: tk("kuat"), "almost perfect": tk("hampir sempurna") } as const;
 const SIZES = [30, 50, 100];
-
-function Result({ a }: { a: Agreement }) {
-  return (
-    <div className="agree-result">
-      <p><strong>{t("Cohen's kappa {k}", { k: formatDecimal(a.kappa, 2) })}</strong> · {t("kategori {s}", { s: t(STRENGTH[a.strength]) })} · {t("kesepakatan {p}% dari {n} dokumen", { p: formatDecimal(a.observed * 100, 0), n: formatInt(a.n) })}</p>
-      <table className="agree-table">
-        <thead><tr><th /><th>{t("Peneliti: masuk")}</th><th>{t("Peneliti: keluar")}</th></tr></thead>
-        <tbody>
-          <tr><th>{t("AI: masuk")}</th><td>{a.table[0][0]}</td><td>{a.table[0][1]}</td></tr>
-          <tr><th>{t("AI: keluar")}</th><td>{a.table[1][0]}</td><td>{a.table[1][1]}</td></tr>
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 /** Blind re-screening of a random sample, compared with the AI suggestions. */
 export function AgreementPanel({ onChange }: { onChange: () => void }) {
@@ -62,7 +47,7 @@ export function AgreementPanel({ onChange }: { onChange: () => void }) {
             </div>
           </article>
         ) : null}
-        {s?.result ? <Result a={s.result} /> : null}
+        {s?.result ? <AgreementResult a={s.result} rows={[t("AI: masuk"), t("AI: keluar")]} cols={[t("Peneliti: masuk"), t("Peneliti: keluar")]} /> : null}
         {s && s.unsure > 0 ? <p className="muted deep-note">{t("{n} dokumen yang dinilai AI sebagai ragu tidak dihitung dalam kappa.", { n: formatInt(s.unsure) })}</p> : null}
         {error ? <p className="refs-error" role="alert">{error}</p> : null}
       </div>

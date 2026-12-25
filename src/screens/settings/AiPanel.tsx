@@ -29,7 +29,7 @@ export function AiPanel() {
       <section className="settings-card" aria-labelledby="ai-provider-title">
         <div className="ph" id="ai-provider-title">{t("Penyedia AI")}</div>
         <div className="settings-body">
-          <p className="muted">{t("Pilih layanan yang digunakan untuk saran skrining, topik semantik, pemeriksaan mendalam, draf tinjauan, dan asisten riset. Judul dan abstrak hanya dikirim ke penyedia yang dipilih saat Anda menjalankan fitur AI. Vektor makna disimpan per model, sehingga perlu dibuat ulang setelah penyedia diganti.")}</p>
+          <p className="muted">{t("Pilih layanan yang digunakan untuk saran skrining, topik semantik, pemeriksaan mendalam, draf tinjauan, dan asisten riset. Judul dan abstrak hanya dikirim ke penyedia yang dipilih saat Anda menjalankan fitur AI, dan teks PDF hanya setelah Anda menyetujuinya. Vektor makna disimpan per model, sehingga perlu dibuat ulang setelah penyedia diganti.")}</p>
           <div className="opt-seg" role="group" aria-label={t("Penyedia AI")}>
             {OPTIONS.map(([v, label]) => (
               <button key={v} type="button" aria-pressed={provider === v} disabled={!isDesktop()} onClick={() => void pick(v)}>{label}</button>

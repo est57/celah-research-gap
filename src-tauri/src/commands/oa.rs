@@ -32,6 +32,7 @@ pub fn open_access_status(state: State<'_, AppState>) -> AppResult<OaStatus> {
 /// Looks up open-access copies for documents with a DOI, holding the lock only to read and save.
 #[tauri::command]
 pub async fn find_open_access(state: State<'_, AppState>) -> AppResult<OaReport> {
+    let opening = state.opening();
     let email = secrets::get(Service::Unpaywall)?
         .ok_or_else(|| AppError::Invalid(tr!("isi email untuk Unpaywall di Pengaturan > Sumber data", "enter an email for Unpaywall in Settings > Data sources").into()))?;
     let todo = {
@@ -51,7 +52,7 @@ pub async fn find_open_access(state: State<'_, AppState>) -> AppResult<OaReport>
             }
         };
         found += usize::from(link.url.is_some() || link.pdf_url.is_some());
-        let conn = state.db.lock().map_err(|_| AppError::Internal)?;
+        let conn = state.db_of(opening)?;
         oa::store(&conn, *id, &link)?;
         checked += 1;
     }

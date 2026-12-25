@@ -22,13 +22,17 @@ pub mod meta;
 pub mod notes;
 pub mod oa;
 pub mod own_theme;
+pub mod pdf;
+pub mod pdf_ai;
 pub mod import;
 pub mod project_files;
 pub mod projects;
 pub mod report;
+pub mod retractions;
 pub mod replication;
 pub mod restore;
 pub mod review_draft;
+pub mod dual;
 pub mod screening;
 pub mod scopus_refs;
 pub mod scopus_serials;
@@ -59,7 +63,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         search::search_sources,
         audit::ai_audit, audit::agreement_state, audit::agreement_start, audit::agreement_decide, replication::export_replication,
         agent::agent_start, agent::agent_decide, agent::agent_current, agent::agent_reset,
-        ai_screen::screening_criteria, ai_screen::ai_screen_suggest, matrix_ai::matrix_ai_pending, matrix_ai::ai_fill_matrix,
+        ai_screen::screening_criteria, ai_screen::save_screening_criteria, ai_screen::ai_screen_suggest, matrix_ai::matrix_ai_pending, matrix_ai::ai_fill_matrix,
         semantic::embeddings_pending, semantic::embed_documents, semantic::semantic_topics, semantic::name_semantic_topics,
         review_draft::topic_review_draft, review_draft::list_review_drafts, review_draft::delete_review_draft, chapter::export_chapter,
         deep_check::deep_check_gap, deep_check::get_deep_check, conflicts::topic_conflicts, conflicts::find_conflicts,
@@ -99,10 +103,13 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         export::backup_database, export::save_image,
         restore::choose_backup, restore::cancel_restore, restore::restore_backup,
         import::import_file,
+        dual::dual_state, dual::dual_send, dual::dual_return, dual::dual_open, dual::dual_resolve,
         screening::screening_page, screening::set_screening, screening::prisma_flow,
         oa::open_access_status, oa::find_open_access, oa::document_links, oa::open_document,
         watch::save_watch, watch::list_watches, watch::delete_watch, watch::watch_hits, watch::run_watch, watch::set_watch_auto,
         settings::api_key_status, settings::set_api_key, settings::clear_api_key, settings::app_info, settings::ai_provider, settings::set_ai_provider,
+        pdf::document_pdf, pdf::attach_pdf_text, pdf::match_pdf_text, pdf::remove_pdf, pdf_ai::pdf_ai_preview, pdf_ai::read_pdf_ai,
+        retractions::retraction_status, retractions::check_retractions, retractions::open_retraction_notice,
         update::check_update, update::install_update,
         crate::lang::set_language
     ]

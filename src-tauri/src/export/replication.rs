@@ -21,10 +21,12 @@ collection.csv / .ris the whole collection with every stored field\n\
 analysed_ids.csv      documents used by the analyses (after filter and screening)\n\
 screening.csv         researcher decisions with reasons, next to the AI suggestion when there was one\n\
 agreement_check.csv   blind re-screening sample used for Cohen's kappa\n\
+dual_screening.csv    independent decisions of two researchers and the final decision\n\
 prisma.json           PRISMA 2020 flow counts\n\
 gaps.json             gap candidates with scores, evidence, reviews and verification\n\
 deep_checks.json      text evidence and feasibility checks of gaps\n\
-literature_matrix.csv aim, method, data, result, limitation per document, with who wrote each cell\n\
+literature_matrix.csv aim, method, data, result, limitation per document, with who wrote each cell and the AI model\n\
+pdf_ai_readings.csv   what AI read in attached PDFs, with the quote and page it rests on\n\
 ai_usage.json / methods_ai.txt  how AI was used and a methods paragraph about it\n\
 agent_steps.csv       every step of the research assistant and whether it was approved\n\
 keyword_synonyms.csv  keyword merges applied before analysis\n\
@@ -37,11 +39,15 @@ fn matrix_csv(conn: &Connection) -> AppResult<Vec<u8>> {
         let mut w = csv::Writer::from_writer(&mut out);
         let cols = ["aim", "method", "data", "result", "limitation"];
         let mut head = vec!["document_id".to_string(), "title".into()];
-        for c in cols { head.push(c.into()); head.push(format!("{c}_written_by")); }
+        for c in cols { head.push(c.into()); head.push(format!("{c}_written_by")); head.push(format!("{c}_ai_model")); }
         w.write_record(&head).map_err(|_| AppError::Internal)?;
         for r in matrix::page(conn, "", 0, 0)?.rows {
             let mut rec = vec![r.paper_id.to_string(), super::csv_out::safe_cell(&r.title)];
-            for (cell, origin) in r.cells.iter().zip(r.origin) { rec.push(super::csv_out::safe_cell(cell)); rec.push(origin.into()); }
+            for ((cell, origin), model) in r.cells.iter().zip(r.origin).zip(r.models) {
+                rec.push(super::csv_out::safe_cell(cell));
+                rec.push(origin.into());
+                rec.push(if matches!(origin, "ai" | "pdf") { model.unwrap_or_else(|| "not recorded".into()) } else { String::new() });
+            }
             w.write_record(&rec).map_err(|_| AppError::Internal)?;
         }
         w.flush().map_err(|_| AppError::Internal)?;
@@ -54,12 +60,12 @@ pub fn build(conn: &Connection, analysis: &Connection, project: &str) -> AppResu
     let usage = ai_usage::usage(conn)?;
     let version = env!("CARGO_PKG_VERSION");
     let list = gaps::compute(analysis)?;
-    let checks: Vec<Value> = list.gaps.iter().filter_map(|g| deep_checks::get(conn, &g.key).ok().flatten().map(|d| json!({ "gap_key": g.key, "title": g.title, "check": d }))).collect();
+    let checks: Vec<Value> = list.gaps.iter().filter_map(|g| deep_checks::get(conn, &g.key).ok().flatten().map(|d| json!({ "gap_key": g.key, "title": g.title, "ai_model": deep_checks::model(conn, &g.key).ok().flatten(), "check": d }))).collect();
     let exported: String = conn.query_row("SELECT datetime('now')", [], |r| r.get(0))?;
     let manifest = json!({
         "app": "Celah", "version": version, "schema_version": crate::db::SCHEMA_VERSION, "exported_at_utc": exported,
         "project": project, "analysis_filter": filter::load(conn)?, "keyword_field": list.field,
-        "ai_models": usage.models, "agreement": usage.agreement, "documents_analysed": list.documents,
+        "ai_models": usage.used_models, "ai_models_incomplete": usage.models_unrecorded, "agreement": usage.agreement, "dual_agreement": crate::dual::state::agreement(conn)?, "documents_analysed": list.documents,
     });
     let (ris, _, _) = super::build(conn, "ris")?;
     let (collection, _) = super::csv_out::write(conn)?;

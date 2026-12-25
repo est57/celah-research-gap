@@ -1,5 +1,6 @@
 // Calls for open-access copies (Unpaywall) and opening documents in the browser.
 import { call } from "./api";
+import type { Retraction } from "./apiRetractions";
 
 export interface OaStatus {
   withDoi: number;
@@ -19,6 +20,7 @@ export interface DocLinks {
   open: boolean;
   pdf: boolean;
   doi: boolean;
+  retraction: Retraction | null;
 }
 
 export function openAccessStatus(): Promise<OaStatus> {

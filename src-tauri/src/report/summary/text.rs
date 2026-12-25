@@ -4,7 +4,7 @@ use super::countries;
 use super::facts::Facts;
 use crate::report::text::Lang;
 
-fn dec(lang: Lang, v: f64, digits: usize) -> String {
+pub(super) fn dec(lang: Lang, v: f64, digits: usize) -> String {
     let s = format!("{v:.digits$}");
     if lang == Lang::Id { s.replace('.', ",") } else { s }
 }

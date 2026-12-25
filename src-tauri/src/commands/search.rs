@@ -1,6 +1,7 @@
 use crate::db::{insert, papers::NewPaper, search_log};
 use crate::error::{AppError, AppResult};
 use crate::search::{SearchQuery, Source};
+use crate::state::Opening;
 use crate::{arxiv, crossref, europepmc, openalex, pubmed, scopus, secrets, semantic_scholar, validate, AppState};
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -34,6 +35,7 @@ const RICHNESS: [Source; 7] = [Source::Scopus, Source::Openalex, Source::Pubmed,
 /// a time from the richest, so duplicates across sources merge into one document.
 #[tauri::command]
 pub async fn search_sources(state: State<'_, AppState>, input: SearchInput) -> AppResult<Vec<SourceReport>> {
+    let opening = state.opening();
     let mut sources = validate::sources(&input.sources)?;
     let (year_from, year_to) = validate::year_range(input.year_from, input.year_to)?;
     let query = SearchQuery {
@@ -54,7 +56,7 @@ pub async fn search_sources(state: State<'_, AppState>, input: SearchInput) -> A
     let mut reports = Vec::with_capacity(running.len());
     for (source, task) in running {
         let result = match task.await {
-            Ok(Ok(items)) => store(state.inner(), source, &items).map(|(inserted, duplicates, _)| (items.len(), inserted, duplicates)),
+            Ok(Ok(items)) => store(state.inner(), opening, source, &items).map(|(inserted, duplicates, _)| (items.len(), inserted, duplicates)),
             Ok(Err(e)) => Err(e),
             Err(_) => Err(AppError::Internal),
         };
@@ -63,17 +65,17 @@ pub async fn search_sources(state: State<'_, AppState>, input: SearchInput) -> A
             Err(err) => SourceReport { source: source.label(), fetched: 0, inserted: 0, duplicates: 0, error: Some(err.to_string()) },
         });
     }
-    log(state.inner(), &query, &chosen, serde_json::to_string(&reports).unwrap_or_default());
+    log(state.inner(), opening, &query, &chosen, serde_json::to_string(&reports).unwrap_or_default());
     Ok(reports)
 }
 
 /// Records the search for replication; a failure here never fails the search itself.
-pub fn log(state: &AppState, q: &SearchQuery, sources: &[Source], results: String) {
+pub fn log(state: &AppState, opening: Opening, q: &SearchQuery, sources: &[Source], results: String) {
     let entry = search_log::LoggedSearch {
         query: q.text.clone(), sources: sources.iter().map(|s| s.label()).collect::<Vec<_>>().join(", "),
         year_from: q.year_from, year_to: q.year_to, doc_type: q.doc_type.map(str::to_string), max_results: q.max_results, results, at: String::new(),
     };
-    if let Ok(conn) = state.db.lock() {
+    if let Ok(conn) = state.db_of(opening) {
         let _ = search_log::record(&conn, &entry);
     }
 }
@@ -105,8 +107,8 @@ async fn fetch(client: &reqwest::Client, source: Source, q: &SearchQuery, key: O
 }
 
 /// Saves fetched records. Returns (inserted, duplicates, ids of the new documents).
-fn store(state: &AppState, source: Source, items: &[NewPaper]) -> AppResult<(usize, usize, Vec<i64>)> {
-    let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
+fn store(state: &AppState, opening: Opening, source: Source, items: &[NewPaper]) -> AppResult<(usize, usize, Vec<i64>)> {
+    let mut conn = state.db_of(opening)?;
     // Ids only grow and the lock is held, so the new documents are those above the old maximum.
     let before: i64 = conn.query_row("SELECT COALESCE(MAX(id), 0) FROM papers", [], |r| r.get(0))?;
     let (inserted, duplicates) = insert::insert_many(&mut conn, items, source.label())?;
@@ -116,9 +118,9 @@ fn store(state: &AppState, source: Source, items: &[NewPaper]) -> AppResult<(usi
 }
 
 /// Searches one source and saves the results. Returns (fetched, inserted, duplicates, ids of the new documents).
-pub async fn run_source(state: &AppState, source: Source, q: &SearchQuery) -> AppResult<(usize, usize, usize, Vec<i64>)> {
+pub async fn run_source(state: &AppState, opening: Opening, source: Source, q: &SearchQuery) -> AppResult<(usize, usize, usize, Vec<i64>)> {
     let (key, token) = keys(source).await?;
     let items = fetch(&state.http, source, q, key.as_deref(), token.as_deref()).await?;
-    let (inserted, duplicates, ids) = store(state, source, &items)?;
+    let (inserted, duplicates, ids) = store(state, opening, source, &items)?;
     Ok((items.len(), inserted, duplicates, ids))
 }

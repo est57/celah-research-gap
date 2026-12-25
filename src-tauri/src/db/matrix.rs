@@ -21,8 +21,21 @@ pub struct MatrixRow {
     pub authors: String,
     pub source: Option<String>,
     pub cells: [String; 5],
-    /// Per cell: "user" (written by the researcher), "ai" (filled by AI) or "draft" (from the abstract).
+    /// Per cell: "user" (written by the researcher), "pdf" or "ai" (filled by AI from the PDF
+    /// or the abstract) or "draft" (a sentence of the abstract).
     pub origin: [&'static str; 5],
+    /// For "pdf" cells: the sentence they rest on.
+    pub sources: [Option<CellSource>; 5],
+    /// The model behind an AI cell, for the replication package; None when not recorded.
+    #[serde(skip)]
+    pub models: [Option<String>; 5],
+}
+
+#[derive(Serialize)]
+pub struct CellSource {
+    /// Page in the PDF file, from 1.
+    pub page: i64,
+    pub quote: String,
 }
 
 #[derive(Serialize)]
@@ -43,19 +56,30 @@ pub fn page(conn: &Connection, query: &str, offset: i64, limit: i64) -> AppResul
     let base: Vec<BaseRow> = stmt
         .query_map(params![pattern, limit, offset.max(0)], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?)))?
         .collect::<Result<_, _>>()?;
-    let mut saved = conn.prepare_cached("SELECT col, text, source FROM paper_matrix WHERE paper_id = ?1")?;
+    let mut saved = conn.prepare_cached(
+        "SELECT m.col, m.text, m.source, c.page, c.quote, m.model FROM paper_matrix m
+         LEFT JOIN pdf_ai_cells c ON c.paper_id = m.paper_id AND c.col = m.col AND c.text = m.text AND m.source = 'ai'
+         WHERE m.paper_id = ?1",
+    )?;
     let mut rows = Vec::with_capacity(base.len());
     for (paper_id, title, year, authors, source, abs) in base {
         let mut cells = extract(&abs);
         let mut origin = ["draft"; 5];
-        for item in saved.query_map(params![paper_id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)))? {
-            let (col, text, from) = item?;
+        let mut sources = [const { None }; 5];
+        let mut models = [const { None }; 5];
+        for item in saved.query_map(params![paper_id], |r| {
+            let source = r.get::<_, Option<i64>>(3)?.zip(r.get(4)?).map(|(page, quote)| CellSource { page, quote });
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, source, r.get(5)?))
+        })? {
+            let (col, text, from, source, model) = item?;
             if let Some(i) = COLUMNS.iter().position(|c| *c == col) {
                 cells[i] = text;
-                origin[i] = if from == "ai" { "ai" } else { "user" };
+                origin[i] = if source.is_some() { "pdf" } else if from == "ai" { "ai" } else { "user" };
+                sources[i] = source;
+                models[i] = model;
             }
         }
-        rows.push(MatrixRow { paper_id, title, year, authors, source, cells, origin });
+        rows.push(MatrixRow { paper_id, title, year, authors, source, cells, origin, sources, models });
     }
     Ok(MatrixPage { total, rows })
 }
@@ -74,13 +98,24 @@ pub fn save(conn: &Connection, paper_id: i64, col: &str, text: &str) -> AppResul
     } else {
         let n = conn.execute(
             "INSERT INTO paper_matrix (paper_id, col, text) SELECT id, ?2, ?3 FROM papers WHERE id = ?1
-             ON CONFLICT (paper_id, col) DO UPDATE SET text = excluded.text, source = 'user', updated_at = datetime('now')",
+             ON CONFLICT (paper_id, col) DO UPDATE SET text = excluded.text, source = 'user', model = NULL, updated_at = datetime('now')",
             params![paper_id, col, text],
         )?;
         if n == 0 {
             return Err(AppError::Invalid(crate::tr!("dokumen tidak ditemukan", "document not found").into()));
         }
     }
+    Ok(())
+}
+
+/// Hands the cells the researcher wrote for a merged duplicate to the record kept, unless
+/// they wrote that cell there too.
+pub fn move_edits(conn: &Connection, keep: i64, drop: i64) -> AppResult<()> {
+    conn.execute(
+        "DELETE FROM paper_matrix WHERE paper_id = ?1 AND source = 'ai' AND col IN (SELECT col FROM paper_matrix WHERE paper_id = ?2 AND source = 'user')",
+        params![keep, drop],
+    )?;
+    conn.execute("UPDATE OR IGNORE paper_matrix SET paper_id = ?1 WHERE paper_id = ?2 AND source = 'user'", params![keep, drop])?;
     Ok(())
 }
 

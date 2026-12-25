@@ -43,6 +43,7 @@ pub async fn find_conflicts(state: State<'_, AppState>, k: u32, topic: u32, titl
 }
 
 pub async fn run(state: &AppState, key: &crate::ai::Ai, k: u32, topic: u32, title: &str) -> AppResult<Vec<ConflictView>> {
+    let opening = state.opening();
     if k > 20 || topic > 20 || title.trim().is_empty() || title.chars().count() > 120 {
         return Err(AppError::Invalid(crate::tr!("topik tidak dikenal", "unknown topic").into()));
     }
@@ -73,8 +74,8 @@ pub async fn run(state: &AppState, key: &crate::ai::Ai, k: u32, topic: u32, titl
     });
     let reply = openai::chat_json(&state.http, key, &system, &Value::Array(list).to_string(), "conflicts", schema, Effort::Low).await?;
     let found = parse(&reply, &docs.iter().map(|d| d.0).collect::<Vec<_>>());
-    let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
-    conflicts::replace(&mut conn, title.trim(), &found)?;
+    let mut conn = state.db_of(opening)?;
+    conflicts::replace(&mut conn, title.trim(), &found, key.provider.chat_model())?;
     Ok(view(&conn, found))
 }
 

@@ -3,6 +3,7 @@ import { usePageSize, usePapers } from "../../hooks/usePapers";
 import { t } from "../../i18n";
 import { isDesktop } from "../../lib/api";
 import { documentTags, type TagCount } from "../../lib/apiNotes";
+import { onDataChanged } from "../../lib/dataEvents";
 import { formatInt } from "../../lib/format";
 import type { CollectionStats, PaperRow } from "../../lib/types";
 import { DeleteBar } from "./DeleteBar";
@@ -13,6 +14,7 @@ import { MetadataPanel } from "./MetadataPanel";
 import { NumText } from "./NumText";
 import { OriginRemove } from "./OriginRemove";
 import { OriginSummary } from "./OriginSummary";
+import { PdfBatch } from "./PdfBatch";
 import { SearchForm } from "./SearchForm";
 
 interface Props {
@@ -40,6 +42,8 @@ export function CollectionMain({ stats, statsError, onChanged, initialQuery }: P
     if (!isDesktop()) return setTags(import.meta.env.DEV ? SAMPLE_TAGS : []);
     documentTags().then(setTags).catch(() => setTags([]));
   }, [version]);
+  // Background checks (retractions) change what the rows show.
+  useEffect(() => onDataChanged(() => setVersion((v) => v + 1)), []);
 
   const reload = () => {
     setVersion((v) => v + 1);
@@ -73,6 +77,7 @@ export function CollectionMain({ stats, statsError, onChanged, initialQuery }: P
           </div>
           <SearchForm onImported={reload} />
           <FileImport onImported={reload} />
+          <PdfBatch />
           <OriginSummary origins={stats.origins} total={stats.total} />
           <OriginRemove origins={stats.origins} onDeleted={deleted} />
         </div>

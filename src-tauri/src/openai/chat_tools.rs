@@ -25,7 +25,7 @@ pub async fn turn(client: &reqwest::Client, ai: &Ai, instructions: &str, input: 
         "tool_choice": "auto",
     });
     let res = client.post(p.chat_url()).header("Authorization", super::auth(&ai.key)?).timeout(Duration::from_secs(240)).json(&body).send().await?;
-    http::check(&res, p.label())?;
+    super::check(&res, ai, p.agent_model())?;
     let reply: Value = serde_json::from_slice(&http::body_limited(res, MAX_REPLY, p.label()).await?).map_err(|_| super::bad_reply(ai))?;
     let message = reply.pointer("/choices/0/message").ok_or_else(|| super::bad_reply(ai))?;
     Ok(items(message))

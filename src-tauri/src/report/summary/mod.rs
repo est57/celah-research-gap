@@ -2,6 +2,7 @@
 //! figures, with in-text citations of the most cited documents and of the methods used.
 
 mod countries;
+mod dual;
 mod facts;
 mod text;
 #[cfg(test)]
@@ -40,6 +41,8 @@ pub struct Summary {
     pub bibtex: String,
     pub ris: String,
     pub markdown: String,
+    /// Titles of cited documents that were retracted, so the window can warn.
+    pub retracted: Vec<String>,
 }
 
 fn method_works() -> [Work; 2] {
@@ -90,8 +93,9 @@ pub fn build(conn: &Connection, p: &SummaryParams) -> AppResult<Summary> {
         Lang::Id => (["Data dan metode", "Kinerja publikasi", "Dokumen berpengaruh dan akar sejarah"], "Metode dan hasil bibliometrik", "Daftar pustaka"),
         Lang::En => (["Data and methods", "Publication performance", "Influential documents and historical roots"], "Bibliometric methods and results", "References"),
     };
+    let method = text::method(lang, &f, &tools) + &dual::gather(conn)?.map(|d| dual::sentence(lang, &d)).unwrap_or_default();
     let mut sections = vec![
-        ReportParagraph { key: "method".into(), heading: heads[0].into(), text: text::method(lang, &f, &tools), framing: None },
+        ReportParagraph { key: "method".into(), heading: heads[0].into(), text: method, framing: None },
         ReportParagraph { key: "performance".into(), heading: heads[1].into(), text: text::performance(lang, &f), framing: None },
     ];
     if let Some(t) = text::influence(lang, &f, &top, &rpys) {
@@ -112,5 +116,6 @@ pub fn build(conn: &Connection, p: &SummaryParams) -> AppResult<Summary> {
         bibtex: bibtex::bibtex(&owned),
         ris: bibtex::ris(&owned),
         markdown,
+        retracted: crate::db::retractions::retracted_titles(conn, &cites.order)?,
     })
 }

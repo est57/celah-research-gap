@@ -26,6 +26,7 @@ pub struct VerifyReport {
 /// Verifies the given gaps, or every accepted gap when `keys` is empty.
 #[tauri::command]
 pub async fn verify_gaps(state: State<'_, AppState>, keys: Vec<String>) -> AppResult<Vec<VerifyReport>> {
+    let opening = state.opening();
     if keys.len() > MAX_TARGETS || keys.iter().any(|k| k.len() > 300) {
         return Err(AppError::Invalid(crate::tr!("daftar celah terlalu panjang", "gap list is too long").into()));
     }
@@ -61,7 +62,7 @@ pub async fn verify_gaps(state: State<'_, AppState>, keys: Vec<String>) -> AppRe
         let search = SearchQuery { text: query.clone(), year_from: year - RECENT_YEARS, year_to: year, doc_type: None, max_results: PER_GAP };
         let report = match openalex::search(&state.http, &search, api_key.as_deref()).await {
             Ok(found) => {
-                let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
+                let mut conn = state.db_of(opening)?;
                 let papers = verify::candidates(&conn, &found, terms)?;
                 checks::save(&mut conn, key, &query, &papers)?;
                 let matching = papers.iter().filter(|p| p.matches).count();

@@ -1,0 +1,7 @@
+/* Screening by two researchers: the two decisions side by side on a differing document. */
+.dual-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dual-list summary { cursor: pointer; color: var(--ink-2); }
+.dual-list details p { margin-top: 6px; }
+.dual-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dual-side { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 800px) { .dual-sides { grid-template-columns: 1fr; } }

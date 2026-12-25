@@ -26,7 +26,8 @@ export const AUDIT: Record<string, string> = {
   "Saran yang sesuai keputusan peneliti": "Suggestions matching the researcher's decision",
   "{f} dari {d}": "{f} of {d}",
   "Sel matriks literatur": "Literature matrix cells",
-  "{a} diisi AI, {u} diisi peneliti": "{a} by AI, {u} by the researcher",
+  "{a} diisi AI dari abstrak, {p} diisi AI dari PDF, {u} diisi peneliti": "{a} by AI from abstracts, {p} by AI from PDFs, {u} by the researcher",
+  "Artikel yang dibaca AI dari PDF": "Articles read by AI from PDFs",
   "Vektor makna": "Meaning vectors",
   "Draf tinjauan, uji mendalam, kontradiksi": "Review drafts, deep checks, conflicts",
   "{r} percakapan, {s} langkah, {a} disetujui, {d} ditolak": "{r} conversations, {s} steps, {a} approved, {d} declined",
@@ -36,9 +37,10 @@ export const AUDIT: Record<string, string> = {
   "Belum ada fitur AI yang digunakan pada proyek ini.": "No AI feature has been used in this project yet.",
   "Paragraf disusun dari data yang tercatat, bukan oleh AI.": "The paragraph is built from the recorded data, not by AI.",
   "Paket replikasi": "Replication package",
-  "Satu file .zip berisi kueri pencarian, catatan impor, koleksi, keputusan skrining beserta saran AI, sampel uji kesepakatan, dokumen yang dianalisis, kandidat celah dan review, hasil uji mendalam, matriks literatur, jejak AI, dan angka PRISMA. Lampirkan pada naskah atau bagikan kepada penelaah agar proses Anda dapat diperiksa dan diulang.":
-    "One .zip file with the search queries, import log, collection, screening decisions with AI suggestions, the agreement sample, analysed documents, gap candidates and reviews, deep checks, the literature matrix, the AI trail and the PRISMA counts. Attach it to the manuscript or share it with reviewers so your process can be checked and repeated.",
+  "Satu file .zip berisi kueri pencarian, catatan impor, koleksi, keputusan skrining beserta saran AI, sampel uji kesepakatan, hasil skrining dua peneliti, dokumen yang dianalisis, kandidat celah dan review, hasil uji mendalam, matriks literatur, jejak AI, dan angka PRISMA. Lampirkan pada naskah atau bagikan kepada penelaah agar proses Anda dapat diperiksa dan diulang.":
+    "One .zip file with the search queries, import log, collection, screening decisions with AI suggestions, the agreement sample, the screening by two researchers, analysed documents, gap candidates and reviews, deep checks, the literature matrix, the AI trail and the PRISMA counts. Attach it to the manuscript or share it with reviewers so your process can be checked and repeated.",
   "Simpan paket replikasi": "Save replication package",
   "Kata kunci berikut muncul di lebih dari separuh dokumen sehingga diperlakukan sebagai topik utama koleksi, bukan sebagai bagian dari celah: {list}. Celah kombinasi akan lebih beragam bila koleksi disusun dengan pencarian yang mencakup beberapa subtopik.":
     "These keywords appear in more than half of the documents, so they are treated as the collection's main topic rather than part of a gap: {list}. Combination gaps become more varied when the collection is built from a search that covers several subtopics.",
+  "sebagian hasil lama tidak mencatat nama modelnya": "some older results have no model name recorded",
 };

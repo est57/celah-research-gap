@@ -29,7 +29,7 @@ pub(crate) fn auth(key: &str) -> AppResult<reqwest::header::HeaderValue> {
     http::secret_header(&format!("Bearer {key}"))
 }
 
-/// How long the model reasons first: "minimal" for sorting and extracting, "low" for writing.
+/// How long the model reasons first: the least possible for sorting and extracting, "low" for writing.
 #[derive(Clone, Copy)]
 pub enum Effort {
     Minimal,
@@ -42,7 +42,7 @@ pub async fn chat_json(client: &reqwest::Client, ai: &Ai, system: &str, user: &s
     let p = ai.provider;
     let mut body = json!({
         "model": p.chat_model(),
-        "reasoning_effort": match effort { Effort::Minimal => "minimal", Effort::Low => "low" },
+        "reasoning_effort": match effort { Effort::Minimal => p.least_effort(), Effort::Low => "low" },
     });
     if p.strict_json() {
         body["messages"] = json!([{ "role": "system", "content": system }, { "role": "user", "content": user }]);
@@ -55,7 +55,7 @@ pub async fn chat_json(client: &reqwest::Client, ai: &Ai, system: &str, user: &s
     }
     for _ in 0..2 {
         let res = client.post(p.chat_url()).header("Authorization", auth(&ai.key)?).timeout(Duration::from_secs(180)).json(&body).send().await?;
-        http::check(&res, p.label())?;
+        check(&res, ai, p.chat_model())?;
         let reply: Value = serde_json::from_slice(&http::body_limited(res, MAX_REPLY, p.label()).await?).map_err(|_| bad_reply(ai))?;
         let content = reply.pointer("/choices/0/message/content").and_then(Value::as_str).unwrap_or("");
         if let Ok(v @ Value::Object(_)) = serde_json::from_str::<Value>(strip_fence(content)) {
@@ -94,13 +94,25 @@ pub async fn embed(client: &reqwest::Client, ai: &Ai, inputs: &[String]) -> AppR
     let texts: Vec<String> = inputs.iter().map(|t| t.chars().take(EMBED_CHARS).collect()).collect();
     let body = json!({ "model": p.embed_model(), "input": texts });
     let res = client.post(p.embed_url()?).header("Authorization", auth(&ai.key)?).timeout(Duration::from_secs(90)).json(&body).send().await?;
-    http::check(&res, p.label())?;
+    check(&res, ai, p.embed_model())?;
     let mut reply: EmbedReply = serde_json::from_slice(&http::body_limited(res, MAX_REPLY * 4, p.label()).await?).map_err(|_| bad_reply(ai))?;
     reply.data.sort_by_key(|d| d.index);
     if reply.data.len() != inputs.len() {
         return Err(bad_reply(ai));
     }
     Ok(reply.data.into_iter().map(|d| d.embedding).collect())
+}
+
+/// Providers retire models and then answer 404; that calls for a newer Celah, not a retry.
+pub(crate) fn check(res: &reqwest::Response, ai: &Ai, model: &str) -> AppResult<()> {
+    if res.status() != reqwest::StatusCode::NOT_FOUND {
+        return http::check(res, ai.provider.label());
+    }
+    let l = ai.provider.label();
+    Err(AppError::Http(crate::tr!(
+        format!("model {model} tidak tersedia untuk kunci API {l} Anda; perbarui Celah atau pilih penyedia AI lain di Pengaturan"),
+        format!("the model {model} is not available to your {l} API key; update Celah or choose another AI provider in Settings")
+    )))
 }
 
 pub(crate) fn bad_reply(ai: &Ai) -> AppError {

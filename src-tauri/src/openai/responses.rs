@@ -23,7 +23,7 @@ pub async fn respond(client: &reqwest::Client, ai: &Ai, instructions: &str, inpu
         "store": false,
     });
     let res = client.post(URL).header("Authorization", super::auth(&ai.key)?).timeout(Duration::from_secs(240)).json(&body).send().await?;
-    http::check(&res, "OpenAI")?;
+    super::check(&res, ai, ai.provider.agent_model())?;
     let reply: Value = serde_json::from_slice(&http::body_limited(res, MAX_REPLY, "OpenAI").await?).map_err(|_| super::bad_reply(ai))?;
     Ok(reply["output"].as_array().cloned().unwrap_or_default())
 }

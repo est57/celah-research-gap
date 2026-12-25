@@ -15,16 +15,16 @@ pub struct Conflict {
 }
 
 /// Replaces the conflicts stored for a topic title.
-pub fn replace(conn: &mut Connection, topic: &str, items: &[Conflict]) -> AppResult<()> {
+pub fn replace(conn: &mut Connection, topic: &str, items: &[Conflict], model: &str) -> AppResult<()> {
     let tx = conn.transaction()?;
     tx.execute("DELETE FROM topic_conflicts WHERE topic_title = ?1", params![topic])?;
     {
         let mut put = tx.prepare_cached(
-            "INSERT INTO topic_conflicts (topic_title, paper_a, paper_b, about, claim_a, claim_b)
-             SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM papers WHERE id = ?2) AND EXISTS (SELECT 1 FROM papers WHERE id = ?3)",
+            "INSERT INTO topic_conflicts (topic_title, paper_a, paper_b, about, claim_a, claim_b, model)
+             SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE EXISTS (SELECT 1 FROM papers WHERE id = ?2) AND EXISTS (SELECT 1 FROM papers WHERE id = ?3)",
         )?;
         for c in items {
-            put.execute(params![topic, c.paper_a, c.paper_b, c.about, c.claim_a, c.claim_b])?;
+            put.execute(params![topic, c.paper_a, c.paper_b, c.about, c.claim_a, c.claim_b, model])?;
         }
     }
     tx.commit()?;

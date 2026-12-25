@@ -4,9 +4,11 @@ mod arxiv;
 mod commands;
 mod crossref;
 mod db;
+mod dual;
 mod error;
 mod europepmc;
 mod export;
+mod fulltext;
 mod geo;
 mod http;
 mod import;
@@ -44,6 +46,7 @@ mod live_corpus;
 #[cfg(all(test, celah_live))]
 mod live_check_db;
 mod ai;
+mod ai_cost;
 mod openai;
 mod openalex;
 mod projects;
@@ -53,6 +56,7 @@ mod scopus;
 mod search;
 mod secrets;
 mod startup;
+mod state;
 mod semantic_scholar;
 mod text;
 mod unpaywall;
@@ -60,21 +64,7 @@ mod validate;
 mod verify;
 mod watch_auto;
 
-use std::sync::Mutex;
-
-pub struct AppState {
-    /// Read-write connection to the whole collection: imports, reviews, merges, settings.
-    pub db: Mutex<rusqlite::Connection>,
-    /// Read-only connection that sees only the filtered collection; used by every analysis.
-    pub analysis: Mutex<db::analysis_conn::AnalysisDb>,
-    /// Location of the open project's database, so a restore never reads from it.
-    pub db_path: Mutex<std::path::PathBuf>,
-    /// App data folder holding the projects and their registry.
-    pub data_dir: std::path::PathBuf,
-    /// Backup chosen in the first restore step, waiting for the user's confirmation.
-    pub pending_restore: Mutex<Option<std::path::PathBuf>>,
-    pub http: reqwest::Client,
-}
+pub use state::AppState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {

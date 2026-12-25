@@ -47,6 +47,18 @@ fn drafts_methods_and_results_with_citations() {
 }
 
 #[test]
+fn names_the_agreement_of_two_researchers() {
+    let mut conn = open_memory();
+    insert_many(&mut conn, &(0..4).map(|i| paper(i, 2020, 1, "PLOS ONE", "ID")).collect::<Vec<_>>(), "Scopus").unwrap();
+    crate::dual::first::start(&mut conn, 100).unwrap();
+    conn.execute_batch("UPDATE dual_docs SET first = 'include', second = 'include'; UPDATE dual_docs SET second = 'exclude' WHERE ref = 1; UPDATE dual_docs SET first = 'exclude', second = 'exclude' WHERE ref = 2;").unwrap();
+    let method = |conn: &rusqlite::Connection, lang: &str| build(conn, &params("apa", lang)).unwrap().paragraphs[0].text.clone();
+    assert!(method(&conn, "id").ends_with("kesepakatan 75,0% dan Cohen's kappa 0,50 (kategori sedang menurut Landis dan Koch)."), "{}", method(&conn, "id"));
+    conn.execute_batch("UPDATE dual_docs SET resolved_at = datetime('now') WHERE ref = 1").unwrap();
+    assert!(method(&conn, "en").ends_with("Differing decisions on 1 document were reviewed one by one to reach a final decision."));
+}
+
+#[test]
 fn rejects_bad_params_and_empty_collections() {
     let conn = open_memory();
     assert!(build(&conn, &params("apa", "id")).is_err(), "empty collection");

@@ -58,7 +58,7 @@ export function MatrixView({ version }: { version: number }) {
                     </td>
                     {MATRIX_COLUMNS.map((c, i) => (
                       <td key={c}>
-                        <MatrixCell text={r.cells[i]} origin={r.origin[i]} label={`${t(MATRIX_LABEL[c])}: ${r.title}`}
+                        <MatrixCell text={r.cells[i]} origin={r.origin[i]} source={r.sources[i]} label={`${t(MATRIX_LABEL[c])}: ${r.title}`}
                           onSave={(text) => save(r.paperId, c, text)} />
                       </td>
                     ))}
@@ -80,7 +80,7 @@ export function MatrixView({ version }: { version: number }) {
         <button type="button" className="btn" disabled={!isDesktop()} onClick={() => void download()}>{t("Ekspor CSV")}</button>
       </div>
       <MatrixAi onDone={reload} />
-      <p className="muted matrix-intro">{t("Sel bercetak tebal diisi oleh Anda, sel bergaris biru diisi AI, dan sel berwarna pudar merupakan draf otomatis dari abstrak. Klik sel untuk mengubahnya. Isian Anda tidak akan ditimpa oleh AI, dan sel yang dikosongkan kembali ke draf.")}</p>
+      <p className="muted matrix-intro">{t("Sel bercetak tebal diisi oleh Anda, sel bergaris biru diisi AI dari abstrak atau PDF, dan sel berwarna pudar merupakan draf otomatis dari abstrak. Klik sel untuk mengubahnya. Isian Anda tidak akan ditimpa oleh AI, dan sel yang dikosongkan kembali ke draf.")}</p>
       {sample ? <div className="notice">{t("Pratinjau browser: angka di halaman ini adalah data contoh.")}</div> : null}
       {status ? <p className="muted" role="status">{status}</p> : null}
       {content}

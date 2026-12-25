@@ -1,0 +1,22 @@
+// PDFs attached to documents and the quotes read from them.
+export const PDF: Record<string, string> = {
+  "PDF ini dilindungi kata sandi dan tidak dapat dibaca.": "This PDF is password-protected and cannot be read.",
+  "PDF ini tidak dapat dibaca; berkasnya mungkin rusak.": "This PDF cannot be read; the file may be damaged.",
+  "Ukuran PDF maksimal 80 MB.": "A PDF can be at most 80 MB.",
+  "PDF maksimal {n} halaman.": "A PDF can have at most {n} pages.",
+  "Membaca PDF...": "Reading the PDF...",
+  "Membaca halaman {n} dari {total}...": "Reading page {n} of {total}...",
+  "Pratinjau browser: {n} halaman terbaca, tetapi tidak disimpan.": "Browser preview: {n} pages read, but not saved.",
+  "PDF artikel": "Article PDF",
+  "Ganti PDF": "Replace PDF",
+  "Lampirkan PDF": "Attach PDF",
+  "Lepas": "Detach",
+  "{file}, {n} halaman": "{file}, {n} pages",
+  "Judul dokumen ini tidak ditemukan di halaman awal PDF. Pastikan berkasnya benar.": "This document's title was not found on the first pages of the PDF. Check that it is the right file.",
+  "Saran penelitian": "Suggested research",
+  "Keterbatasan": "Limitation",
+  "hlm. PDF {n}": "PDF p. {n}",
+  "Saran penulis (hlm. PDF {n}):": "Authors' suggestion (PDF p. {n}):",
+  "Tidak ditemukan kalimat tentang keterbatasan atau saran penelitian lanjutan.": "No sentences on limitations or further research were found.",
+  "Celah mencari kalimat keterbatasan dan saran penelitian lanjutan beserta halamannya. PDF dibaca di komputer ini dan hanya kutipannya yang disimpan. Teksnya tidak dikirim ke mana pun, kecuali bila Anda memakai Baca dengan AI.": "Celah looks for sentences on limitations and further research, with their page. The PDF is read on this computer and only the quotes are kept. Its text is not sent anywhere unless you use Read with AI.",
+};

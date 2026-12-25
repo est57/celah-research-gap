@@ -69,6 +69,13 @@ fn restores_a_backup_and_rejects_other_files() {
     let mode: String = live.query_row("PRAGMA journal_mode", [], |r| r.get(0)).unwrap();
     assert_eq!(mode, "wal");
 
+    // A log beside the backup would be read as part of it.
+    let wal = dir.join("cadangan.sqlite-wal");
+    std::fs::write(&wal, b"x").unwrap();
+    assert!(restore::inspect(&saved).is_err());
+    std::fs::remove_file(&wal).unwrap();
+    assert!(restore::inspect(&saved).is_ok());
+
     let text = dir.join("bukan.sqlite");
     std::fs::write(&text, b"not a database").unwrap();
     assert!(restore::inspect(&text).is_err());

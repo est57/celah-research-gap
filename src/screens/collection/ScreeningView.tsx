@@ -6,6 +6,7 @@ import { REASON_LABEL, type Reason, type ScreenStatus } from "../../lib/screenin
 import { NumText } from "./NumText";
 import { ScreenCard } from "./ScreenCard";
 import { AiScreenPanel } from "./AiScreenPanel";
+import { DualPanel } from "./DualPanel";
 import { ScreenSelectBar } from "./ScreenSelectBar";
 import { useDocLinks } from "../../hooks/useDocLinks";
 
@@ -47,7 +48,8 @@ export function ScreeningView({ onChanged }: { onChanged: () => void }) {
           <span className="scr-progress" aria-hidden="true"><span style={{ width: formatPct(total - c.unscreened, total).replace(",", ".") }} /></span>
         </div>
       </section>
-      <AiScreenPanel onDone={reload} />
+      <DualPanel empty={total === 0} version={`${c.unscreened}:${c.included}:${c.excluded}`} onChanged={() => { reload(); onChanged(); }} />
+      <AiScreenPanel key={total === 0 ? "empty" : "filled"} onDone={reload} />
       <div className="scr-toolbar">
         <div className="opt-seg scr-status" role="group" aria-label={t("Status skrining")}>
           {STATUSES.map((s) => (

@@ -19,6 +19,7 @@ pub fn metadata_pending(state: State<'_, AppState>) -> AppResult<i64> {
 /// the database lock only while reading the list and saving each batch.
 #[tauri::command]
 pub async fn complete_metadata(state: State<'_, AppState>) -> AppResult<EnrichReport> {
+    let opening = state.opening();
     let todo = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
         meta_fill::pending(&conn, PER_RUN)?
@@ -40,7 +41,7 @@ pub async fn complete_metadata(state: State<'_, AppState>) -> AppResult<EnrichRe
                 break;
             }
         };
-        let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
+        let mut conn = state.db_of(opening)?;
         gained += meta_fill::save(&mut conn, &chunk.iter().cloned().collect(), &found)?;
         checked += dois.len();
     }

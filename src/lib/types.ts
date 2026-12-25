@@ -1,3 +1,4 @@
+import type { Retraction } from "./apiRetractions";
 export type DocType = "article" | "review" | "preprint" | "book-chapter" | "proceedings";
 export type SourceId = "openalex" | "semantic_scholar" | "crossref" | "pubmed" | "europe_pmc" | "arxiv" | "scopus";
 export type ServiceId = "openalex" | "semantic_scholar" | "ncbi" | "unpaywall" | "scopus" | "scopus_token" | "openai" | "gemini" | "deepseek";
@@ -40,6 +41,10 @@ export interface PaperRow {
   /** The researcher's tags, "a; b", and whether a note is written. */
   tags: string | null;
   hasNote: boolean;
+  /** Set when the document was retracted or its publisher raised a concern. */
+  retraction: Retraction | null;
+  /** A PDF was attached and read. */
+  hasPdf: boolean;
 }
 
 export interface PaperPage {

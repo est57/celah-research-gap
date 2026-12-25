@@ -34,4 +34,7 @@ pub struct Run {
     /// Provider the conversation runs on; its items cannot move to another provider.
     #[serde(skip)]
     pub provider: Option<crate::ai::Provider>,
+    /// Project the conversation is about; its steps never touch another one.
+    #[serde(skip)]
+    pub opening: Option<crate::state::Opening>,
 }

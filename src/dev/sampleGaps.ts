@@ -2,7 +2,8 @@
 // Imported lazily behind import.meta.env.DEV, so they are left out of production builds. Made-up data.
 import type { Gap, GapEvidence, GapKind } from "../lib/gapTypes";
 
-const ev = (paperId: number, title: string, year: number, role: GapEvidence["role"], quote: string | null = null): GapEvidence => ({
+const ev = (paperId: number, title: string, year: number, role: GapEvidence["role"], quote: string | null = null, page: number | null = null): GapEvidence => ({
+  page,
   paperId, title, year, role, quote, source: "Contoh Jurnal", authors: "Rahman M; Chen L; +3", citedBy: 20 - paperId,
 });
 
@@ -46,7 +47,7 @@ export const SAMPLE_GAPS = {
   gaps: [
     gap("matrix:transformer:cough-sound", "matrix", "transformer dan cough sound jarang diteliti bersama", 0.86,
       "\"transformer\" muncul di 74 dokumen dan \"cough sound\" di 41 dokumen, tetapi keduanya hanya muncul bersama di 2 dokumen, padahal diperkirakan sekitar 6,6.",
-      [ev(1, "Audio spectrogram transformer for TB cough screening", 2025, "hampir menjawab"), ev(2, "Cough audio classification for pulmonary TB triage", 2024, "konteks"), ev(3, "Deep learning for TB screening on chest radiographs", 2023, "konteks")], "conceptual"),
+      [ev(1, "Audio spectrogram transformer for TB cough screening", 2025, "hampir menjawab", "Contoh: future work should test the transformer on cough sound recorded in primary care.", 7), { ...ev(2, "Cough audio classification for pulmonary TB triage", 2024, "konteks"), authorNote: { text: "Contoh: further studies should include patients from rural clinics.", page: 11 } }, ev(3, "Deep learning for TB screening on chest radiographs", 2023, "konteks")], "conceptual"),
     gap("niche:drug-resistant-tuberculosis", "niche", "Tema drug-resistant tuberculosis berkembang sendiri, terpisah dari tema utama", 0.77,
       "Tema drug-resistant tuberculosis (35 dokumen) adalah tema niche: rapat di dalam kelompoknya tetapi jarang terhubung dengan tema lain.",
       [ev(4, "Deep learning on genomic sequences for drug-resistant TB", 2025, "mendukung"), ev(5, "Subtype triage of drug-resistant TB on CT", 2024, "mendukung")], "conceptual"),

@@ -48,6 +48,19 @@ fn builds_apa_report_in_indonesian() {
 }
 
 #[test]
+fn quotes_an_attached_pdf_with_its_page() {
+    let mut conn = setup();
+    let ids: Vec<i64> = conn.prepare("SELECT id FROM papers").unwrap().query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
+    for id in ids {
+        let q = crate::fulltext::Quote { page: 4, kind: "gap", text: "Future work: deep learning, chest x-ray, cnn, cough sound, audio and triage.".into() };
+        crate::db::pdf_quotes::save(&mut conn, id, "a.pdf", 8, true, &[q]).unwrap();
+    }
+    let text = build(&conn, &params("apa", "id")).unwrap().paragraphs[0].text.clone();
+    assert_eq!(text.matches("(halaman 4 pada berkas PDF)").count(), 1, "{text}");
+    assert!(build(&conn, &params("ieee", "en")).unwrap().paragraphs[0].text.contains("(page 4 of the PDF file)"));
+}
+
+#[test]
 fn builds_numbered_ieee_report_in_english() {
     let conn = setup();
     let r = build(&conn, &params("ieee", "en")).unwrap();

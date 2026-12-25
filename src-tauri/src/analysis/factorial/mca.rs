@@ -28,7 +28,7 @@ pub fn compute(freq: &[i64], pairs: &HashMap<(usize, usize), i64>, n: i64) -> Op
     let co = |a: usize, b: usize| if a == b { freq[a] } else { *pairs.get(&(a.min(b), a.max(b))).unwrap_or(&0) };
     // Category 2a = keyword a present, 2a + 1 = absent.
     let burt = |i: usize, j: usize| -> f64 {
-        let (a, pa, b, pb) = (i / 2, i % 2 == 0, j / 2, j % 2 == 0);
+        let (a, pa, b, pb) = (i / 2, i.is_multiple_of(2), j / 2, j.is_multiple_of(2));
         let (fa, fb, c) = (freq[a], freq[b], co(a, b));
         let v = match (a == b, pa, pb) {
             (true, true, true) => fa,

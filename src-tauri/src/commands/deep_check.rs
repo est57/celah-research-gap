@@ -54,6 +54,7 @@ fn gather(state: &AppState, gap_key: &str) -> AppResult<(String, Vec<String>, Ve
 }
 
 pub async fn run(state: &AppState, key: &crate::ai::Ai, gap_key: &str) -> AppResult<DeepCheck> {
+    let opening = state.opening();
     let (statement, terms, mut passages, year) = gather(state, gap_key)?;
     let query = verify::query_text(&terms);
     let (oa_key, s2_key) = tauri::async_runtime::spawn_blocking(|| (secrets::get(Service::Openalex), secrets::get(Service::SemanticScholar)))
@@ -62,7 +63,7 @@ pub async fn run(state: &AppState, key: &crate::ai::Ai, gap_key: &str) -> AppRes
     let search = SearchQuery { text: query.clone(), year_from: year - 1, year_to: year, doc_type: None, max_results: 50 };
     let found = openalex::search(&state.http, &search, oa_key.ok().flatten().as_deref()).await.unwrap_or_default();
     let recent: Vec<_> = {
-        let conn = state.db.lock().map_err(|_| AppError::Internal)?;
+        let conn = state.db_of(opening)?;
         found.into_iter().filter(|p| verify::matches_all(&p.title, p.abstract_text.as_deref(), &terms) && !verify::in_collection(&conn, p).unwrap_or(false)).collect()
     };
     let recent_matching = recent.len();
@@ -126,7 +127,7 @@ pub async fn run(state: &AppState, key: &crate::ai::Ai, gap_key: &str) -> AppRes
         verdict, summary: clip(reply["summary"].as_str().unwrap_or(""), 600), evidence, feasibility: score, parts, methods,
         datasets: sets.into_iter().map(|d| d.0).collect(), public_datasets, recent_matching, fulltext_used,
     };
-    let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-    deep_checks::save(&conn, gap_key, &result)?;
+    let conn = state.db_of(opening)?;
+    deep_checks::save(&conn, gap_key, &result, key.provider.chat_model())?;
     Ok(result)
 }

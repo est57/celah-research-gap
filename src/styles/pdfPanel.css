@@ -1,0 +1,66 @@
+/* PDF of a document in the detail panel: attach button and the quotes found, with pages. */
+
+.pdf-panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-faint);
+  border-bottom: 1px solid var(--line-faint);
+  line-height: 1.5;
+}
+
+.pdf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pdf-head strong {
+  margin-right: auto;
+}
+
+.pdf-head .btn {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.pdf-file {
+  overflow-wrap: anywhere;
+}
+
+.pdf-quotes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--line-faint);
+  border-radius: 4px;
+}
+
+.pdf-quotes:not(.pdf-answers) li {
+  padding: 6px 8px;
+}
+
+.pdf-quotes li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+/* AI answers are few and must be read next to their quotes: no scrolling box inside the panel. */
+.pdf-answers {
+  max-height: none;
+  overflow-y: visible;
+  border: 0;
+}
+
+.pdf-loose {
+  color: var(--warn-ink);
+}

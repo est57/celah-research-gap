@@ -23,20 +23,20 @@ pub fn waiting(conn: &Connection, limit: i64) -> AppResult<Vec<(i64, String, Str
 
 /// Stores cells (in COLUMNS order) for documents of `asked`; every asked document is
 /// marked checked so it is not sent again. Returns the documents that got cells.
-pub fn save(conn: &mut Connection, asked: &[i64], items: &[(i64, [String; 5])]) -> AppResult<usize> {
+pub fn save(conn: &mut Connection, asked: &[i64], items: &[(i64, [String; 5])], model: &str) -> AppResult<usize> {
     let tx = conn.transaction()?;
     let mut filled = 0;
     {
         let mut put = tx.prepare_cached(
-            "INSERT INTO paper_matrix (paper_id, col, text, source) SELECT id, ?2, ?3, 'ai' FROM papers WHERE id = ?1
-             ON CONFLICT (paper_id, col) DO UPDATE SET text = excluded.text, updated_at = datetime('now') WHERE paper_matrix.source = 'ai'",
+            "INSERT INTO paper_matrix (paper_id, col, text, source, model) SELECT id, ?2, ?3, 'ai', ?4 FROM papers WHERE id = ?1
+             ON CONFLICT (paper_id, col) DO UPDATE SET text = excluded.text, model = excluded.model, updated_at = datetime('now') WHERE paper_matrix.source = 'ai'",
         )?;
         for (id, cells) in items.iter().filter(|(id, _)| asked.contains(id)) {
             let mut any = false;
             for (col, text) in COLUMNS.iter().zip(cells) {
                 let text: String = text.trim().chars().filter(|c| !c.is_control()).take(CELL).collect();
                 if !text.is_empty() {
-                    any |= put.execute(params![id, col, text])? > 0;
+                    any |= put.execute(params![id, col, text, model])? > 0;
                 }
             }
             filled += usize::from(any);
@@ -63,7 +63,7 @@ mod tests {
         let id = waiting(&conn, 10).unwrap()[0].0;
         matrix::save(&conn, id, "method", "my own method note").unwrap();
         let cells = ["Screen TB".to_string(), "CNN".into(), "300 coughs".into(), "AUC 0.9".into(), String::new()];
-        assert_eq!(save(&mut conn, &[id], &[(id, cells), (999, Default::default())]).unwrap(), 1);
+        assert_eq!(save(&mut conn, &[id], &[(id, cells), (999, Default::default())], "m").unwrap(), 1);
         let row = &matrix::page(&conn, "", 0, 50).unwrap().rows[0];
         assert_eq!((row.cells[0].as_str(), row.origin[0]), ("Screen TB", "ai"));
         assert_eq!((row.cells[1].as_str(), row.origin[1]), ("my own method note", "user"));

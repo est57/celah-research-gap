@@ -12,7 +12,7 @@ pub use run::{Pending, Run, Step};
 use crate::db::agent_log;
 use crate::error::{AppError, AppResult};
 use crate::openai::{chat_tools::turn, responses::text_of};
-use crate::AppState;
+use crate::{state::{other_project, Opening}, AppState};
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter};
 
@@ -55,12 +55,19 @@ async fn call(state: &AppState, key: &crate::ai::Ai, name: &str, args: &Value) -
     }
 }
 
+/// The project of this conversation, as long as it is still the open one.
+fn project(state: &AppState, run: &mut Run) -> AppResult<Opening> {
+    let now = state.opening();
+    if *run.opening.get_or_insert(now) == now { Ok(now) } else { Err(other_project()) }
+}
+
 /// Runs one tool and records its output in the conversation, the steps and the log.
 /// One function call from the model: tool name, parsed arguments, call id.
 struct ToolCall<'a>(&'a str, &'a Value, &'a str);
 
 async fn perform(app: Option<&AppHandle>, state: &AppState, key: &crate::ai::Ai, run: &mut Run, tc: ToolCall<'_>, approved: Option<bool>) -> AppResult<()> {
     let ToolCall(name, args, call_id) = tc;
+    let opening = project(state, run)?;
     let label = tools::label(name).to_string();
     run.steps.push(Step { tool: name.into(), label: label.clone(), status: "running".into(), summary: String::new() });
     emit(app, run);
@@ -71,14 +78,15 @@ async fn perform(app: Option<&AppHandle>, state: &AppState, key: &crate::ai::Ai,
     let output: String = output.chars().take(MAX_TOOL_OUTPUT).collect();
     if let Some(step) = run.steps.last_mut() { (step.status, step.summary) = (status.into(), summary.clone()); }
     run.input.push(json!({ "type": "function_call_output", "call_id": call_id, "output": output }));
-    let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-    agent_log::record(&conn, &run.id, name, &args.to_string(), &summary, approved)
+    let conn = state.db_of(opening)?;
+    agent_log::record(&conn, &run.id, name, &args.to_string(), &summary, approved, key.provider.agent_model())
 }
 
 /// Continues the conversation until an answer, an approval request, or the turn limit.
 pub async fn drive(app: Option<&AppHandle>, state: &AppState, key: &crate::ai::Ai, run: &mut Run) -> AppResult<()> {
     let tools = tools::schemas();
     for _ in 0..MAX_TURNS {
+        project(state, run)?;
         let output = turn(&state.http, key, &instructions(), &run.input, &tools).await?;
         run.input.extend(output.iter().cloned());
         let calls: Vec<&Value> = output.iter().filter(|o| o["type"] == "function_call").collect();
@@ -115,14 +123,15 @@ fn drop_unanswered(input: &mut Vec<Value>, keep: &str) {
 
 /// Applies the user's decision on the pending step, then continues.
 pub async fn decide(app: Option<&AppHandle>, state: &AppState, key: &crate::ai::Ai, run: &mut Run, approve: bool) -> AppResult<()> {
+    let opening = project(state, run)?;
     let p = run.pending.take().ok_or_else(|| AppError::Invalid(crate::tr!("tidak ada langkah yang menunggu persetujuan", "no step is waiting for approval").into()))?;
     if approve {
         perform(app, state, key, run, ToolCall(&p.tool, &p.arguments, &p.call_id), Some(true)).await?;
     } else {
         run.steps.push(Step { tool: p.tool.clone(), label: p.label, status: "declined".into(), summary: crate::tr!("ditolak oleh pengguna", "declined by the user").into() });
         run.input.push(json!({ "type": "function_call_output", "call_id": p.call_id, "output": "{\"error\":\"The user declined this action. Continue without it.\"}" }));
-        let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-        agent_log::record(&conn, &run.id, &p.tool, &p.arguments.to_string(), "declined", Some(false))?;
+        let conn = state.db_of(opening)?;
+        agent_log::record(&conn, &run.id, &p.tool, &p.arguments.to_string(), "declined", Some(false), key.provider.agent_model())?;
     }
     drive(app, state, key, run).await
 }

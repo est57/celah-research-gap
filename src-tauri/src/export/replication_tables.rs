@@ -7,7 +7,7 @@ use rusqlite::types::ValueRef;
 use rusqlite::Connection;
 
 /// (file name, header, SQL). The SQL is fixed text; nothing comes from the caller.
-pub const TABLES: [(&str, &[&str], &str); 7] = [
+pub const TABLES: [(&str, &[&str], &str); 9] = [
     ("searches.csv", &["query", "sources", "year_from", "year_to", "doc_type", "max_results", "results", "searched_at_utc"],
         "SELECT query, sources, year_from, year_to, doc_type, max_results, results, at FROM search_log ORDER BY id"),
     ("imports.csv", &["origin", "records_read", "new_documents", "duplicates", "imported_at_utc"],
@@ -20,10 +20,16 @@ pub const TABLES: [(&str, &[&str], &str); 7] = [
          FROM papers p LEFT JOIN screening s ON s.paper_id = p.id LEFT JOIN screening_ai a ON a.paper_id = p.id ORDER BY p.id"),
     ("agreement_check.csv", &["document_id", "ai_suggestion", "researcher_blind_decision", "decided_at_utc"],
         "SELECT paper_id, ai, COALESCE(human, ''), COALESCE(decided_at, '') FROM agreement_samples ORDER BY rowid"),
+    ("dual_screening.csv", &["document_id", "researcher_1", "researcher_2", "researcher_2_reason", "researcher_2_note", "difference_settled_at_utc", "final_decision"],
+        "SELECT d.paper_id, COALESCE(d.first, ''), d.second, d.second_reason, d.second_note, COALESCE(d.resolved_at, ''), COALESCE(s.decision, '')
+         FROM dual_docs d LEFT JOIN screening s ON s.paper_id = d.paper_id WHERE d.second IS NOT NULL ORDER BY d.paper_id"),
+    ("pdf_ai_readings.csv", &["document_id", "column", "text", "pdf_page", "quote_from_pdf", "model", "read_at_utc"],
+        "SELECT c.paper_id, c.col, c.text, c.page, c.quote, COALESCE(p.ai_model, ''), COALESCE(p.ai_read_at, '')
+         FROM pdf_ai_cells c LEFT JOIN paper_pdfs p ON p.paper_id = c.paper_id ORDER BY c.paper_id, c.col"),
     ("keyword_synonyms.csv", &["merged_keyword", "counted_as"],
         "SELECT from_label, to_label FROM keyword_synonyms ORDER BY to_label, from_label"),
-    ("agent_steps.csv", &["run_id", "tool", "arguments", "outcome", "approved", "at_utc"],
-        "SELECT run_id, tool, arguments, outcome, CASE approved WHEN 1 THEN 'yes' WHEN 0 THEN 'no' ELSE '' END, created_at FROM agent_steps ORDER BY id"),
+    ("agent_steps.csv", &["run_id", "tool", "arguments", "outcome", "approved", "at_utc", "ai_model"],
+        "SELECT run_id, tool, arguments, outcome, CASE approved WHEN 1 THEN 'yes' WHEN 0 THEN 'no' ELSE '' END, created_at, COALESCE(model, 'not recorded') FROM agent_steps ORDER BY id"),
 ];
 
 /// One query as CSV bytes with a UTF-8 byte order mark for Excel.

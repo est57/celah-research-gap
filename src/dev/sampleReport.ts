@@ -33,4 +33,5 @@ export const SAMPLE_REPORT: Report = {
   bibtex: "@article{rahman2025audio,\n  author = {Rahman, M. and Chen, L. and Putri, A. and Lee, J. and Silva, R.},\n  title = {{Audio spectrogram transformer for TB cough screening}},\n  journal = {Contoh Jurnal},\n  year = {2025},\n  doi = {10.0000/contoh.1},\n}\n",
   ris: "TY  - JOUR\nAU  - Rahman, M.\nAU  - Chen, L.\nTI  - Audio spectrogram transformer for TB cough screening\nT2  - Contoh Jurnal\nPY  - 2025\nDO  - 10.0000/contoh.1\nER  - \n",
   markdown: "# Celah penelitian\n",
+  retracted: ["Cough audio classification for pulmonary TB triage"],
 };

@@ -1,9 +1,8 @@
 //! Reference lists of stored documents, looked up in Crossref by DOI.
 
 use super::convert::reference_text;
-use super::{model, SERVICE, WORKS_URL};
+use super::{gate, model, WORKS_URL};
 use crate::error::{AppError, AppResult};
-use crate::http;
 use crate::import::limits::MAX_REFS;
 use crate::openalex::refs::filter_safe_doi;
 use crate::text::normalize_doi;
@@ -19,13 +18,10 @@ pub async fn by_doi(client: &reqwest::Client, dois: &[String]) -> AppResult<Vec<
     }
     let filter = dois.iter().map(|d| format!("doi:{d}")).collect::<Vec<_>>().join(",");
     let rows = dois.len().to_string();
-    let res = client
+    let req = client
         .get(WORKS_URL)
-        .query(&[("filter", filter.as_str()), ("select", "DOI,reference"), ("rows", rows.as_str())])
-        .send()
-        .await?;
-    http::check(&res, SERVICE)?;
-    let page: model::Page = res.json().await?;
+        .query(&[("filter", filter.as_str()), ("select", "DOI,reference"), ("rows", rows.as_str())]);
+    let page: model::Page = gate::send(req).await?.json().await?;
     Ok(page
         .message
         .items

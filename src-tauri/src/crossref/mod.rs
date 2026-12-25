@@ -1,10 +1,11 @@
 pub(crate) mod convert;
+mod gate;
 mod model;
 pub mod refs;
+pub mod retractions;
 
 use crate::db::papers::NewPaper;
 use crate::error::AppResult;
-use crate::http;
 use crate::search::SearchQuery;
 
 pub(crate) const SERVICE: &str = "Crossref";
@@ -12,8 +13,6 @@ pub(crate) const WORKS_URL: &str = "https://api.crossref.org/works";
 const PER_PAGE: u32 = 100;
 const SELECT: &str = "DOI,ISSN,title,author,container-title,issued,type,is-referenced-by-count,abstract,\
 references-count,reference";
-/// Crossref's public pool is shared; keep paging gentle.
-const PAGE_PAUSE_MS: u64 = 250;
 
 fn type_filter(doc_type: &str) -> Option<&'static str> {
     match doc_type {
@@ -41,12 +40,9 @@ pub async fn search(client: &reqwest::Client, q: &SearchQuery) -> AppResult<Vec<
     let mut out = Vec::new();
     let mut offset = 0;
     while offset < q.max_results {
-        if offset > 0 {
-            http::pause(PAGE_PAUSE_MS).await;
-        }
         let rows = PER_PAGE.min(q.max_results - offset);
         let (rows_s, offset_s) = (rows.to_string(), offset.to_string());
-        let res = client
+        let req = client
             .get(WORKS_URL)
             .query(&[
                 ("query", q.text.as_str()),
@@ -54,11 +50,8 @@ pub async fn search(client: &reqwest::Client, q: &SearchQuery) -> AppResult<Vec<
                 ("select", SELECT),
                 ("rows", rows_s.as_str()),
                 ("offset", offset_s.as_str()),
-            ])
-            .send()
-            .await?;
-        http::check(&res, SERVICE)?;
-        let page: model::Page = res.json().await?;
+            ]);
+        let page: model::Page = gate::send(req).await?.json().await?;
         let items = page.message.items.unwrap_or_default();
         let count = items.len() as u32;
         out.extend(items.into_iter().filter_map(convert::to_paper));

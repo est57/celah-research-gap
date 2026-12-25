@@ -42,7 +42,7 @@ pub fn load(conn: &Connection, model: &str) -> AppResult<Vec<(i64, Vec<f32>)>> {
     let mut stmt = conn.prepare("SELECT e.paper_id, e.vector FROM main.paper_embeddings e JOIN papers p ON p.id = e.paper_id WHERE e.model = ?1 ORDER BY e.paper_id")?;
     let rows = stmt.query_map(params![model], |r| {
         let blob: Vec<u8> = r.get(1)?;
-        Ok((r.get(0)?, blob.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect()))
+        Ok((r.get(0)?, blob.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect()))
     })?;
     Ok(rows.collect::<Result<_, _>>()?)
 }

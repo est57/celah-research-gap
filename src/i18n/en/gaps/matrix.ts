@@ -10,8 +10,9 @@ export const MATRIX: Record<string, string> = {
   "Cari judul": "Search titles",
   "{n} dokumen (yang tidak dikeluarkan saat skrining)": "{n} documents (not excluded at screening)",
   "Ekspor CSV": "Export CSV",
-  "Sel bercetak tebal diisi oleh Anda, sel bergaris biru diisi AI, dan sel berwarna pudar merupakan draf otomatis dari abstrak. Klik sel untuk mengubahnya. Isian Anda tidak akan ditimpa oleh AI, dan sel yang dikosongkan kembali ke draf.":
-    "Bold cells were written by you, cells with a blue line by AI, and faded cells are automatic drafts from the abstract. Click a cell to change it. AI never overwrites your text, and a cleared cell returns to the draft.",
+  "Sel bercetak tebal diisi oleh Anda, sel bergaris biru diisi AI dari abstrak atau PDF, dan sel berwarna pudar merupakan draf otomatis dari abstrak. Klik sel untuk mengubahnya. Isian Anda tidak akan ditimpa oleh AI, dan sel yang dikosongkan kembali ke draf.":
+    "Bold cells were written by you, cells with a blue line by AI from the abstract or the PDF, and faded cells are automatic drafts from the abstract. Click a cell to change it. AI never overwrites your text, and a cleared cell returns to the draft.",
+  "Diisi AI dari PDF, klik untuk memperbaiki": "Filled by AI from the PDF, click to correct",
   "Diisi AI dari abstrak, klik untuk memperbaiki": "Filled by AI from the abstract, click to correct",
   "{n} dokumen berhasil diisi AI. {left} dokumen lainnya belum diproses.": "{n} documents filled by AI. {left} others are not processed yet.",
   "Abstrak dikirim ke penyedia AI memakai kunci API Anda": "Abstracts are sent to the AI provider with your API key",

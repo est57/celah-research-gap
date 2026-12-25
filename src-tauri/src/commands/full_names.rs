@@ -33,6 +33,7 @@ pub fn author_names_pending(state: State<'_, AppState>) -> AppResult<usize> {
 
 #[tauri::command]
 pub async fn complete_author_names(state: State<'_, AppState>) -> AppResult<NamesReport> {
+    let opening = state.opening();
     let key = tauri::async_runtime::spawn_blocking(|| secrets::get(Service::Openalex)).await.map_err(|_| AppError::Internal)??;
     let todo: Vec<(i64, String)> = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
@@ -54,7 +55,7 @@ pub async fn complete_author_names(state: State<'_, AppState>) -> AppResult<Name
             }
         };
         let names: HashMap<String, Vec<String>> = found.into_iter().filter_map(|p| Some((p.doi?, p.author_names))).collect();
-        let conn = state.db.lock().map_err(|_| AppError::Internal)?;
+        let conn = state.db_of(opening)?;
         for (id, doi) in batch {
             if let Some(list) = names.get(doi) {
                 updated += full_names::upgrade(&conn, *id, list)?;

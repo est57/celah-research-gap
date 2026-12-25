@@ -36,7 +36,7 @@ const ALL: [Provider; 3] = [Provider::Openai, Provider::Gemini, Provider::Deepse
 const OPENAI: Spec = Spec {
     name: "openai", label: "OpenAI", service: Service::Openai,
     chat_url: "https://api.openai.com/v1/chat/completions", embed_url: Some("https://api.openai.com/v1/embeddings"),
-    chat_model: "gpt-5-mini", embed_model: "text-embedding-3-small", agent_model: "gpt-6.2-astra",
+    chat_model: "gpt-6.1-terra", embed_model: "text-embedding-3-small", agent_model: "gpt-6.2-astra",
 };
 const GEMINI: Spec = Spec {
     name: "gemini", label: "Google Gemini", service: Service::Gemini,
@@ -71,6 +71,8 @@ impl Provider {
             format!("{} offers no meaning vectors; choose OpenAI or Google Gemini in Settings for semantic topics", self.label())
         )))
     }
+    /// The least reasoning a provider's chat model accepts; OpenAI's no longer take "minimal".
+    pub fn least_effort(self) -> &'static str { if self == Provider::Openai { "low" } else { "minimal" } }
     /// JSON answers follow a strict schema; otherwise only a JSON object is promised.
     pub fn strict_json(self) -> bool { self != Provider::Deepseek }
 }

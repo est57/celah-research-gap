@@ -77,6 +77,7 @@ pub async fn run_watch(state: State<'_, AppState>, id: i64) -> AppResult<WatchRu
 /// Runs the saved search again, from its first year to this year. Papers already in the
 /// collection are skipped as duplicates, so what it adds is what appeared since.
 pub async fn run(state: &AppState, id: i64) -> AppResult<WatchRun> {
+    let opening = state.opening();
     let (watch, year) = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
         let watch = watches::get(&conn, id)?.ok_or_else(|| AppError::Invalid(tr!("pantauan tidak ditemukan", "monitor not found").into()))?;
@@ -91,7 +92,7 @@ pub async fn run(state: &AppState, id: i64) -> AppResult<WatchRun> {
     };
     let (mut added, mut fetched, mut errors) = (Vec::new(), 0, Vec::new());
     for source in validate::sources(&watch.sources)? {
-        match run_source(state, source, &query).await {
+        match run_source(state, opening, source, &query).await {
             Ok((n, _, _, ids)) => {
                 fetched += n;
                 added.extend(ids);
@@ -99,7 +100,7 @@ pub async fn run(state: &AppState, id: i64) -> AppResult<WatchRun> {
             Err(e) => errors.push(format!("{}: {e}", source.label())),
         }
     }
-    let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
+    let mut conn = state.db_of(opening)?;
     watches::record_run(&mut conn, id, &added)?;
     Ok(WatchRun { added: added.len(), fetched, errors })
 }

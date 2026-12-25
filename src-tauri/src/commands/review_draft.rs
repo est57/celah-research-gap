@@ -30,10 +30,11 @@ fn sources(conn: &rusqlite::Connection, ids: &[i64]) -> Vec<(Cited, String, Stri
 /// Writes the draft and keeps it under `title` (the topic's name) for the chapter export.
 #[tauri::command]
 pub async fn topic_review_draft(state: State<'_, AppState>, k: u32, topic: u32, title: String) -> AppResult<ReviewDraft> {
+    let opening = state.opening();
     let key = openai::key().await?;
     let d = draft(state.inner(), &key, k, topic).await?;
-    let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-    review_drafts::save(&conn, &title, &d.paragraphs, &d.references)?;
+    let conn = state.db_of(opening)?;
+    review_drafts::save(&conn, &title, &d.paragraphs, &d.references, key.provider.chat_model())?;
     Ok(d)
 }
 

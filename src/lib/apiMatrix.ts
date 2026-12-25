@@ -13,7 +13,7 @@ export const MATRIX_LABEL: Record<MatrixColumn, string> = {
   limitation: tk("Keterbatasan"),
 };
 
-export type CellOrigin = "user" | "ai" | "draft";
+export type CellOrigin = "user" | "pdf" | "ai" | "draft";
 
 export interface MatrixRow {
   paperId: number;
@@ -23,8 +23,10 @@ export interface MatrixRow {
   source: string | null;
   /** In MATRIX_COLUMNS order. */
   cells: string[];
-  /** Per cell: written by the researcher, filled by AI, or drafted from the abstract. */
+  /** Per cell: written by the researcher, filled by AI from the PDF or the abstract, or drafted from the abstract. */
   origin: CellOrigin[];
+  /** For "pdf" cells: the sentence of the PDF they rest on, with its page. */
+  sources: ({ page: number; quote: string } | null)[];
 }
 
 export interface MatrixPage {

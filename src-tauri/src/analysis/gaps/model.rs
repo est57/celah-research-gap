@@ -54,7 +54,14 @@ pub struct EvidenceRef {
     pub paper_id: i64,
     /// "mendukung", "hampir menjawab" or "konteks".
     pub role: &'static str,
-    pub quote: Option<String>,
+    pub quote: Option<Quote>,
+}
+
+/// A sentence of a document; `page` is set when it comes from an attached PDF.
+#[derive(Clone, Serialize)]
+pub struct Quote {
+    pub text: String,
+    pub page: Option<i64>,
 }
 
 #[derive(Serialize)]
@@ -68,6 +75,11 @@ pub struct Evidence {
     pub cited_by: i64,
     pub role: &'static str,
     pub quote: Option<String>,
+    /// Page of the quote in the attached PDF; absent when it comes from the abstract.
+    pub page: Option<i64>,
+    /// What the authors suggest in the attached PDF when no quote names the gap's terms.
+    /// Shown beside the document, not as evidence for the gap.
+    pub author_note: Option<Quote>,
 }
 
 pub struct Draft {

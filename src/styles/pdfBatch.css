@@ -1,0 +1,116 @@
+/* Attaching many PDFs: progress, and the document each file was matched to. */
+
+.pdf-batch {
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  padding: 8px 12px 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.pdf-batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.pdf-batch-file {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pdf-batch ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.pdf-batch li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line-faint);
+}
+
+.pdf-batch-badge {
+  flex: none;
+  width: 104px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+
+.pdf-batch-badge[data-status="attached"] {
+  background: none;
+  color: var(--ok);
+}
+
+.pdf-batch-badge[data-status="failed"] {
+  background: none;
+  color: var(--bad);
+}
+
+.pdf-batch-badge[data-status="none"] {
+  background: none;
+  color: inherit;
+}
+
+.pdf-batch-body {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+
+.pdf-batch-body select {
+  width: 100%;
+  min-width: 0;
+}
+
+.pdf-batch-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.pdf-batch .btn,
+.pdf-batch-bar .btn {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.pdf-batch-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.pdf-batch-pick input {
+  flex: none;
+  margin: 3px 0 0;
+}
+
+.pdf-batch-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pdf-batch-ai .muted {
+  flex: 1 1 260px;
+}

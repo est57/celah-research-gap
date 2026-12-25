@@ -47,7 +47,7 @@ pub async fn agent_start(app: AppHandle, state: State<'_, AppState>, store: Stat
     }
     let _busy = claim(&store)?;
     let key = openai::key().await?;
-    let previous = if follow_up { store.run.lock().map_err(|_| AppError::Internal)?.clone().filter(|r| r.pending.is_none() && r.provider == Some(key.provider)) } else { None };
+    let previous = if follow_up { store.run.lock().map_err(|_| AppError::Internal)?.clone().filter(|r| r.pending.is_none() && r.provider == Some(key.provider) && r.opening == Some(state.opening())) } else { None };
     let mut run = previous.unwrap_or_else(|| {
         let id = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
         Run { id: format!("run-{id}"), ..Default::default() }

@@ -21,6 +21,8 @@ pub struct DocLinks {
     pub open: bool,
     pub pdf: bool,
     pub doi: bool,
+    /// "retracted" or "concern" when a notice about the document is known.
+    pub retraction: Option<String>,
 }
 
 /// (id, DOI) of documents with a DOI and no lookup yet, newest first.
@@ -56,13 +58,14 @@ pub fn status(conn: &Connection) -> AppResult<OaStatus> {
 /// What can be opened for each of `ids`; unknown ids are left out.
 pub fn links(conn: &Connection, ids: &[i64]) -> AppResult<Vec<DocLinks>> {
     let mut stmt = conn.prepare_cached(
-        "SELECT p.id, o.url IS NOT NULL OR o.pdf_url IS NOT NULL, o.pdf_url IS NOT NULL, p.doi IS NOT NULL AND p.doi <> ''
+        "SELECT p.id, o.url IS NOT NULL OR o.pdf_url IS NOT NULL, o.pdf_url IS NOT NULL, p.doi IS NOT NULL AND p.doi <> '',
+                (SELECT status FROM paper_retractions x WHERE x.paper_id = p.id)
          FROM papers p LEFT JOIN paper_oa o ON o.paper_id = p.id WHERE p.id = ?1",
     )?;
     let mut out = Vec::new();
     for id in ids {
         let row = stmt
-            .query_row(params![id], |r| Ok(DocLinks { id: r.get(0)?, open: r.get::<_, Option<bool>>(1)?.unwrap_or(false), pdf: r.get::<_, Option<bool>>(2)?.unwrap_or(false), doi: r.get(3)? }))
+            .query_row(params![id], |r| Ok(DocLinks { id: r.get(0)?, open: r.get::<_, Option<bool>>(1)?.unwrap_or(false), pdf: r.get::<_, Option<bool>>(2)?.unwrap_or(false), doi: r.get(3)?, retraction: r.get(4)? }))
             .optional()?;
         out.extend(row);
     }

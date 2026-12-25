@@ -45,17 +45,19 @@ pub async fn conflicts(state: &AppState, key: &crate::ai::Ai, args: &Value) -> A
 }
 
 pub async fn draft(state: &AppState, key: &crate::ai::Ai, args: &Value) -> AppResult<Out> {
+    let opening = state.opening();
     let (topic, title) = (int(args, "topic_id", 0, 20)? as u32, text(args, "title", 120)?);
     let d = review_draft::draft(state, key, 0, topic).await?;
     {
-        let conn = state.db.lock().map_err(|_| AppError::Internal)?;
-        review_drafts::save(&conn, &title, &d.paragraphs, &d.references)?;
+        let conn = state.db_of(opening)?;
+        review_drafts::save(&conn, &title, &d.paragraphs, &d.references, key.provider.chat_model())?;
     }
     let note = tr!(format!("draf \"{title}\" disimpan ({} paragraf)", d.paragraphs.len()), format!("draft \"{title}\" saved ({} paragraphs)", d.paragraphs.len()));
     Ok((json!({ "saved_as": title, "paragraphs": d.paragraphs, "references": d.references.len() }), note))
 }
 
 pub async fn search(state: &AppState, args: &Value) -> AppResult<Out> {
+    let opening = state.opening();
     let query = validate::query(&text(args, "query", 300)?)?;
     let (from, to) = validate::year_range(int(args, "year_from", 1900, 2100)? as i32, int(args, "year_to", 1900, 2100)? as i32)?;
     let wanted: Vec<Source> = args["sources"].as_array().into_iter().flatten().filter_map(|s| match s.as_str()? {
@@ -66,12 +68,12 @@ pub async fn search(state: &AppState, args: &Value) -> AppResult<Out> {
     let q = SearchQuery { text: query, year_from: from, year_to: to, doc_type: None, max_results: 200 };
     let (mut added, mut reports) = (0, Vec::new());
     for s in sources {
-        match run_source(state, s, &q).await {
+        match run_source(state, opening, s, &q).await {
             Ok((fetched, inserted, dup, _)) => { added += inserted; reports.push(json!({ "source": s.label(), "fetched": fetched, "new": inserted, "duplicates": dup })); }
             Err(e) => reports.push(json!({ "source": s.label(), "error": e.to_string() })),
         }
     }
-    crate::commands::search::log(state, &q, &chosen, Value::Array(reports.clone()).to_string());
+    crate::commands::search::log(state, opening, &q, &chosen, Value::Array(reports.clone()).to_string());
     Ok((json!({ "sources": reports, "added": added }), tr!(format!("{added} dokumen baru ditambahkan"), format!("{added} new documents added"))))
 }
 

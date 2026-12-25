@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { OpenDocButton } from "../../components/OpenDocButton";
+import { NoticeButton } from "../../components/NoticeButton";
+import { RetractionBadge } from "../../components/RetractionBadge";
 import { useDocLinks } from "../../hooks/useDocLinks";
 import { t } from "../../i18n";
 import { isDesktop } from "../../lib/api";
 import { documentDetail, saveDocumentNote, type DocDetail, type TagCount } from "../../lib/apiNotes";
+import { PdfPanel } from "./PdfPanel";
 import type { PaperRow } from "../../lib/types";
 
 interface Props {
@@ -54,12 +57,14 @@ export function DocumentDetail({ row, tags, onClose, onSaved }: Props) {
         <button type="button" className="btn doc-detail-close" onClick={onClose}>{t("Tutup")}</button>
       </div>
       <div className="doc-detail-body">
+        {row.retraction ? <span className="doc-title-cell"><RetractionBadge status={row.retraction} /><NoticeButton id={row.id} /></span> : null}
         <strong className="doc-detail-title">{row.title}</strong>
         <span className="muted">{[row.authors, row.year, row.sourceName, row.origin].filter(Boolean).join(" · ")}</span>
         {doc?.doi ? <span className="num muted select">{`DOI ${doc.doi}`}</span> : null}
         <OpenDocButton links={links} />
         {doc?.abstractText ? <p className="doc-detail-abstract">{doc.abstractText}</p> : <p className="muted">{t("Abstrak belum tersedia.")}</p>}
         {doc?.keywords ? <span className="muted doc-detail-keys">{doc.keywords}</span> : null}
+        <PdfPanel key={row.id} id={row.id} title={row.title} />
         <label className="field">
           {t("Catatan")}
           <textarea className="input doc-detail-note" rows={5} maxLength={4000} value={note}

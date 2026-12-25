@@ -31,6 +31,7 @@ pub fn references_pending(state: State<'_, AppState>) -> AppResult<i64> {
 /// holding the database lock only while reading the list and saving each batch.
 #[tauri::command]
 pub async fn complete_references(state: State<'_, AppState>) -> AppResult<EnrichReport> {
+    let opening = state.opening();
     let todo = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
         enrich::pending(&conn, PER_RUN)?
@@ -61,7 +62,7 @@ pub async fn complete_references(state: State<'_, AppState>) -> AppResult<Enrich
                 break;
             }
         };
-        let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
+        let mut conn = state.db_of(opening)?;
         gained += enrich::save(&mut conn, batch, &records)?;
         checked += values.len();
     }

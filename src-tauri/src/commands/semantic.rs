@@ -50,6 +50,7 @@ pub async fn embed_documents(state: State<'_, AppState>) -> AppResult<EmbedRun> 
 }
 
 pub async fn embed(state: &AppState, key: &crate::ai::Ai) -> AppResult<EmbedRun> {
+    let opening = state.opening();
     key.provider.embed_url()?;
     let todo = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
@@ -61,7 +62,7 @@ pub async fn embed(state: &AppState, key: &crate::ai::Ai) -> AppResult<EmbedRun>
         match openai::embed(&state.http, key, &texts).await {
             Ok(vectors) => {
                 let items: Vec<(i64, Vec<f32>)> = chunk.iter().map(|c| c.0).zip(vectors).collect();
-                let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
+                let mut conn = state.db_of(opening)?;
                 embeddings::save(&mut conn, embed_model(), &items)?;
                 embedded += items.len();
             }

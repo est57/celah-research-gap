@@ -24,6 +24,7 @@ pub struct AddReport {
 /// Adds cited works to the collection by DOI (up to 50 per call), fetched from OpenAlex.
 #[tauri::command]
 pub async fn add_works_by_doi(state: State<'_, AppState>, dois: Vec<String>) -> AppResult<AddReport> {
+    let opening = state.opening();
     let mut wanted: Vec<String> = Vec::new();
     for raw in dois.iter().take(MAX_DOIS + 1) {
         let doi = normalize_doi(raw).ok_or_else(|| AppError::Invalid(crate::tr!("DOI tidak valid", "invalid DOI").into()))?;
@@ -35,7 +36,7 @@ pub async fn add_works_by_doi(state: State<'_, AppState>, dois: Vec<String>) -> 
     let items = lookup::by_doi(&state.http, &wanted, api_key.as_deref()).await?;
     let found: Vec<&str> = items.iter().filter_map(|p| p.doi.as_deref()).collect();
     let not_found = wanted.iter().filter(|d| !found.contains(&d.as_str())).cloned().collect();
-    let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
+    let mut conn = state.db_of(opening)?;
     let (inserted, duplicates) = insert::insert_many(&mut conn, &items, ORIGIN)?;
     Ok(AddReport { requested: wanted.len(), found: items.len(), inserted, duplicates, not_found })
 }

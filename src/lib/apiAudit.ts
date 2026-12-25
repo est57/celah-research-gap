@@ -19,7 +19,10 @@ export interface AiUsage {
   decided: number;
   followed: number;
   matrixAiCells: number;
+  /** Part of matrixAiCells: filled from the full text of attached PDFs. */
+  matrixPdfCells: number;
   matrixUserCells: number;
+  pdfReads: number;
   vectors: number;
   drafts: number;
   deepChecks: number;
@@ -30,7 +33,9 @@ export interface AiUsage {
   agentDeclined: number;
   agreement: Agreement | null;
   agreementUnsure: number;
-  models: [string, string, string];
+  usedModels: string[];
+  /** Some results were made before Celah stored the model name. */
+  modelsUnrecorded: boolean;
   firstUse: string | null;
   lastUse: string | null;
 }

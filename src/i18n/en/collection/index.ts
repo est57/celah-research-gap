@@ -2,6 +2,11 @@
 import { PART2 } from "./part2";
 import { PART3 } from "./part3";
 import { SCREENING } from "./screening";
+import { DUAL } from "./dual";
+import { PDF } from "./pdf";
+import { PDF_AI } from "./pdfAi";
+import { PDF_BATCH } from "./pdfBatch";
+import { RETRACTION } from "./retraction";
 import { WATCH } from "./watch";
 
 export const DICT: Record<string, string> = {
@@ -69,4 +74,9 @@ export const DICT: Record<string, string> = {
   ...PART3,
   ...SCREENING,
   ...WATCH,
+  ...RETRACTION,
+  ...PDF,
+  ...PDF_AI,
+  ...PDF_BATCH,
+  ...DUAL,
 };

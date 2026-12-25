@@ -11,7 +11,7 @@ export function useDocLinks(ids: number[]): Map<number, DocLinks> {
     const list = key ? key.split(",").map(Number) : [];
     if (!isDesktop()) {
       // The preview shows the buttons with made-up availability so the layout can be checked.
-      if (import.meta.env.DEV) setLinks(new Map(list.map((id) => [id, { id, open: id % 2 === 0, pdf: id % 2 === 0, doi: true }])));
+      if (import.meta.env.DEV) setLinks(new Map(list.map((id) => [id, { id, open: id % 2 === 0, pdf: id % 2 === 0, doi: true, retraction: id === 2 ? "retracted" : null }])));
       return;
     }
     if (!list.length) return setLinks(new Map());

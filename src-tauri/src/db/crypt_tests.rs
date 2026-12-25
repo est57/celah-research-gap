@@ -76,3 +76,17 @@ fn restores_plain_and_encrypted_files_into_an_encrypted_database() {
     assert_eq!(title(&live), "From local copy");
     assert!(is_encrypted(&live_path));
 }
+
+/// The fixture was written with SQLCipher 4.14, the engine of Celah 0.1.13, and `KEY`.
+/// An engine that cannot read it would lock users out of their collections.
+#[test]
+fn opens_a_file_written_by_an_earlier_engine() {
+    let path = dir("earlier").join("celah.sqlite");
+    std::fs::write(&path, include_bytes!("fixtures/engine-0.1.13.bin")).unwrap();
+    assert!(is_encrypted(&path));
+    let conn = open_with(&path, OpenFlags::default(), Some(KEY)).unwrap();
+    assert_eq!(title(&conn), "Cough audio");
+    conn.execute("UPDATE papers SET title = 'Changed'", []).unwrap();
+    drop(conn);
+    assert_eq!(title(&open_with(&path, OpenFlags::default(), Some(KEY)).unwrap()), "Changed");
+}

@@ -4,7 +4,7 @@
 import { mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
-const BASE = "http://127.0.0.1:1420";
+const BASE = process.env.BASE ?? "http://127.0.0.1:1420";
 const OUT = "docs/screenshots";
 
 // [file name, menu label, tab label or null, theme]

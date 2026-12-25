@@ -66,6 +66,7 @@ fn activate(state: &AppState, r: &mut projects::Registry, id: String) -> AppResu
     {
         let mut db = state.db.lock().map_err(|_| AppError::Internal)?;
         let mut an = state.analysis.lock().map_err(|_| AppError::Internal)?;
+        state.reopened();
         *db = conn;
         *an = analysis;
         *state.db_path.lock().map_err(|_| AppError::Internal)? = path;

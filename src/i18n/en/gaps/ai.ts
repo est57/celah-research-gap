@@ -1,7 +1,10 @@
 // AI features (OpenAI, Google Gemini or DeepSeek): screening suggestions, semantic topics and the API key panel.
 export const AI: Record<string, string> = {
-  "Saran AI": "AI suggestions",
   "{n} dokumen belum memiliki saran": "{n} documents without a suggestion",
+  "Kriteria dan saran AI": "Criteria and AI suggestions",
+  "Simpan kriteria": "Save criteria",
+  "Kriteria tersimpan.": "Criteria saved.",
+  "Kriteria belum disimpan.": "The criteria are not saved yet.",
   "Kriteria inklusi dan eksklusi": "Inclusion and exclusion criteria",
   "mis. Masuk: studi deteksi TB dari suara batuk atau citra. Keluar: kebijakan, tinjauan naratif, data genomik.":
     "e.g. Include: studies detecting TB from cough sounds or images. Exclude: policy, narrative reviews, genomic data.",
@@ -18,8 +21,8 @@ export const AI: Record<string, string> = {
   "Belum disaring, dengan saran AI ini": "Not screened yet, with this AI suggestion",
   "Ikuti saran AI untuk halaman ini ({n})": "Follow AI suggestions on this page ({n})",
   "Penyedia AI": "AI provider",
-  "Pilih layanan yang digunakan untuk saran skrining, topik semantik, pemeriksaan mendalam, draf tinjauan, dan asisten riset. Judul dan abstrak hanya dikirim ke penyedia yang dipilih saat Anda menjalankan fitur AI. Vektor makna disimpan per model, sehingga perlu dibuat ulang setelah penyedia diganti.":
-    "Choose the service used for screening suggestions, semantic topics, deep checks, review drafts and the research assistant. Titles and abstracts are sent to the chosen provider only when you run an AI feature. Meaning vectors are stored per model, so they need to be built again after the provider is changed.",
+  "Pilih layanan yang digunakan untuk saran skrining, topik semantik, pemeriksaan mendalam, draf tinjauan, dan asisten riset. Judul dan abstrak hanya dikirim ke penyedia yang dipilih saat Anda menjalankan fitur AI, dan teks PDF hanya setelah Anda menyetujuinya. Vektor makna disimpan per model, sehingga perlu dibuat ulang setelah penyedia diganti.":
+    "Choose the service used for screening suggestions, semantic topics, deep checks, review drafts and the research assistant. Titles and abstracts are sent to the chosen provider only when you run an AI feature, and the text of a PDF only after you agree. Meaning vectors are stored per model, so they need to be built again after the provider is changed.",
   "Kunci API Google Gemini (fitur AI)": "Google Gemini API key (AI features)",
   "Buat kunci di {link}. Biaya pemakaian ditagih oleh Google sesuai paket Gemini API Anda. Pada paket gratis, Google dapat memakai data yang dikirim untuk meningkatkan layanannya, sehingga untuk data yang bersifat rahasia sebaiknya gunakan paket berbayar.":
     "Create a key at {link}. Google bills usage according to your Gemini API plan. On the free tier Google may use the data sent to improve its services, so use a paid plan for confidential data.",
@@ -29,8 +32,8 @@ export const AI: Record<string, string> = {
   "Topik semantik memerlukan vektor makna, sedangkan DeepSeek tidak menyediakannya. Pilih OpenAI atau Google Gemini di Pengaturan untuk memakai fitur ini.":
     "Semantic topics need meaning vectors, which DeepSeek does not offer. Choose OpenAI or Google Gemini in Settings to use this feature.",
   "Kunci API OpenAI (fitur AI)": "OpenAI API key (AI features)",
-  "Digunakan untuk saran skrining, topik semantik, dan fitur AI lainnya. Buat kunci di {link}. Biaya pemakaian ditagih oleh OpenAI per permintaan dan terpisah dari langganan ChatGPT. Judul dan abstrak hanya dikirim ke OpenAI saat Anda menjalankan fitur AI.":
-    "Used for screening suggestions, semantic topics and other AI features. Create a key at {link}. OpenAI bills usage per request, separately from a ChatGPT subscription. Titles and abstracts are sent to OpenAI only when you run an AI feature.",
+  "Digunakan untuk saran skrining, topik semantik, dan fitur AI lainnya. Buat kunci di {link}. Biaya pemakaian ditagih oleh OpenAI per permintaan dan terpisah dari langganan ChatGPT. Judul dan abstrak hanya dikirim ke OpenAI saat Anda menjalankan fitur AI, dan teks PDF hanya setelah Anda menyetujuinya.":
+    "Used for screening suggestions, semantic topics and other AI features. Create a key at {link}. OpenAI bills usage per request, separately from a ChatGPT subscription. Titles and abstracts are sent to OpenAI only when you run an AI feature, and the text of a PDF only after you agree.",
   "Topik semantik": "Semantic topics",
   "Vektor makna dibuat untuk {n} dokumen.": "Meaning vectors created for {n} documents.",
   "Mengelompokkan dokumen...": "Grouping documents...",

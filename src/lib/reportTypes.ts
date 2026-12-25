@@ -28,6 +28,8 @@ export interface Report {
   bibtex: string;
   ris: string;
   markdown: string;
+  /** Titles of cited documents that were retracted. */
+  retracted: string[];
 }
 
 export const DEFAULT_REPORT_PARAMS: ReportParams = { style: "apa", language: "id", includeVerification: true, refsPerGap: 5 };

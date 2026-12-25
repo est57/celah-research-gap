@@ -25,6 +25,11 @@ export function ReportPreview({ report, view, copyStatus, onView, onCopy }: Prop
         {copyStatus ? <span className="muted report-copied" role="status">{copyStatus}</span> : null}
         <button type="button" className="btn" onClick={onCopy}>{view === "draft" ? t("Salin teks") : t("Salin")}</button>
       </div>
+      {report.retracted.length ? (
+        <div className="notice report-retracted" role="alert">
+          {t("Draf ini mengutip dokumen yang sudah ditarik: {titles}. Tinjau kembali sebelum digunakan.", { titles: report.retracted.join("; ") })}
+        </div>
+      ) : null}
       <div className="report-scroll">
         {view === "draft" ? (
           <article className="paper">

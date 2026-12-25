@@ -1,0 +1,6 @@
+/* Reading a PDF with AI: the start button, and what is sent before anything leaves. */
+.pdf-ai { display: flex; flex-direction: column; gap: 6px; }
+.pdf-ai-start, .pdf-ai-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pdf-ai-start .muted { flex: 1 1 180px; }
+.pdf-ai .btn { height: 24px; padding: 0 8px; font-size: 12px; }
+.pdf-ai-consent { display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }

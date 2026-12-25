@@ -42,6 +42,7 @@ pub async fn ai_fill_matrix(state: State<'_, AppState>) -> AppResult<AiRun> {
 }
 
 pub async fn fill(state: &AppState, key: &crate::ai::Ai) -> AppResult<AiRun> {
+    let opening = state.opening();
     let todo = {
         let conn = state.db.lock().map_err(|_| AppError::Internal)?;
         matrix_ai::waiting(&conn, PER_RUN)?
@@ -72,8 +73,8 @@ pub async fn fill(state: &AppState, key: &crate::ai::Ai) -> AppResult<AiRun> {
             Some((it["id"].as_i64()?, FIELDS.map(cell)))
         }).collect();
         let asked: Vec<i64> = chunk.iter().map(|c| c.0).collect();
-        let mut conn = state.db.lock().map_err(|_| AppError::Internal)?;
-        suggested += matrix_ai::save(&mut conn, &asked, &items)?;
+        let mut conn = state.db_of(opening)?;
+        suggested += matrix_ai::save(&mut conn, &asked, &items, key.provider.chat_model())?;
     }
     let conn = state.db.lock().map_err(|_| AppError::Internal)?;
     Ok(AiRun { suggested, remaining: matrix_ai::remaining(&conn)?, error })

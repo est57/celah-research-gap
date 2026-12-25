@@ -26,5 +26,5 @@ fn lookups_are_queued_stored_and_opened_in_order_of_preference() {
     assert_eq!(target(&conn, 9_999).unwrap(), None);
 
     let got = links(&conn, &[b, c, 9_999]).unwrap();
-    assert_eq!(got, [DocLinks { id: b, open: true, pdf: true, doi: true }, DocLinks { id: c, open: false, pdf: false, doi: false }]);
+    assert_eq!(got, [DocLinks { id: b, open: true, pdf: true, doi: true, retraction: None }, DocLinks { id: c, open: false, pdf: false, doi: false, retraction: None }]);
 }

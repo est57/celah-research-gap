@@ -67,6 +67,15 @@ pub fn closest(lang: Lang, cites: &str) -> Option<String> {
     })
 }
 
+/// A quote from an attached PDF, after its narrative citation, e.g. "Rahman et al. (2023)".
+/// The page is that of the PDF file, which can differ from the printed one.
+pub fn quoted(lang: Lang, who: &str, quote: &str, page: i64) -> String {
+    match lang {
+        Lang::Id => format!("{who} menulis: \u{201c}{quote}\u{201d} (halaman {page} pada berkas PDF)."),
+        Lang::En => format!("{who} state: \u{201c}{quote}\u{201d} (page {page} of the PDF file)."),
+    }
+}
+
 pub fn verification(lang: Lang, check: &CheckSummary) -> String {
     let m = check.matching;
     match (lang, check.verdict) {

@@ -6,6 +6,7 @@ import { UpdatePrompt } from "./components/shell/UpdatePrompt";
 import { useCollectionStats } from "./hooks/useCollectionStats";
 import { useApiKey } from "./hooks/useApiKey";
 import { useAutoMetadata } from "./hooks/useAutoMetadata";
+import { useAutoRetractions } from "./hooks/useAutoRetractions";
 import { useWatchEvents } from "./hooks/useWatchEvents";
 import { useDisplay } from "./hooks/useDisplay";
 import type { Jump } from "./lib/commands";
@@ -13,6 +14,7 @@ import type { ScreenId } from "./nav";
 import { Routes, type JumpState } from "./Routes";
 import { getLang, onLangChange } from "./i18n";
 import { onDataChanged } from "./lib/dataEvents";
+import { forgetPdfWork } from "./lib/pdfReset";
 
 export function App() {
   const [screen, setScreen] = useState<ScreenId>("workflow");
@@ -24,6 +26,7 @@ export function App() {
   const ncbiKey = useApiKey("ncbi");
   const display = useDisplay();
   const metaNote = useAutoMetadata(stats.total, refresh);
+  const retractNote = useAutoRetractions(stats.total);
   const watchNote = useWatchEvents(refresh);
   // A language switch remounts the shell so every text is read again; the screen state above stays.
   const [lang, setLang] = useState(getLang);
@@ -56,6 +59,7 @@ export function App() {
         onFilter={() => go({ screen: "collection", tab: "filter" })}
         onJump={go}
         onProjectSwitched={() => {
+          forgetPdfWork();
           void refresh();
           go({ screen: "workflow" });
         }}
@@ -78,7 +82,7 @@ export function App() {
         analyzed={stats.filtered ? stats.analyzed : null}
         sources={stats.origins.map((o) => o.origin)}
         keyConfigured={openalexKey.status.configured}
-        note={metaNote ?? watchNote}
+        note={metaNote ?? retractNote ?? watchNote}
       />
       <UpdatePrompt />
     </div>

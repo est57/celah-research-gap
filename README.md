@@ -52,7 +52,7 @@ Installer belum ditandatangani sertifikat pengembang berbayar, jadi sistem akan 
 - **Windows**: bila SmartScreen muncul, klik **Info selengkapnya** lalu **Tetap jalankan**.
 - **Linux (AppImage)**: jalankan `chmod +x Celah_*.AppImage`, lalu buka berkasnya.
 
-Langkah pertama setelah dibuka: ikuti layar **Alur kerja**. Panduan lengkap ada di
+Langkah pertama setelah dibuka: ikuti layar **Alur kerja**. Panduan lengkap bergambar ada di
 [docs/PANDUAN.md](docs/PANDUAN.md).
 
 ## Pengembangan
@@ -74,6 +74,7 @@ npm run tauri dev
 | `npm run tauri build` | Installer untuk sistem saat ini |
 | `node scripts/gen-world.mjs` | Membuat ulang data peta dunia di `src/data/world.json` |
 | `node scripts/screenshots.mjs` | Membuat ulang screenshot README (jalankan `npm run dev` lebih dulu) |
+| `node scripts/guide-shots.mjs` | Membuat ulang gambar panduan di `docs/panduan/gambar` (jalankan `npm run dev` lebih dulu) |
 
 Linux butuh `libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev`.
 

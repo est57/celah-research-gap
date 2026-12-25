@@ -69,6 +69,10 @@ pub struct PaperRow {
     /// The researcher's tags, "a; b", and whether a note is written.
     pub tags: Option<String>,
     pub has_note: bool,
+    /// "retracted" or "concern" when a notice about the document is known.
+    pub retraction: Option<String>,
+    /// A PDF was attached and read.
+    pub has_pdf: bool,
 }
 
 /// Escapes LIKE wildcards so user text is matched literally.
@@ -92,7 +96,9 @@ pub fn list(conn: &Connection, filter: Option<&str>, tag: Option<&str>, limit: u
     let mut stmt = conn.prepare(&format!(
         "SELECT id, title, authors, year, source_name, doc_type, cited_by, origin,
                 (SELECT group_concat(tag, '; ') FROM (SELECT tag FROM paper_tags t WHERE t.paper_id = papers.id ORDER BY tag COLLATE NOCASE)),
-                EXISTS (SELECT 1 FROM paper_notes n WHERE n.paper_id = papers.id AND n.note <> '')
+                EXISTS (SELECT 1 FROM paper_notes n WHERE n.paper_id = papers.id AND n.note <> ''),
+                (SELECT status FROM paper_retractions r WHERE r.paper_id = papers.id),
+                EXISTS (SELECT 1 FROM paper_pdfs f WHERE f.paper_id = papers.id)
          FROM papers WHERE {WHERE_FILTER} ORDER BY cited_by DESC, id ASC LIMIT ?3 OFFSET ?4"
     ))?;
     let rows = stmt
@@ -108,6 +114,8 @@ pub fn list(conn: &Connection, filter: Option<&str>, tag: Option<&str>, limit: u
                 origin: r.get(7)?,
                 tags: r.get(8)?,
                 has_note: r.get(9)?,
+                retraction: r.get(10)?,
+                has_pdf: r.get(11)?,
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;

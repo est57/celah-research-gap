@@ -14,6 +14,8 @@ export interface AiRun {
 
 /** Saved criteria and how many unscreened documents still have no suggestion. */
 export const screeningCriteria = () => call<[string, number]>("screening_criteria");
+/** Saves the criteria only; changed criteria remove earlier suggestions. */
+export const saveScreeningCriteria = (criteria: string) => call<[string, number]>("save_screening_criteria", { criteria });
 /** Saves the criteria and asks for suggestions on up to 50 unscreened documents. */
 export const aiScreenSuggest = (criteria: string) => call<AiRun>("ai_screen_suggest", { criteria });
 

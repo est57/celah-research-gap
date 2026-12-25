@@ -17,7 +17,7 @@ pub struct SavedDraft {
     pub created_at: String,
 }
 
-pub fn save(conn: &Connection, raw_title: &str, paragraphs: &[String], references: &[String]) -> AppResult<()> {
+pub fn save(conn: &Connection, raw_title: &str, paragraphs: &[String], references: &[String], model: &str) -> AppResult<()> {
     let title: String = raw_title.trim().chars().filter(|c| !c.is_control()).take(MAX_TITLE).collect();
     if title.is_empty() {
         return Err(AppError::Invalid(crate::tr!("judul draf kosong", "the draft title is empty").into()));
@@ -28,9 +28,9 @@ pub fn save(conn: &Connection, raw_title: &str, paragraphs: &[String], reference
     }
     let json = |v: &[String]| serde_json::to_string(v).map_err(|_| AppError::Internal);
     conn.execute(
-        "INSERT INTO review_drafts (title, paragraphs, refs) VALUES (?1, ?2, ?3)
-         ON CONFLICT(title) DO UPDATE SET paragraphs = excluded.paragraphs, refs = excluded.refs, created_at = datetime('now')",
-        params![title, json(paragraphs)?, json(references)?],
+        "INSERT INTO review_drafts (title, paragraphs, refs, model) VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT(title) DO UPDATE SET paragraphs = excluded.paragraphs, refs = excluded.refs, model = excluded.model, created_at = datetime('now')",
+        params![title, json(paragraphs)?, json(references)?, model],
     )?;
     Ok(())
 }
@@ -55,12 +55,12 @@ mod tests {
     #[test]
     fn a_new_draft_for_a_topic_replaces_the_old_one() {
         let conn = crate::db::open_memory();
-        save(&conn, "Federated TinyML", &["one".into()], &["A (2020). T.".into()]).unwrap();
-        save(&conn, "Federated TinyML", &["two".into()], &[]).unwrap();
-        save(&conn, "Pose", &["p".into()], &[]).unwrap();
+        save(&conn, "Federated TinyML", &["one".into()], &["A (2020). T.".into()], "m").unwrap();
+        save(&conn, "Federated TinyML", &["two".into()], &[], "m").unwrap();
+        save(&conn, "Pose", &["p".into()], &[], "m").unwrap();
         let all = list(&conn).unwrap();
         assert_eq!((all.len(), all[0].paragraphs[0].as_str()), (2, "two"));
-        assert!(save(&conn, "  ", &[], &[]).is_err());
+        assert!(save(&conn, "  ", &[], &[], "m").is_err());
         assert!(delete(&conn, all[1].id).unwrap());
     }
 }

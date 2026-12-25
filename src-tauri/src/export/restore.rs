@@ -21,8 +21,22 @@ fn invalid(msg: &str) -> AppError {
     AppError::Invalid(msg.into())
 }
 
+/// SQLite would read a write-ahead log lying beside the file as part of it. Celah's own
+/// backups never have one, and a crafted one is an attack (CVE-2026-119375).
+fn has_wal(path: &Path) -> bool {
+    let mut wal = path.as_os_str().to_owned();
+    wal.push("-wal");
+    std::fs::metadata(wal).is_ok_and(|m| m.len() > 0)
+}
+
 /// Opens `path` read-only and checks it is an intact Celah database this version can use.
 pub fn inspect(path: &Path) -> AppResult<BackupInfo> {
+    if has_wal(path) {
+        return Err(invalid(crate::tr!(
+            "di samping file ini ada file -wal, jadi ini bukan cadangan yang utuh. Pakai file dari Cadangkan atau Ekspor proyek",
+            "there is a -wal file next to this one, so it is not a complete backup. Use a file made with Back up or Export project"
+        )));
+    }
     let conn = db::crypt::open_ro(path)
         .map_err(|_| invalid(crate::tr!("file tidak bisa dibuka sebagai database", "the file cannot be opened as a database")))?;
     let check: String = conn

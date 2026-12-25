@@ -63,10 +63,16 @@
 }
 
 .matrix-doc {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
   line-height: 1.4;
+}
+
+.matrix-doc strong,
+.matrix-doc .muted {
+  display: block;
+}
+
+.matrix-doc .muted {
+  margin-top: 3px;
 }
 
 .matrix-doc .muted {
@@ -91,10 +97,17 @@
   font-weight: 500;
 }
 
-.matrix-text[data-origin="ai"] {
+.matrix-text[data-origin="ai"],
+.matrix-text[data-origin="pdf"] {
   color: var(--ink);
   padding-left: 6px;
   border-left: 2px solid var(--accent);
+}
+
+.matrix-page {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
 }
 
 .matrix-ai {

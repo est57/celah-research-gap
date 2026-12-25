@@ -12,7 +12,7 @@ fn package_holds_every_file_and_the_analysed_ids() {
     let bytes = super::replication::build(&conn, analysis.prepare().unwrap(), "Uji").unwrap();
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
     let names: Vec<String> = (0..zip.len()).map(|i| zip.by_index(i).unwrap().name().unwrap().to_string()).collect();
-    for f in ["manifest.json", "searches.csv", "screening.csv", "analysed_ids.csv", "gaps.json", "methods_ai.txt", "agent_steps.csv"] {
+    for f in ["manifest.json", "searches.csv", "screening.csv", "dual_screening.csv", "pdf_ai_readings.csv", "analysed_ids.csv", "gaps.json", "methods_ai.txt", "agent_steps.csv"] {
         assert!(names.iter().any(|n| n.ends_with(f)), "{f} missing: {names:?}");
     }
     let mut ids = String::new();

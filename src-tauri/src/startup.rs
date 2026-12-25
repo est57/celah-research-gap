@@ -2,7 +2,7 @@
 //! before the app closes, instead of the app quitting without a word.
 
 use crate::{commands, db, http, projects, watch_auto, AppState};
-use std::sync::Mutex;
+use std::sync::{atomic::AtomicU64, Mutex};
 use tauri::Manager;
 
 type Res = Result<(), Box<dyn std::error::Error>>;
@@ -32,6 +32,7 @@ fn start(app: &mut tauri::App) -> Res {
         data_dir: dir,
         pending_restore: Mutex::new(None),
         http,
+        openings: AtomicU64::new(0),
     });
     watch_auto::start(app.handle().clone());
     Ok(())
