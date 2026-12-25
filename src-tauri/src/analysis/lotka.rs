@@ -54,7 +54,7 @@ fn fit_beta(rows: &[LotkaRow]) -> Option<f64> {
     let (sx, sy) = pts.iter().fold((0.0, 0.0), |(a, b), (x, y)| (a + x, b + y));
     let (mx, my) = (sx / n, sy / n);
     let (num, den) = pts.iter().fold((0.0, 0.0), |(a, b), (x, y)| (a + (x - mx) * (y - my), b + (x - mx).powi(2)));
-    (den > 0.0).then(|| -num / den)
+    (den > 0.0).then_some(-num / den)
 }
 
 #[cfg(test)]

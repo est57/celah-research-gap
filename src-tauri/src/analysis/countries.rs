@@ -102,7 +102,7 @@ pub fn compute(conn: &Connection) -> AppResult<Countries> {
     let labels: HashMap<String, String> = prod.keys().map(|c| (c.clone(), c.clone())).collect();
     Ok(Countries {
         documents_with_country: papers.len(),
-        international_share: (!papers.is_empty()).then(|| international as f64 / papers.len() as f64),
+        international_share: (!papers.is_empty()).then_some(international as f64 / papers.len() as f64),
         corresponding: top(corr.into_values().collect(), TOP_COUNTRIES, |c| (c.articles, c.code.clone())),
         production: top(prod.into_iter().map(|(code, count)| CountryCount { code, count }).collect(), TOP_COUNTRIES, |c| (c.count, c.code.clone())),
         pairs: top(pairs.into_iter().map(|((a, b), count)| Pair { a, b, count }).collect(), TOP_PAIRS, |p| (p.count, format!("{}{}", p.a, p.b))),
