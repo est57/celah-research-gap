@@ -20,8 +20,9 @@ available in Indonesian and English (Settings > Display).*
   kolaborasi internasional, plot tiga bidang.
 - **Struktur pengetahuan**: peta tematik, evolusi tema, analisis faktorial, jaringan ko-kemunculan,
   ko-sitasi, kopling bibliografis, historiograf, dan RPYS.
-- **Pencarian celah**: tema peluang, Gap Explorer dengan skor dan bukti dokumen, uji ide celah Anda
-  sendiri, dan verifikasi ke literatur terbaru di luar koleksi.
+- **Pencarian celah**: tema peluang, Gap Explorer dengan skor dan bukti dokumen, Peta bukti yang
+  menyilangkan dua aspek penelitian (misalnya metode dan lokasi), uji ide celah Anda sendiri, dan
+  verifikasi ke literatur terbaru di luar koleksi.
 - **Keluaran**: draf research gap dan draf metode & hasil (APA 7 atau IEEE, Indonesia atau English),
   ekspor BibTeX, RIS, CSV, dan gambar grafik.
 

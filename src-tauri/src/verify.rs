@@ -48,7 +48,7 @@ pub fn in_collection(conn: &Connection, p: &NewPaper) -> AppResult<bool> {
 }
 
 /// New papers (not in the collection), matching ones first, then by citations.
-pub fn candidates(conn: &Connection, found: &[NewPaper], terms: &[String]) -> AppResult<Vec<CheckPaper>> {
+pub fn candidates(conn: &Connection, found: &[NewPaper], matches: impl Fn(&NewPaper) -> bool) -> AppResult<Vec<CheckPaper>> {
     let mut out = Vec::new();
     for p in found {
         if in_collection(conn, p)? {
@@ -60,7 +60,7 @@ pub fn candidates(conn: &Connection, found: &[NewPaper], terms: &[String]) -> Ap
             doi: p.doi.clone(),
             source: p.source_name.clone(),
             cited_by: p.cited_by,
-            matches: matches_all(&p.title, p.abstract_text.as_deref(), terms),
+            matches: matches(p),
         });
     }
     out.sort_by(|a, b| b.matches.cmp(&a.matches).then(b.cited_by.cmp(&a.cited_by)));
@@ -91,7 +91,7 @@ mod tests {
             NewPaper { ext_id: "s2:x".into(), doi: Some("10.1/known".into()), title: "Same DOI".into(), ..Default::default() },
             NewPaper { ext_id: "openalex:W9".into(), title: "Transformer cough sound study".into(), year: Some(2025), ..Default::default() },
         ];
-        let c = candidates(&conn, &found, &["transformer".into(), "cough sound".into()]).unwrap();
+        let c = candidates(&conn, &found, |p| matches_all(&p.title, None, &["transformer".into(), "cough sound".into()])).unwrap();
         assert_eq!(c.len(), 1);
         assert!(c[0].matches);
     }

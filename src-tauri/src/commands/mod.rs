@@ -10,6 +10,9 @@ pub mod collection;
 pub mod conflicts;
 pub mod duplicates;
 pub mod enrich;
+pub mod evidence_ai;
+pub mod evidence_cells;
+pub mod evidence_map;
 pub mod export;
 pub mod export_by;
 pub mod filter;
@@ -83,6 +86,10 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         authors::author_names, authors::merge_authors, authors::split_author,
         synonyms::keyword_synonyms, synonyms::merge_keywords, synonyms::remove_synonym,
         analysis::affiliations, analysis::country_table, analysis::structure, analysis::countries, analysis::gaps,
+        evidence_map::evidence_setup, evidence_map::apply_evidence_template, evidence_map::save_evidence_axis, evidence_map::delete_evidence_axis,
+        evidence_map::evidence_map, evidence_map::evidence_documents, evidence_map::set_evidence_entry,
+        evidence_ai::evidence_ai_preview, evidence_ai::evidence_ai_fill, evidence_ai::clear_evidence_ai,
+        evidence_cells::check_evidence_cell, evidence_cells::save_evidence_gap, evidence_cells::mark_evidence_cell, evidence_cells::export_evidence_map,
         analysis::set_gap_review, analysis::gap_history,
         verify::verify_gaps,
         idea::test_idea, idea::check_idea, idea::save_idea, idea::saved_ideas, idea::remove_idea,

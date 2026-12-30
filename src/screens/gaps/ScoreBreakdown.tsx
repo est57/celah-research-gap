@@ -27,7 +27,9 @@ export function ScoreBreakdown({ gap }: { gap: Gap }) {
         </div>
       ))}
       {top ? <p className="score-note">{t("Kontribusi terbesar skor berasal dari {part}.", { part: top.label.toLowerCase() })}</p> : null}
-      <p className="muted score-note">{t("Kebaruan menunjukkan seberapa jarang topik dibahas, Bukti menunjukkan banyaknya data pendukung, dan Momentum menunjukkan seberapa baru dokumennya dibandingkan koleksi.")}</p>
+      <p className="muted score-note">{gap.kind === "evidence"
+        ? t("Kebaruan menunjukkan seberapa jarang gabungan ini dibahas, Bukti menunjukkan banyaknya data pendukung, dan Cakupan menunjukkan berapa banyak dokumen yang terbaca pada kedua aspek.")
+        : t("Kebaruan menunjukkan seberapa jarang topik dibahas, Bukti menunjukkan banyaknya data pendukung, dan Momentum menunjukkan seberapa baru dokumennya dibandingkan koleksi.")}</p>
     </div>
   );
 }

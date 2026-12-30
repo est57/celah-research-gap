@@ -32,6 +32,12 @@ pub fn with_english<T>(on: bool, f: impl FnOnce() -> T) -> T {
     f()
 }
 
+/// A decimal as the current language writes it: 2,2 or 2.2.
+pub fn decimal(v: f64, digits: usize) -> String {
+    let s = format!("{v:.digits$}");
+    if english() { s } else { s.replace('.', ",") }
+}
+
 /// `tr!("Indonesia", "English")`: picks the text for the current language. Each side is
 /// evaluated only when chosen, so both may be `format!` calls.
 #[macro_export]

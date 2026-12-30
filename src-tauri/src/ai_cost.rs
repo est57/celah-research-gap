@@ -1,4 +1,4 @@
-//! A rough cost of reading an article, shown before anything is sent. List prices in US
+//! A rough cost of reading an article or a set of abstracts, shown before anything is sent. List prices in US
 //! dollars per million tokens, checked in December 2026 on the providers' own pages; the
 //! window names that month, so change both together.
 
@@ -25,6 +25,15 @@ pub fn article(p: Provider, chars: usize) -> f64 {
     ((chars as f64 / CHARS_PER_TOKEN + FIXED_TOKENS) * input + ANSWER_TOKENS * output) / 1e6
 }
 
+/// Answer and reasoning per document when abstracts are sorted into categories.
+const SORT_TOKENS: f64 = 450.0;
+
+/// `chars` counts everything sent: instructions once per request, titles and abstracts.
+pub fn sorting(p: Provider, chars: usize, documents: usize) -> f64 {
+    let (_, input, output) = price(p);
+    (chars as f64 / CHARS_PER_TOKEN * input + documents as f64 * SORT_TOKENS * output) / 1e6
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -36,6 +45,8 @@ mod tests {
         }
         let long = article(Provider::Openai, 65_000);
         assert!((0.03..0.05).contains(&long), "{long}");
+        let thirty = sorting(Provider::Openai, 90_000, 30);
+        assert!((0.05..0.15).contains(&thirty), "{thirty}");
         assert!(article(Provider::Openai, 0) > 0.0 && article(Provider::Gemini, 65_000) < long);
     }
 }

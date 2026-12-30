@@ -35,6 +35,7 @@ export function AuditView() {
     [t("Saran yang sesuai keputusan peneliti"), t("{f} dari {d}", { f: formatInt(u.followed), d: formatInt(u.decided) })],
     [t("Sel matriks literatur"), t("{a} diisi AI dari abstrak, {p} diisi AI dari PDF, {u} diisi peneliti", { a: formatInt(u.matrixAiCells - u.matrixPdfCells), p: formatInt(u.matrixPdfCells), u: formatInt(u.matrixUserCells) })],
     [t("Artikel yang dibaca AI dari PDF"), formatInt(u.pdfReads)],
+    [t("Pembacaan AI untuk Peta bukti"), t("{n} pembacaan per aspek, {r} tidak dipakai karena tanpa kutipan yang cocok", { n: formatInt(u.evidenceReads), r: formatInt(u.evidenceRejected) })],
     [t("Vektor makna"), formatInt(u.vectors)],
     [t("Draf tinjauan, uji mendalam, kontradiksi"), `${formatInt(u.drafts)} · ${formatInt(u.deepChecks)} · ${formatInt(u.conflicts)}`],
     [t("Asisten riset"), t("{r} percakapan, {s} langkah, {a} disetujui, {d} ditolak", { r: formatInt(u.agentRuns), s: formatInt(u.agentSteps), a: formatInt(u.agentApproved), d: formatInt(u.agentDeclined) })],

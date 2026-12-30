@@ -2,7 +2,8 @@
 //! publication years' average but share few references with the other fronts.
 
 use super::model::{part, slug, Draft, EvidenceRef, Kind, Signal};
-use super::Ctx;
+use super::{meeting, Ctx};
+use crate::lang::decimal;
 use crate::tr;
 use crate::analysis::coupling_map::{self, CouplingCluster, CouplingMapParams};
 use crate::error::AppResult;
@@ -34,10 +35,13 @@ pub fn detect(conn: &Connection, ctx: &Ctx) -> AppResult<Vec<Draft>> {
     }
     let mut out = Vec::new();
     for c in map.clusters.iter().filter(|c| c.quadrant == "niche" && c.size >= MIN_SIZE && c.impact >= MIN_IMPACT && c.id != main.id) {
-        let Some(a) = c.keywords.first() else { continue };
-        let b = &main.keywords[0];
+        // Fronts that cite different works may still share topics; those are no gap.
+        let (own, other): (Vec<&str>, Vec<&str>) = (c.keywords.iter().map(String::as_str).collect(), main.keywords.iter().map(String::as_str).collect());
+        let Some((a, b)) = meeting::apart(ctx, &own, &other) else { continue };
         let ys = years(conn, &c.members)?;
-        out.push(draft(c, main, a, b, ctx.momentum_of_years(&ys), ctx.momentum_why_of(&ys)));
+        let mut d = draft(c, main, a, b, ctx.momentum_of_years(&ys), ctx.momentum_why_of(&ys));
+        d.signals.extend(meeting::signal(ctx, a, b));
+        out.push(d);
     }
     Ok(out)
 }
@@ -54,8 +58,8 @@ fn draft(c: &CouplingCluster, main: &CouplingCluster, a: &str, b: &str, momentum
         ),
         statement: tr!(
             format!(
-                "{} dokumen tentang ({}) saling merujuk karya yang sama dan disitasi {:.1} kali rata-rata tahun terbitnya, tetapi jarang berbagi rujukan dengan front utama ({}). Pendekatan dari front ini belum banyak dibawa ke arus utama.",
-                c.size, c.keywords.join(", "), c.impact, main.keywords.join(", ")
+                "{} dokumen tentang ({}) saling merujuk karya yang sama dan disitasi {} kali rata-rata tahun terbitnya, tetapi jarang berbagi rujukan dengan front utama ({}). Pendekatan dari front ini belum banyak dibawa ke arus utama.",
+                c.size, c.keywords.join(", "), decimal(c.impact, 1), main.keywords.join(", ")
             ),
             format!(
                 "{} documents on ({}) cite the same works and are cited {:.1} times the average for their publication years, yet rarely share references with the main front ({}). Approaches from this front have not yet reached the mainstream.",
@@ -69,7 +73,7 @@ fn draft(c: &CouplingCluster, main: &CouplingCluster, a: &str, b: &str, momentum
                 format!("shares fewer references with other fronts than {:.0}% of the clusters", (1.0 - c.x) * 100.0)
             )),
             part(tr!("Bukti", "Evidence"), c.size as f64 / 10.0).because(tr!(
-                format!("{} dokumen di klaster, dampak sitasi {:.2}", c.size, c.impact),
+                format!("{} dokumen di klaster, dampak sitasi {}", c.size, decimal(c.impact, 2)),
                 format!("{} documents in the cluster, citation impact {:.2}", c.size, c.impact)
             )),
             part("Momentum", momentum).because(momentum_why),
@@ -77,7 +81,7 @@ fn draft(c: &CouplingCluster, main: &CouplingCluster, a: &str, b: &str, momentum
         signals: vec![Signal {
             analysis: tr!("Peta kopling", "Coupling map"),
             finding: tr!(
-                format!("kuadran niche berdampak, dampak {:.2}, sentralitas {:.1}", c.impact, c.centrality),
+                format!("kuadran niche berdampak, dampak {}, sentralitas {}", decimal(c.impact, 2), decimal(c.centrality, 1)),
                 format!("high-impact niche quadrant, impact {:.2}, centrality {:.1}", c.impact, c.centrality)
             ),
             screen: "intellectual",

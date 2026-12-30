@@ -1,6 +1,7 @@
 //! Exporting the collection (CSV, BibTeX, RIS) and backing up the database file.
 
 pub mod csv_out;
+pub mod evidence;
 pub mod replication;
 mod replication_tables;
 #[cfg(test)]

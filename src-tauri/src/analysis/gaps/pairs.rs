@@ -14,15 +14,33 @@ const MAX_RESULTS: usize = 6;
 /// A keyword may appear in at most this many results, so one hub does not dominate.
 const MAX_PER_WORD: usize = 2;
 
-/// Context similarity above which two keywords are treated as substitutes.
+/// Context similarity above which two keywords are treated as substitutes. On four collections
+/// this caught 96% of keywords split at random into two names and kept 89% of the rare pairs.
 const MAX_CONTEXT_SIMILARITY: f64 = 0.25;
 
-/// Cosine similarity of two keywords' co-occurrence profiles with the other top keywords.
+/// How much more often each pair of the top `n` keywords meets than chance predicts
+/// (positive pointwise mutual information). Raw counts would make all keywords look alike,
+/// because every one of them mostly meets the same few common keywords. Anchors say nothing
+/// about a keyword's context, so their columns stay empty.
+fn associations(ctx: &Ctx, n: usize) -> Vec<Vec<f64>> {
+    let net = &ctx.net;
+    let mut out = vec![vec![0.0; n]; n];
+    for (&(i, j), &c) in &net.pairs {
+        if i < n && j < n {
+            let v = ((c * net.years.len() as i64) as f64 / (net.freq[i] * net.freq[j]) as f64).ln().max(0.0);
+            out[i][j] = if ctx.is_anchor(j) { 0.0 } else { v };
+            out[j][i] = if ctx.is_anchor(i) { 0.0 } else { v };
+        }
+    }
+    out
+}
+
+/// Cosine similarity of two keywords' associations with the other top keywords.
 /// Synonyms ("chest radiography" / "chest x-ray") rarely appear together but share the same
 /// neighbours; real gaps (a method and a field that never met) have different neighbours.
-fn context_similarity(co: &[Vec<f64>], i: usize, j: usize) -> f64 {
+fn context_similarity(assoc: &[Vec<f64>], i: usize, j: usize) -> f64 {
     let (mut dot, mut ni, mut nj) = (0.0, 0.0, 0.0);
-    for (k, (a, b)) in co[i].iter().zip(&co[j]).enumerate() {
+    for (k, (a, b)) in assoc[i].iter().zip(&assoc[j]).enumerate() {
         if k != i && k != j {
             dot += a * b;
             ni += a * a;
@@ -32,35 +50,42 @@ fn context_similarity(co: &[Vec<f64>], i: usize, j: usize) -> f64 {
     if ni == 0.0 || nj == 0.0 { 0.0 } else { dot / (ni.sqrt() * nj.sqrt()) }
 }
 
+/// Two frequent keywords that name different concepts, and how they meet in the collection.
+pub(crate) struct Pair {
+    pub i: usize,
+    pub j: usize,
+    pub observed: i64,
+    pub expected: f64,
+    pub similarity: f64,
+}
+
+/// Every pair of the top keywords frequent enough to judge, rare together or not.
+pub(crate) fn all(ctx: &Ctx) -> Vec<Pair> {
+    let net = &ctx.net;
+    let n = net.labels.len().min(TOP_WORDS);
+    let assoc = associations(ctx, n);
+    let mut out = Vec::new();
+    for i in (0..n).filter(|&i| !ctx.is_anchor(i)) {
+        for j in (i + 1..n).filter(|&j| !ctx.is_anchor(j)) {
+            let expected = (net.freq[i] * net.freq[j]) as f64 / net.years.len() as f64;
+            if expected >= MIN_EXPECTED && !share_word(&net.labels[i], &net.labels[j]) {
+                let observed = net.pairs.get(&(i, j)).copied().unwrap_or(0);
+                out.push(Pair { i, j, observed, expected, similarity: context_similarity(&assoc, i, j) });
+            }
+        }
+    }
+    out
+}
+
 pub fn detect(ctx: &Ctx) -> Vec<Draft> {
     let net = &ctx.net;
-    let n_docs = net.years.len() as f64;
     let n = net.labels.len().min(TOP_WORDS);
-    let mut co = vec![vec![0.0; n]; n];
-    for (&(i, j), &c) in &net.pairs {
-        if i < n && j < n {
-            co[i][j] = c as f64;
-            co[j][i] = c as f64;
-        }
-    }
-    let mut candidates = Vec::new();
-    for i in 0..n {
-        for j in i + 1..n {
-            let expected = (net.freq[i] * net.freq[j]) as f64 / n_docs;
-            let observed = net.pairs.get(&(i, j)).copied().unwrap_or(0);
-            let ratio = observed as f64 / expected;
-            if expected < MIN_EXPECTED || ratio > MAX_RATIO || share_word(&net.labels[i], &net.labels[j]) || ctx.is_anchor(i) || ctx.is_anchor(j) {
-                continue;
-            }
-            if context_similarity(&co, i, j) > MAX_CONTEXT_SIMILARITY {
-                continue;
-            }
-            candidates.push((i, j, observed, expected, ratio));
-        }
-    }
-    let mut drafts: Vec<(f64, Draft, usize, usize)> = candidates
+    let candidates = all(ctx)
         .into_iter()
-        .map(|(i, j, observed, expected, ratio)| {
+        .map(|p| (p.i, p.j, p.observed, p.expected, p.observed as f64 / p.expected, p.similarity))
+        .filter(|&(.., ratio, similarity)| ratio <= MAX_RATIO && similarity <= MAX_CONTEXT_SIMILARITY);
+    let mut drafts: Vec<(f64, Draft, usize, usize)> = candidates
+        .map(|(i, j, observed, expected, ratio, _)| {
             let union: Vec<usize> = net.docs[i].iter().chain(&net.docs[j]).copied().collect();
             let (fa, fb) = (net.freq[i], net.freq[j]);
             let parts = vec![

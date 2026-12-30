@@ -26,6 +26,7 @@ prisma.json           PRISMA 2020 flow counts\n\
 gaps.json             gap candidates with scores, evidence, reviews and verification\n\
 deep_checks.json      text evidence and feasibility checks of gaps\n\
 literature_matrix.csv aim, method, data, result, limitation per document, with who wrote each cell and the AI model\n\
+evidence_map_*.csv    axes, hand-made entries (empty = not stated), AI readings with their quotes, and marked cells of the evidence map\n\
 pdf_ai_readings.csv   what AI read in attached PDFs, with the quote and page it rests on\n\
 ai_usage.json / methods_ai.txt  how AI was used and a methods paragraph about it\n\
 agent_steps.csv       every step of the research assistant and whether it was approved\n\

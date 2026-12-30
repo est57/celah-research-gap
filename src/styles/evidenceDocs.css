@@ -1,0 +1,103 @@
+/* Evidence map: the documents of a cell and the form for an aspect's categories. */
+.ev-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-faint);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ev-open {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.ev-edit {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  background: var(--sunken);
+}
+
+.ev-abstract {
+  max-height: 180px;
+  overflow-y: auto;
+  line-height: 1.55;
+}
+
+.ev-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ev-options legend {
+  padding: 0 0 4px;
+  font-weight: 600;
+}
+
+.ev-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ev-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ev-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) auto;
+  align-items: start;
+  gap: 8px;
+}
+
+.ev-rows[data-country="true"] li {
+  grid-template-columns: minmax(0, 320px) auto;
+  justify-content: start;
+}
+
+.ev-rows textarea {
+  height: auto;
+  padding: 5px 8px;
+  resize: vertical;
+}
+
+@container years (max-width: 640px) {
+  .ev-rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ev-rows textarea {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+.ev-quote {
+  display: block;
+  margin-top: 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line-soft);
+  color: var(--muted);
+}
+
+.ev-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.45;
+}
+
+.ev-ai .ev-actions > span {
+  flex: 1 1 300px;
+}

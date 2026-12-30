@@ -28,7 +28,7 @@ pub fn extras(conn: &Connection, gaps: &[&Gap], used: &[Vec<i64>], extra: usize)
     )?;
     let docs: Vec<(i64, i64, String)> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<Result<_, _>>()?;
     let texts: Vec<String> = docs.iter().map(|d| d.2.clone()).collect();
-    let terms: Vec<GapTerms> = gaps.iter().map(|g| GapTerms { title: g.title.clone(), terms: g.terms.clone() }).collect();
+    let terms: Vec<GapTerms> = gaps.iter().map(|g| GapTerms { title: g.title.clone(), terms: g.words.clone() }).collect();
     let hits = matcher::matches(&texts, &terms);
     Ok(gaps
         .iter()

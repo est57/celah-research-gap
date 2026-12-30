@@ -5,6 +5,7 @@ use super::model::{part, Draft, EvidenceRef, Kind, Signal};
 use crate::analysis::idea::{compute, IdeaParams};
 use crate::db::ideas;
 use crate::error::AppResult;
+use crate::lang::decimal;
 use crate::tr;
 use rusqlite::Connection;
 
@@ -29,8 +30,8 @@ pub fn detect(conn: &Connection) -> AppResult<Vec<Draft>> {
             title: tr!(format!("{a} dengan {b}: ide yang Anda uji"), format!("{a} with {b}: your tested idea")),
             statement: tr!(
                 format!(
-                    "\"{a}\" muncul di {} dokumen dan \"{b}\" di {} dokumen, tetapi keduanya hanya muncul bersama di {} dokumen, sementara bila tidak saling terkait diperkirakan sekitar {:.1}.",
-                    r.with_a, r.with_b, r.with_both, r.expected
+                    "\"{a}\" muncul di {} dokumen dan \"{b}\" di {} dokumen, tetapi keduanya hanya muncul bersama di {} dokumen, sementara bila tidak saling terkait diperkirakan sekitar {}.",
+                    r.with_a, r.with_b, r.with_both, decimal(r.expected, 1)
                 ),
                 format!(
                     "\"{a}\" appears in {} documents and \"{b}\" in {} documents, but they appear together in only {} documents, against about {:.1} expected if they were unrelated.",
@@ -40,7 +41,7 @@ pub fn detect(conn: &Connection) -> AppResult<Vec<Draft>> {
             terms: vec![a.clone(), b.clone()],
             parts: vec![
                 part(tr!("Kebaruan", "Novelty"), 1.0 - ratio.min(1.0)).because(tr!(
-                    format!("muncul bersama di {} dokumen, sedangkan perkiraannya {:.1}", r.with_both, r.expected),
+                    format!("muncul bersama di {} dokumen, sedangkan perkiraannya {}", r.with_both, decimal(r.expected, 1)),
                     format!("together in {} documents, {:.1} expected", r.with_both, r.expected)
                 )),
                 part(tr!("Bukti", "Evidence"), ((r.with_a.min(r.with_b)) as f64 / 15.0).min(1.0)).because(tr!(
@@ -52,7 +53,7 @@ pub fn detect(conn: &Connection) -> AppResult<Vec<Draft>> {
             signals: vec![Signal {
                 analysis: tr!("Uji ide celah", "Gap idea test"),
                 finding: tr!(
-                    format!("{} dari {} dokumen menggabungkan keduanya (perkiraan {:.1})", r.with_both, r.documents, r.expected),
+                    format!("{} dari {} dokumen menggabungkan keduanya (perkiraan {})", r.with_both, r.documents, decimal(r.expected, 1)),
                     format!("{} of {} documents combine both (expected {:.1})", r.with_both, r.documents, r.expected)
                 ),
                 screen: "gaps",

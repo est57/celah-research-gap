@@ -444,8 +444,8 @@ menunjukkan tahun terbit karya lama yang paling banyak dirujuk.
 
 ## 8. Mencari celah
 
-Urutan yang disarankan: lihat Tema peluang, tinjau kandidat di Gap Explorer, uji ide sendiri bila ada, lalu
-verifikasi celah yang diterima.
+Urutan yang disarankan: lihat Tema peluang, tinjau kandidat di Gap Explorer, periksa [Peta bukti](#peta-bukti), uji
+ide sendiri bila ada, lalu verifikasi celah yang diterima.
 
 ### Tema peluang
 
@@ -486,6 +486,7 @@ Di bagian bawah rincian terdapat rumusan masalah, pertanyaan, dan tujuan penelit
 | Front terisolasi | Kelompok dokumen yang banyak disitasi tetapi jarang berbagi rujukan dengan front utama |
 | Eksplisit | Penulis sendiri menyebut hal yang belum diteliti (*future work*, keterbatasan) |
 | Ide peneliti | Dua konsep yang Anda uji sendiri di **Uji ide celah** |
+| Celah bukti | Gabungan dua aspek penelitian yang Anda simpan dari **Peta bukti** |
 
 ### Uji mendalam
 
@@ -493,6 +494,87 @@ AI memeriksa teks koleksi dan paper terbaru, lalu memberi putusan *Masih terbuka
 terjawab* beserta kutipan yang mendukung dan membantah. Kutipan yang tidak ditemukan di teks aslinya tidak
 ditampilkan. Nilai **Kelayakan** membantu menilai apakah celah tersebut realistis untuk diteliti. Dengan kunci
 Semantic Scholar, cuplikan isi paper ikut diperiksa.
+
+### Peta bukti
+
+Peta bukti menyilangkan dua aspek penelitian, misalnya metode dan objek, untuk menunjukkan gabungan yang jarang
+diteliti. Setiap sel berisi jumlah dokumen pada gabungan itu. Fitur ini berlaku untuk semua bidang dan dapat dipakai
+tanpa AI.
+
+Buka **Gap Explorer**, tab **Peta bukti**, lalu pilih templat yang paling dekat dengan bidang Anda.
+
+![Pilihan templat aspek](panduan/gambar/38-peta-templat.png)
+
+- **Pakai templat** (1) menambahkan beberapa aspek beserta kategori dan istilahnya. Semuanya dapat diubah.
+- **Buat aspek** (2) dipakai bila bidang Anda memerlukan kategori khusus, misalnya jenis naskah atau aliran teori.
+
+Setelah itu, peta langsung ditampilkan.
+
+![Tab Peta bukti](panduan/gambar/39-peta-bukti.png)
+
+1. Pilih aspek untuk **Baris** (1) dan **Kolom**.
+2. Bila perlu, gunakan **Batasi pada** (2) untuk melihat satu kategori dari aspek lain, misalnya hanya dokumen
+   tentang Indonesia.
+3. Periksa cakupannya (3), yaitu jumlah dokumen yang kategorinya diketahui pada kedua aspek. Calon celah baru
+   ditampilkan bila cakupannya sedikitnya 60%.
+4. Klik sel untuk melihat dokumennya. Mulai dari sel berbingkai oranye (4).
+5. Arti warna sel tercantum di bawah tabel (5).
+6. Simpan peta sebagai CSV, SVG, atau PNG (6) untuk naskah Anda.
+
+| Tanda sel | Artinya |
+| --- | --- |
+| Terisi | Gabungan ini sudah cukup banyak dibahas dalam koleksi |
+| Calon celah | Jauh lebih jarang daripada perkiraan, dan kecil kemungkinannya terjadi secara kebetulan |
+| Jarang, cakupan belum cukup | Tampak jarang, tetapi terlalu banyak dokumen yang belum terbaca untuk menyimpulkannya |
+| Belum dapat dinilai | Dokumennya terlalu sedikit; sel yang kosong pun masih dapat terjadi secara kebetulan |
+| Tidak relevan | Anda menandai gabungan ini tidak masuk akal untuk diteliti |
+
+*Perkiraan* adalah jumlah dokumen yang wajar bila kedua kategori tidak saling berkaitan.
+
+### Menilai sel pada Peta bukti
+
+![Isi sebuah sel pada Peta bukti](panduan/gambar/40-peta-sel.png)
+
+1. Tanyakan dahulu apakah gabungannya masuk akal. Bila tidak, klik **Tandai tidak relevan** (2).
+2. Baca dokumennya. Bila kategorinya keliru, klik **Periksa kategori** (4), perbaiki, lalu klik **Simpan kategori**.
+   Isian Anda selalu didahulukan.
+3. Isi **Topik pencarian**, lalu klik **Cek literatur terbaru** (3) untuk mencari paper dua tahun terakhir di
+   OpenAlex.
+4. Bila gabungannya masih menarik, klik **Simpan sebagai celah** (1). Celah itu muncul di Gap Explorer dan dapat
+   direview serta dimasukkan ke laporan.
+
+Sel yang jarang hanya berarti jarang *dalam koleksi Anda*. Penyebabnya bisa kata kunci pencarian yang sempit, jadi
+periksa literaturnya sebelum menyebutnya celah.
+
+### Menambah cakupan Peta bukti
+
+Kategori dibaca dari judul dan abstrak dengan mencocokkan istilah. Bila cakupannya rendah, mulai dari istilahnya.
+
+![Form Ubah kategori](panduan/gambar/41-peta-kategori.png)
+
+1. Klik **Ubah kategori** di samping aspek, lalu sesuaikan nama kategorinya (1).
+2. Tambahkan istilah (2) yang lazim di bidang Anda, dalam bahasa Indonesia dan Inggris. Tanda `*` mencakup semua
+   akhiran, misalnya `survey*` juga mengenali *surveys*.
+3. Klik **Tambah kategori** (3) bila ada yang belum tercakup. Satu aspek memuat paling banyak 12 kategori.
+4. Klik **Simpan** (4). Peta dihitung ulang.
+
+Untuk dokumen yang masih tersisa, klik **Lihat ... dokumen yang belum terbaca** dan isi sendiri, atau klik
+**Lengkapi dengan AI**. Pilihan AI memerlukan [kunci penyedia AI](#memilih-penyedia-ai).
+
+![Persetujuan sebelum abstrak dikirim ke penyedia AI](panduan/gambar/42-peta-ai.png)
+
+1. Periksa jumlah dokumen dan penyedianya (1) serta perkiraan biayanya (2). Satu kali jalan mengirim paling banyak
+   30 judul dan abstrak.
+2. Klik **Kirim dan baca** (3). Tidak ada yang dikirim sebelum Anda menekan tombol ini.
+3. Setelah selesai, klik **Periksa isian AI** dan bandingkan setiap kategori dengan kutipannya.
+
+![Dokumen yang dibaca AI beserta kutipannya](panduan/gambar/43-peta-periksa-ai.png)
+
+- Kutipan (1) selalu berasal dari judul atau abstrak. Jawaban yang kutipannya tidak ditemukan di sana tidak dipakai.
+- Kutipan yang cocok belum menjamin kategorinya tepat. Perbaiki yang keliru melalui **Periksa kategori** (2).
+- **Hapus isian AI** menghapus semua isian AI pada kedua aspek. Isian Anda sendiri tetap ada.
+- Bila dipakai dalam naskah, sebutkan pemakaian AI ini. Kalimatnya tersedia di
+  [Audit dan replikasi](#audit-dan-replikasi).
 
 ### Uji ide celah
 
@@ -592,7 +674,7 @@ Tab **Audit & replikasi** mencatat penggunaan AI pada proyek dan menyiapkan bukt
    baru** (2), lalu nilai setiap dokumen tanpa melihat saran AI. Hasilnya dilaporkan sebagai Cohen's kappa dan tidak
    mengubah keputusan skrining Anda.
 3. **Paket replikasi**: klik **Simpan paket replikasi** (3) untuk membuat satu file `.zip` berisi kueri, koleksi,
-   keputusan skrining, kandidat celah, matriks, jejak AI, dan angka PRISMA.
+   keputusan skrining, kandidat celah, Peta bukti, matriks, jejak AI, dan angka PRISMA.
 
 ## 10. Cadangan dan bantuan
 
@@ -638,6 +720,7 @@ Jangan menyalin berkas basis data secara langsung ketika Celah sedang terbuka.
 | Historiograf atau kopling kosong | Lengkapi rujukan dari OpenAlex di **Intelektual**, tab Historiograf |
 | Peta negara kosong | Lengkapi afiliasi di **Penulis**, tab Afiliasi |
 | Kandidat celah tampak tidak masuk akal | [Satukan sinonim dan nama penulis](#5-merapikan-data), lalu tinjau lagi |
+| Peta bukti tidak menampilkan calon celah | [Tambah cakupannya](#menambah-cakupan-peta-bukti) sampai sedikitnya 60%; bila sudah, memang belum ada gabungan yang cukup jarang |
 | Jumlah dokumen pada analisis lebih sedikit dari koleksi | Periksa Filter analisis dan dokumen yang ditandai *Keluar* |
 | Fitur AI ditolak atau tombolnya tidak dapat diklik | [Pasang kunci penyedia AI](#memilih-penyedia-ai) |
 | Topik semantik tidak tersedia | DeepSeek tidak mendukungnya; pilih OpenAI atau Google Gemini |

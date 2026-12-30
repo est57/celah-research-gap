@@ -36,6 +36,10 @@ pub fn frame(kind: Kind, a: &str, b: Option<&str>) -> Framing {
             format!("Tema {a} sudah matang di dalam kelompoknya sendiri tetapi jarang dikaitkan dengan {b}, sehingga temuannya belum dimanfaatkan secara luas."),
             format!("The {a} theme is mature within its own cluster but rarely linked to {b}, so its findings are not yet widely used.")
         ),
+        Kind::Evidence => tr!(
+            format!("Kekuatan bukti tentang gabungan \"{a}\" dan \"{b}\" belum dapat dipastikan dari literatur yang dikaji."),
+            format!("The strength of the evidence on combining \"{a}\" and \"{b}\" cannot yet be established from the literature reviewed.")
+        ),
         _ => tr!(
             format!("{a} dan {b} sama-sama banyak diteliti, tetapi jarang diteliti bersama, sehingga belum diketahui bagaimana keduanya dapat saling melengkapi."),
             format!("{a} and {b} are both widely studied but rarely together, so it is not yet known how they can complement each other.")
@@ -90,7 +94,7 @@ mod tests {
 
     #[test]
     fn every_kind_gets_five_how_questions_and_five_objectives() {
-        for kind in [Kind::Matrix, Kind::Emerging, Kind::Niche, Kind::Structural, Kind::Explicit, Kind::Idea, Kind::Front] {
+        for kind in [Kind::Matrix, Kind::Emerging, Kind::Niche, Kind::Structural, Kind::Explicit, Kind::Idea, Kind::Front, Kind::Evidence] {
             let f = frame(kind, "transformer", Some("cough sound"));
             assert_eq!((f.questions.len(), f.objectives.len()), (5, 5));
             assert!(f.questions.iter().all(|q| q.starts_with("Bagaimana") && q.ends_with('?')), "{kind:?}");

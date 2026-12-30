@@ -23,6 +23,9 @@ export interface AiUsage {
   matrixPdfCells: number;
   matrixUserCells: number;
   pdfReads: number;
+  /** Documents AI sorted into the evidence map, per aspect, and those refused for want of a real quote. */
+  evidenceReads: number;
+  evidenceRejected: number;
   vectors: number;
   drafts: number;
   deepChecks: number;

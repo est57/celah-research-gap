@@ -4,13 +4,14 @@
 
 use super::with_analysis;
 use crate::analysis::deep_check::{feasibility, quote_is_real, DeepCheck, Evidence, Passage};
-use crate::analysis::{current_year, gaps};
+use crate::analysis::gaps::{self, lookup::Lookup};
+use crate::analysis::current_year;
 use crate::db::deep_checks;
 use crate::error::{AppError, AppResult};
 use crate::openai::{self, Effort};
 use crate::search::SearchQuery;
 use crate::secrets::{self, Service};
-use crate::{openalex, semantic_scholar, verify, AppState};
+use crate::{semantic_scholar, verify, AppState};
 use serde_json::{json, Value};
 use tauri::State;
 
@@ -31,11 +32,20 @@ pub async fn deep_check_gap(state: State<'_, AppState>, gap_key: String) -> AppR
     run(state.inner(), &key, &gap_key).await
 }
 
-/// Gap statement and terms, plus abstracts of related collection documents.
-fn gather(state: &AppState, gap_key: &str) -> AppResult<(String, Vec<String>, Vec<Passage>, i32)> {
+struct Gathered {
+    statement: String,
+    terms: Vec<String>,
+    lookup: Lookup,
+    /// Abstracts of related collection documents.
+    passages: Vec<Passage>,
+    year: i32,
+}
+
+fn gather(state: &AppState, gap_key: &str) -> AppResult<Gathered> {
     with_analysis(state, |conn| {
         let gap = gaps::compute(conn)?.gaps.into_iter().find(|g| g.key == gap_key)
             .ok_or_else(|| AppError::Invalid(crate::tr!("celah tidak ditemukan; muat ulang Gap Explorer", "gap not found; reload Gap Explorer").into()))?;
+        let lookup = Lookup::of(conn, &gap)?;
         let mut stmt = conn.prepare("SELECT id, title, year, COALESCE(abstract, ''), COALESCE(keywords, '') FROM papers ORDER BY cited_by DESC")?;
         let evidence: Vec<i64> = gap.evidence.iter().map(|e| e.paper_id).collect();
         let mut passages = Vec::new();
@@ -44,27 +54,27 @@ fn gather(state: &AppState, gap_key: &str) -> AppResult<(String, Vec<String>, Ve
             // Evidence documents always count; one without an abstract (Scopus API records,
             // Crossref) is read from its title and keywords, so the check still has text.
             let text = if abs.trim().is_empty() { format!("{title}. {keywords}") } else { abs };
-            if evidence.contains(&id) || verify::matches_all(&title, Some(&text), &gap.terms) {
+            if evidence.contains(&id) || lookup.matches(&title, Some(&text), &[]) {
                 passages.push(Passage { source: "collection".into(), title, year, text: text.chars().take(1200).collect() });
             }
             if passages.len() >= 10 { break; }
         }
-        Ok((format!("{}. {}", gap.title, gap.statement), gap.terms, passages, current_year(conn)?))
+        Ok(Gathered { statement: format!("{}. {}", gap.title, gap.statement), terms: gap.terms, lookup, passages, year: current_year(conn)? })
     })
 }
 
 pub async fn run(state: &AppState, key: &crate::ai::Ai, gap_key: &str) -> AppResult<DeepCheck> {
     let opening = state.opening();
-    let (statement, terms, mut passages, year) = gather(state, gap_key)?;
-    let query = verify::query_text(&terms);
+    let Gathered { statement, terms, lookup, mut passages, year } = gather(state, gap_key)?;
+    let query = lookup.query();
     let (oa_key, s2_key) = tauri::async_runtime::spawn_blocking(|| (secrets::get(Service::Openalex), secrets::get(Service::SemanticScholar)))
         .await.map_err(|_| AppError::Internal)?;
     // New papers outside the collection: competition, and recent passages.
     let search = SearchQuery { text: query.clone(), year_from: year - 1, year_to: year, doc_type: None, max_results: 50 };
-    let found = openalex::search(&state.http, &search, oa_key.ok().flatten().as_deref()).await.unwrap_or_default();
+    let found = lookup.find(&state.http, &search, oa_key.ok().flatten().as_deref()).await.unwrap_or_default();
     let recent: Vec<_> = {
         let conn = state.db_of(opening)?;
-        found.into_iter().filter(|p| verify::matches_all(&p.title, p.abstract_text.as_deref(), &terms) && !verify::in_collection(&conn, p).unwrap_or(false)).collect()
+        found.into_iter().filter(|p| lookup.matches(&p.title, p.abstract_text.as_deref(), &p.countries) && !verify::in_collection(&conn, p).unwrap_or(false)).collect()
     };
     let recent_matching = recent.len();
     for p in recent.iter().filter(|p| p.abstract_text.is_some()).take(6) {
@@ -72,7 +82,7 @@ pub async fn run(state: &AppState, key: &crate::ai::Ai, gap_key: &str) -> AppRes
     }
     let mut fulltext_used = false;
     if let Some(s2) = s2_key.ok().flatten() {
-        if let Ok(snips) = semantic_scholar::snippets::search(&state.http, &query, &s2).await {
+        if let Ok(snips) = semantic_scholar::snippets::search(&state.http, &lookup.plain(), &s2).await {
             fulltext_used = !snips.is_empty();
             passages.extend(snips.into_iter().take(8).map(|s| Passage { source: "fulltext".into(), title: s.title, year: None, text: s.text }));
         }

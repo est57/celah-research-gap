@@ -1,8 +1,9 @@
 //! Emerging and niche themes from the thematic map.
 
 use super::model::{part, slug, Draft, EvidenceRef, Kind, Signal};
-use super::ctx::share_word;
+use super::meeting;
 use super::Ctx;
+use crate::lang::decimal;
 use crate::tr;
 use crate::analysis::thematic::{self, Theme};
 use std::collections::HashMap;
@@ -48,8 +49,13 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
         }
         let docs = docs_of(ctx, t, &index);
         let Some(lead) = first_topic(&t.words) else { continue };
-        // The other side of the gap must be a different concept, not a variant of the theme.
-        let main_lead = main_topics.iter().find(|m| **m != lead && !share_word(m, &lead)).cloned();
+        // The other side of the gap is a main topic the theme rarely meets. A theme that meets
+        // them all is small, not cut off, and no gap.
+        let mains: Vec<&str> = main_topics.iter().map(String::as_str).collect();
+        let main_lead = meeting::apart(ctx, &[lead.as_str()], &mains).map(|(_, m)| m.to_string());
+        if main_lead.is_none() && !mains.is_empty() {
+            continue;
+        }
         // Newest evidence comes from the theme's leading keyword, so it is on topic.
         let lead_docs = index.get(lead.as_str()).map(|&i| ctx.net.docs[i].clone()).unwrap_or_default();
         let mut evidence: Vec<EvidenceRef> = ctx.newest(&lead_docs, 2).into_iter().map(|id| EvidenceRef { paper_id: id, role: "mendukung", quote: None }).collect();
@@ -98,7 +104,7 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
         out.push(Draft {
             key: format!("{}:{}", if emerging { "emerging" } else { "niche" }, slug(&lead)),
             kind,
-            terms: std::iter::once(lead.clone()).chain(main_lead.clone().filter(|m| *m != lead)).collect(),
+            terms: std::iter::once(lead.clone()).chain(main_lead.clone()).collect(),
             title,
             statement,
             parts: vec![
@@ -112,15 +118,15 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
                 )),
                 part("Momentum", ctx.momentum(&docs)).because(ctx.momentum_why(&docs)),
             ],
-            signals: vec![Signal {
+            signals: std::iter::once(Signal {
                 analysis: tr!("Peta tematik", "Thematic map"),
                 finding: tr!(
-                    format!("Sentralitas {:.2}, densitas {:.2}, {} dokumen terbit {period}", t.centrality, t.density, pct(t.recent_share)),
+                    format!("Sentralitas {}, densitas {}, {} dokumen terbit {period}", decimal(t.centrality, 2), decimal(t.density, 2), pct(t.recent_share)),
                     format!("Centrality {:.2}, density {:.2}, {} of documents published in {period}", t.centrality, t.density, pct(t.recent_share))
                 ),
                 screen: "conceptual",
                 tab: None,
-            }],
+            }).chain(main_lead.as_ref().and_then(|m| meeting::signal(ctx, &lead, m))).collect(),
             evidence,
         });
     }

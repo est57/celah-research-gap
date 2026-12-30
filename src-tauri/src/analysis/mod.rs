@@ -26,6 +26,7 @@ pub mod evolution;
 pub mod factorial;
 pub mod forecast;
 pub mod kappa;
+pub mod evidence_map;
 pub mod gaps;
 pub mod historiograph;
 pub mod idea;

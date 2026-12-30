@@ -1,0 +1,57 @@
+//! Engineering, informatics and data science.
+
+use super::AxisDef;
+
+pub const AXES: [AxisDef; 4] = [
+    AxisDef { id: "Teknik yang dipakai", en: "Technique", rows: &[
+        ("Pembelajaran mendalam", "Deep learning", "deep learning|convolutional|neural network*|transformer|transformers|lstm|autoencoder*|pembelajaran mendalam|jaringan saraf"),
+        ("Pembelajaran mesin klasik", "Classical machine learning", "random forest|support vector|decision tree*|k nearest|naive bayes|gradient boosting|xgboost|logistic regression|k means"),
+        ("Pembelajaran penguatan", "Reinforcement learning", "reinforcement learning|q learning|markov decision|pembelajaran penguatan"),
+        ("Pembelajaran terfederasi", "Federated learning", "federated learning|federated|pembelajaran terfederasi"),
+        ("Optimasi", "Optimisation", "optimization|optimisation|genetic algorithm*|particle swarm|heuristic*|linear programming|convex|optimasi|algoritma genetika"),
+        ("Simulasi dan model numerik", "Simulation and numerical models", "simulation*|numerical model*|finite element|digital twin*|computational fluid|simulasi|model numerik"),
+        ("Rancang bangun perangkat", "Hardware design", "prototype*|fpga|microcontroller*|circuit|hardware implementation|embedded system*|arduino|purwarupa|prototipe|mikrokontroler|rancang bangun"),
+        ("Pengujian laboratorium", "Laboratory testing", "tensile|compressive|specimen*|laboratory test*|mechanical properties|spesimen|kuat tekan|uji tarik|sifat mekanik"),
+        ("Arsitektur sistem", "System architecture", "architecture for|system architecture|middleware|microservice*|cloud computing|edge computing|fog computing|arsitektur sistem|komputasi awan"),
+        ("Kriptografi dan blockchain", "Cryptography and blockchain", "blockchain|encryption|cryptograph*|authentication|smart contract*|enkripsi|kriptografi|autentikasi"),
+        ("Studi pengguna", "User study", "user study|usability|user experience|user acceptance|questionnaire*|pengalaman pengguna|kebergunaan|kuesioner"),
+        ("Tinjauan", "Review", "survey of|this survey|systematic review|literature review|state of the art review|this review|comprehensive survey|comprehensive review|tinjauan pustaka|studi literatur"),
+    ] },
+    AxisDef { id: "Bidang penerapan", en: "Application area", rows: &[
+        ("Kesehatan", "Healthcare", "healthcare|health care|medical|patient*|clinical|disease*|wearable*|kesehatan|medis|pasien|penyakit"),
+        ("Industri dan manufaktur", "Industry and manufacturing", "manufacturing|industrial|industry 4 0|predictive maintenance|factory|industri|manufaktur|pabrik"),
+        ("Transportasi", "Transport", "vehicle*|vehicular|traffic|transportation|autonomous driving|railway|kendaraan|lalu lintas|transportasi"),
+        ("Pertanian dan pangan", "Agriculture and food", "agricultur*|crop|crops|farming|irrigation|food|livestock|pertanian|tanaman|irigasi|pangan|peternakan"),
+        ("Energi", "Energy", "smart grid*|renewable|solar|photovoltaic|wind power|battery|power system*|energi terbarukan|tenaga surya|baterai"),
+        ("Kota dan bangunan", "Cities and buildings", "smart city|smart cities|smart home*|building|buildings|construction|bridge|kota cerdas|rumah pintar|bangunan|konstruksi|jembatan"),
+        ("Lingkungan dan kebencanaan", "Environment and disasters", "environmental monitoring|air quality|water quality|pollution|climate|waste|disaster*|earthquake*|flood|floods|wildfire*|kualitas udara|kualitas air|polusi|limbah|bencana|gempa|banjir"),
+        ("Keamanan siber", "Cybersecurity", "cybersecurity|cyber security|intrusion|malware|attack|attacks|anomaly detection|keamanan siber|serangan"),
+        ("Pendidikan", "Education", "education|educational|student*|e learning|classroom|pendidikan|siswa|mahasiswa|pembelajaran daring"),
+        ("Bisnis dan keuangan", "Business and finance", "e commerce|finance|financial|banking|marketing|supply chain|bisnis|keuangan|perbankan|rantai pasok"),
+        ("Komunikasi dan jaringan", "Communications and networks", "5g|6g|wireless|mobile network*|telecommunication*|iot network*|satellite|jaringan nirkabel|telekomunikasi"),
+        ("Pemerintahan", "Public sector", "e government|public service*|public administration|military|pemerintahan|layanan publik"),
+    ] },
+    AxisDef { id: "Jenis data", en: "Data type", rows: &[
+        ("Citra dan video", "Images and video", "image|images|video|camera*|computer vision|object detection|citra|gambar|kamera"),
+        ("Suara", "Audio", "audio|speech|voice|acoustic|sound|keyword spotting|suara|ucapan"),
+        ("Teks", "Text", "natural language|text classification|sentiment|language model*|documents|tweets|analisis sentimen|teks|bahasa alami"),
+        ("Sensor dan deret waktu", "Sensors and time series", "sensor|sensors|time series|accelerometer*|vibration|gesture|activity recognition|deret waktu|getaran"),
+        ("Sinyal biologis", "Biosignals", "ecg|eeg|emg|electrocardiogra*|heart rate|biosignal*|physiological signal*|detak jantung"),
+        ("Lalu lintas jaringan", "Network traffic", "network traffic|packet|packets|intrusion detection|latency measurement*|lalu lintas jaringan"),
+        ("Data spasial dan satelit", "Spatial and satellite data", "remote sensing|satellite image*|gis|lidar|geospatial|gps|penginderaan jauh|citra satelit|sistem informasi geografis"),
+        ("Data tabel dan basis data", "Tabular data and databases", "tabular|database|databases|records|transaction data|big data|basis data|data transaksi"),
+        ("Data simulasi", "Simulated data", "simulation results|simulated data|synthetic data|simulated|data sintetis|hasil simulasi"),
+    ] },
+    AxisDef { id: "Ukuran evaluasi", en: "Evaluation measure", rows: &[
+        ("Akurasi", "Accuracy", "accuracy|precision|recall|f1|error rate|auc|mean absolute error|rmse|akurasi|presisi"),
+        ("Waktu dan latensi", "Time and latency", "latency|delay|response time|execution time|inference time|real time|latensi|waktu respons|waktu eksekusi"),
+        ("Konsumsi energi", "Energy use", "energy consumption|energy efficien*|power consumption|low power|battery life|konsumsi energi|konsumsi daya|hemat energi"),
+        ("Memori dan ukuran model", "Memory and model size", "memory footprint|memory usage|model size|kb of|quantization|pruning|model compression|ukuran model|penggunaan memori"),
+        ("Biaya", "Cost", "cost|costs|low cost|cost effective*|biaya|berbiaya rendah|murah"),
+        ("Keamanan dan privasi", "Security and privacy", "privacy|security|attack|attacks|vulnerabilit*|confidentiality|privasi|keamanan"),
+        ("Keandalan dan ketahanan", "Reliability and robustness", "reliability|robustness|robust|fault tolerance|durability|availability|keandalan|ketahanan"),
+        ("Skalabilitas", "Scalability", "scalability|scalable|throughput|bandwidth|resource utilization|skalabilitas|beban kerja"),
+        ("Kemudahan pakai", "Usability", "usability|user satisfaction|ease of use|user experience|system usability|kemudahan penggunaan|kepuasan pengguna|kebergunaan"),
+        ("Dampak lingkungan", "Environmental impact", "carbon|emission*|sustainab*|life cycle assessment|recycl*|emisi|berkelanjutan|daur ulang|jejak karbon"),
+    ] },
+];

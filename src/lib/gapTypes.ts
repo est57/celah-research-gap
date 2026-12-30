@@ -1,7 +1,7 @@
 import { tk } from "../i18n";
 import type { ScreenId } from "../nav";
 
-export type GapKind = "matrix" | "emerging" | "niche" | "structural" | "front" | "explicit" | "idea";
+export type GapKind = "matrix" | "emerging" | "niche" | "structural" | "front" | "explicit" | "idea" | "evidence";
 export type ReviewStatus = "accepted" | "check" | "rejected" | "";
 
 export interface GapSignal {
@@ -105,6 +105,7 @@ export const KIND_INFO: Record<GapKind, { label: string; letter: string; color: 
   front: { label: tk("Front terisolasi"), letter: "F", color: "#4F6D2E" },
   explicit: { label: tk("Eksplisit"), letter: "E", color: "#B8457A" },
   idea: { label: tk("Ide peneliti"), letter: "I", color: "#3B8FB5" },
+  evidence: { label: tk("Celah bukti"), letter: "P", color: "#8A6A1F" },
 };
 
 export const STATUS_LABEL: Record<Exclude<ReviewStatus, "">, string> = {

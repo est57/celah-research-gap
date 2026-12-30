@@ -24,6 +24,10 @@ pub struct AiUsage {
     pub matrix_pdf_cells: i64,
     pub matrix_user_cells: i64,
     pub pdf_reads: i64,
+    /// Documents AI sorted into the evidence map, counted once per aspect.
+    pub evidence_reads: i64,
+    /// Those whose answer had no quote in the text, so it was not used.
+    pub evidence_rejected: i64,
     pub vectors: i64,
     pub drafts: i64,
     pub deep_checks: i64,
@@ -55,7 +59,7 @@ pub fn usage(conn: &Connection) -> AppResult<AiUsage> {
         "SELECT MIN(t), MAX(t) FROM (SELECT created_at t FROM screening_ai UNION ALL SELECT created_at FROM agent_steps
          UNION ALL SELECT updated_at FROM paper_matrix WHERE source = 'ai' UNION ALL SELECT created_at FROM topic_conflicts
          UNION ALL SELECT created_at FROM review_drafts UNION ALL SELECT created_at FROM gap_deep_checks
-         UNION ALL SELECT ai_read_at FROM paper_pdfs WHERE ai_read_at IS NOT NULL)",
+         UNION ALL SELECT created_at FROM facet_ai UNION ALL SELECT ai_read_at FROM paper_pdfs WHERE ai_read_at IS NOT NULL)",
         [],
         |r| Ok((r.get(0)?, r.get(1)?)),
     )?;
@@ -70,6 +74,8 @@ pub fn usage(conn: &Connection) -> AppResult<AiUsage> {
         matrix_pdf_cells: n(conn, "SELECT COUNT(*) FROM paper_matrix m JOIN pdf_ai_cells c ON c.paper_id = m.paper_id AND c.col = m.col AND c.text = m.text WHERE m.source = 'ai'")?,
         pdf_reads: n(conn, "SELECT COUNT(*) FROM paper_pdfs WHERE ai_model IS NOT NULL")?,
         matrix_user_cells: n(conn, "SELECT COUNT(*) FROM paper_matrix WHERE source = 'user'")?,
+        evidence_reads: n(conn, "SELECT COUNT(*) FROM facet_ai")?,
+        evidence_rejected: n(conn, "SELECT COUNT(*) FROM facet_ai WHERE outcome = 'rejected'")?,
         vectors: n(conn, "SELECT COUNT(*) FROM paper_embeddings")?,
         drafts: n(conn, "SELECT COUNT(*) FROM review_drafts")?,
         deep_checks: n(conn, "SELECT COUNT(*) FROM gap_deep_checks")?,

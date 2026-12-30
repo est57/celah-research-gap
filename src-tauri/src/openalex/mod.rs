@@ -38,7 +38,21 @@ fn filter_param(q: &SearchQuery) -> String {
 }
 
 pub async fn search(client: &reqwest::Client, q: &SearchQuery, api_key: Option<&str>) -> AppResult<Vec<NewPaper>> {
-    let filter = filter_param(q);
+    fetch(client, q, Some(&q.text), filter_param(q), api_key).await
+}
+
+/// Searches titles and abstracts only, word for word: `text` may use AND, OR, "phrases" and a
+/// closing *. The plain search also reads full texts, where nearly every term occurs somewhere.
+pub async fn search_abstracts(client: &reqwest::Client, q: &SearchQuery, api_key: Option<&str>) -> AppResult<Vec<NewPaper>> {
+    fetch(client, q, None, abstracts_filter(q), api_key).await
+}
+
+fn abstracts_filter(q: &SearchQuery) -> String {
+    // A comma or bar would end the value and start another filter.
+    format!("{},title_and_abstract.search.exact:{}", filter_param(q), q.text.replace([',', '|'], " "))
+}
+
+async fn fetch(client: &reqwest::Client, q: &SearchQuery, text: Option<&str>, filter: String, api_key: Option<&str>) -> AppResult<Vec<NewPaper>> {
     let mut out = Vec::new();
     let pages = q.max_results.div_ceil(PER_PAGE);
     for page in 1..=pages {
@@ -48,12 +62,14 @@ pub async fn search(client: &reqwest::Client, q: &SearchQuery, api_key: Option<&
         let page_s = page.to_string();
         let per_page_s = PER_PAGE.to_string();
         let mut req = client.get(WORKS_URL).query(&[
-            ("search", q.text.as_str()),
             ("filter", filter.as_str()),
             ("per-page", per_page_s.as_str()),
             ("page", page_s.as_str()),
             ("select", SELECT),
         ]);
+        if let Some(text) = text {
+            req = req.query(&[("search", text)]);
+        }
         if let Some(key) = api_key {
             // OpenAlex only accepts the key as a query parameter; error logs drop the URL.
             req = req.query(&[("api_key", key)]);
@@ -69,6 +85,15 @@ pub async fn search(client: &reqwest::Client, q: &SearchQuery, api_key: Option<&
     }
     out.truncate(q.max_results as usize);
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_search_text_cannot_add_a_filter() {
+        let q = super::SearchQuery { text: "(a*) AND (b),type:x|y".into(), year_from: 2024, year_to: 2026, doc_type: None, max_results: 1 };
+        assert_eq!(super::abstracts_filter(&q), "from_publication_date:2024-01-01,to_publication_date:2026-12-31,title_and_abstract.search.exact:(a*) AND (b) type:x y");
+    }
 }
 
 #[cfg(test)]

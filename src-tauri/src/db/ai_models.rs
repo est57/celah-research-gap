@@ -18,6 +18,7 @@ pub struct ModelsByUse {
     pub screening: Models,
     pub matrix: Models,
     pub pdf: Models,
+    pub evidence: Models,
     pub vectors: Models,
     pub drafts: Models,
     /// Deep checks of gaps and conflicting findings.
@@ -45,6 +46,7 @@ pub fn by_use(conn: &Connection) -> AppResult<ModelsByUse> {
         matrix: count(conn, "FROM paper_matrix m WHERE source = 'ai' AND NOT EXISTS
             (SELECT 1 FROM pdf_ai_cells c WHERE c.paper_id = m.paper_id AND c.col = m.col AND c.text = m.text)")?,
         pdf: count(conn, "FROM (SELECT ai_model AS model FROM paper_pdfs WHERE ai_model IS NOT NULL)")?,
+        evidence: count(conn, "FROM facet_ai")?,
         vectors: count(conn, "FROM paper_embeddings")?,
         drafts: count(conn, "FROM review_drafts")?,
         checks: count(conn, "FROM (SELECT model FROM gap_deep_checks UNION ALL SELECT model FROM topic_conflicts)")?,
@@ -56,7 +58,7 @@ impl ModelsByUse {
     /// Every model once, and whether some result has none.
     pub fn all(&self) -> Models {
         let mut out = Models::default();
-        for m in [&self.screening, &self.matrix, &self.pdf, &self.drafts, &self.checks, &self.vectors, &self.agent] {
+        for m in [&self.screening, &self.matrix, &self.pdf, &self.evidence, &self.drafts, &self.checks, &self.vectors, &self.agent] {
             out.unrecorded |= m.unrecorded;
             for name in &m.names {
                 if !out.names.contains(name) {

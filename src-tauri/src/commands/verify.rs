@@ -1,9 +1,10 @@
-use crate::analysis::{current_year, gaps};
+use crate::analysis::gaps::{self, lookup::Lookup};
+use crate::analysis::current_year;
 use crate::db::checks;
 use crate::error::{AppError, AppResult};
 use crate::search::SearchQuery;
 use crate::secrets::{self, Service};
-use crate::{http, openalex, verify, AppState};
+use crate::{http, verify, AppState};
 use serde::Serialize;
 use tauri::State;
 
@@ -33,13 +34,13 @@ pub async fn verify_gaps(state: State<'_, AppState>, keys: Vec<String>) -> AppRe
     // Gaps come from the filtered collection; "already in the collection" below checks the whole one.
     let (targets, year) = super::with_analysis(&state, |conn| {
         let list = gaps::compute(conn)?;
-        let chosen: Vec<(String, Vec<String>)> = list
+        let chosen = list
             .gaps
-            .into_iter()
+            .iter()
             .filter(|g| if keys.is_empty() { g.status == "accepted" } else { keys.contains(&g.key) })
-            .map(|g| (g.key, g.terms))
             .take(MAX_TARGETS)
-            .collect();
+            .map(|g| Ok((g.key.clone(), Lookup::of(conn, g)?)))
+            .collect::<AppResult<Vec<_>>>()?;
         Ok((chosen, current_year(conn)?))
     })?;
     if targets.is_empty() {
@@ -50,20 +51,20 @@ pub async fn verify_gaps(state: State<'_, AppState>, keys: Vec<String>) -> AppRe
         .map_err(|_| AppError::Internal)??;
 
     let mut reports = Vec::new();
-    for (i, (key, terms)) in targets.iter().enumerate() {
+    for (i, (key, lookup)) in targets.iter().enumerate() {
         if i > 0 {
             http::pause(300).await;
         }
-        let query = verify::query_text(terms);
+        let query = lookup.query();
         if query.chars().count() < 2 {
             reports.push(VerifyReport { key: key.clone(), found: 0, matching: 0, verdict: "", error: Some(crate::tr!("celah ini tidak punya kata kunci untuk dicari", "this gap has no keywords to search for").into()) });
             continue;
         }
         let search = SearchQuery { text: query.clone(), year_from: year - RECENT_YEARS, year_to: year, doc_type: None, max_results: PER_GAP };
-        let report = match openalex::search(&state.http, &search, api_key.as_deref()).await {
+        let report = match lookup.find(&state.http, &search, api_key.as_deref()).await {
             Ok(found) => {
                 let mut conn = state.db_of(opening)?;
-                let papers = verify::candidates(&conn, &found, terms)?;
+                let papers = verify::candidates(&conn, &found, |p| lookup.matches(&p.title, p.abstract_text.as_deref(), &p.countries))?;
                 checks::save(&mut conn, key, &query, &papers)?;
                 let matching = papers.iter().filter(|p| p.matches).count();
                 VerifyReport { key: key.clone(), found: papers.len(), matching, verdict: checks::verdict(matching as i64), error: None }

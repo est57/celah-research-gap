@@ -7,7 +7,20 @@ use rusqlite::types::ValueRef;
 use rusqlite::Connection;
 
 /// (file name, header, SQL). The SQL is fixed text; nothing comes from the caller.
-pub const TABLES: [(&str, &[&str], &str); 9] = [
+pub const TABLES: [(&str, &[&str], &str); 13] = [
+    ("evidence_map_axes.csv", &["axis_id", "axis", "kind", "category_id", "category", "country", "terms"],
+        "SELECT a.id, a.name, a.kind, v.id, v.name, COALESCE(v.code, ''), replace(v.terms, char(10), '; ')
+         FROM facet_axes a JOIN facet_values v ON v.axis_id = a.id ORDER BY a.position, v.position"),
+    ("evidence_map_entries.csv", &["document_id", "axis_id", "categories", "updated_at_utc"],
+        "SELECT s.paper_id, s.axis_id, COALESCE((SELECT group_concat(v.name, '; ') FROM paper_facets f JOIN facet_values v ON v.id = f.value_id
+                WHERE f.paper_id = s.paper_id AND v.axis_id = s.axis_id), ''), s.updated_at FROM paper_facet_set s ORDER BY s.paper_id, s.axis_id"),
+    ("evidence_map_ai.csv", &["document_id", "axis_id", "outcome", "category", "quote", "ai_model", "read_at_utc"],
+        "SELECT a.paper_id, a.axis_id, a.outcome, COALESCE(v.name, ''), COALESCE(x.quote, a.quote), a.model, a.created_at FROM facet_ai a
+         LEFT JOIN facet_ai_values x ON x.paper_id = a.paper_id AND x.value_id IN (SELECT id FROM facet_values WHERE axis_id = a.axis_id)
+         LEFT JOIN facet_values v ON v.id = x.value_id ORDER BY a.paper_id, a.axis_id, v.position"),
+    ("evidence_map_cells.csv", &["category_id_1", "category_1", "category_id_2", "category_2", "verdict", "gap_key", "search_topic", "marked_at_utc"],
+        "SELECT c.value_a, a.name, c.value_b, b.name, c.mark, c.gap_key, c.topic, c.created_at FROM facet_cells c
+         JOIN facet_values a ON a.id = c.value_a JOIN facet_values b ON b.id = c.value_b ORDER BY c.created_at, c.value_a, c.value_b"),
     ("searches.csv", &["query", "sources", "year_from", "year_to", "doc_type", "max_results", "results", "searched_at_utc"],
         "SELECT query, sources, year_from, year_to, doc_type, max_results, results, at FROM search_log ORDER BY id"),
     ("imports.csv", &["origin", "records_read", "new_documents", "duplicates", "imported_at_utc"],

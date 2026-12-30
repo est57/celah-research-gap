@@ -40,6 +40,8 @@ mod schema_retract;
 mod schema_pdf;
 mod schema_pdf_ai;
 mod schema_models;
+mod schema_facets;
+pub mod facets;
 pub mod pdf_ai;
 pub mod pdf_quotes;
 pub mod retractions;

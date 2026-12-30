@@ -28,6 +28,8 @@ export const AUDIT: Record<string, string> = {
   "Sel matriks literatur": "Literature matrix cells",
   "{a} diisi AI dari abstrak, {p} diisi AI dari PDF, {u} diisi peneliti": "{a} by AI from abstracts, {p} by AI from PDFs, {u} by the researcher",
   "Artikel yang dibaca AI dari PDF": "Articles read by AI from PDFs",
+  "Pembacaan AI untuk Peta bukti": "AI readings for the evidence map",
+  "{n} pembacaan per aspek, {r} tidak dipakai karena tanpa kutipan yang cocok": "{n} readings per aspect, {r} not used for want of a matching quote",
   "Vektor makna": "Meaning vectors",
   "Draf tinjauan, uji mendalam, kontradiksi": "Review drafts, deep checks, conflicts",
   "{r} percakapan, {s} langkah, {a} disetujui, {d} ditolak": "{r} conversations, {s} steps, {a} approved, {d} declined",

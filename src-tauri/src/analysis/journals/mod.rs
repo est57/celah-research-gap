@@ -52,7 +52,7 @@ pub struct JournalTargets {
 /// Uses the accepted gaps, or every candidate that was not rejected when none is accepted.
 pub fn compute(conn: &Connection) -> AppResult<JournalTargets> {
     let list = crate::analysis::gaps::compute(conn)?;
-    let to_terms = |g: &crate::analysis::gaps::model::Gap| GapTerms { title: g.title.clone(), terms: g.terms.clone() };
+    let to_terms = |g: &crate::analysis::gaps::model::Gap| GapTerms { title: g.title.clone(), terms: g.words.clone() };
     let accepted: Vec<GapTerms> = list.gaps.iter().filter(|g| g.status == "accepted").map(to_terms).collect();
     let fallback = accepted.is_empty();
     let used = if fallback { list.gaps.iter().filter(|g| g.status != "rejected").map(to_terms).collect() } else { accepted };

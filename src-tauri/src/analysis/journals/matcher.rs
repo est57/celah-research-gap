@@ -7,13 +7,15 @@ use super::GapTerms;
 const GENERIC_SHARE: f64 = 0.5;
 
 /// True when `needle` occurs in `hay` with no letter or digit directly before or after it,
-/// so "ai" does not match inside "detail". Both are expected in lowercase.
+/// so "ai" does not match inside "detail". A needle ending in * also matches longer words.
+/// Both are expected in lowercase.
 pub fn has_word(hay: &str, needle: &str) -> bool {
+    let (needle, open) = needle.strip_suffix('*').map_or((needle, false), |n| (n, true));
     !needle.is_empty()
         && hay.match_indices(needle).any(|(i, _)| {
             let before = hay[..i].chars().next_back().is_none_or(|c| !c.is_alphanumeric());
             let after = hay[i + needle.len()..].chars().next().is_none_or(|c| !c.is_alphanumeric());
-            before && after
+            before && (open || after)
         })
 }
 
@@ -49,6 +51,7 @@ mod tests {
         assert!(has_word("x-ray (cnn)", "cnn"));
         assert!(!has_word("a detail", "ai"));
         assert!(!has_word("coughing", "cough"));
+        assert!(has_word("coughing fits", "cough*") && !has_word("a hiccough", "cough*") && !has_word("x", "*"));
     }
 
     #[test]

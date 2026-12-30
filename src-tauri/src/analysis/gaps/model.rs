@@ -17,6 +17,8 @@ pub enum Kind {
     Idea,
     /// A highly cited coupling cluster that shares few references with the main front.
     Front,
+    /// A cell of the evidence map the researcher saved.
+    Evidence,
 }
 
 #[derive(Serialize, Clone)]
@@ -102,6 +104,9 @@ pub struct Gap {
     pub title: String,
     pub statement: String,
     pub terms: Vec<String>,
+    /// What finds documents on this gap: its terms, or the category terms of a map cell.
+    #[serde(skip)]
+    pub words: Vec<String>,
     pub score: f64,
     pub confidence: &'static str,
     pub parts: Vec<ScorePart>,

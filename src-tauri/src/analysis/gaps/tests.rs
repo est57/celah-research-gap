@@ -88,3 +88,25 @@ fn empty_collection_has_no_gaps() {
     let conn = open_memory();
     assert!(super::compute(&conn).unwrap().gaps.is_empty());
 }
+
+/// Every document carries the search term and most share a few common keywords, as in a real
+/// one-topic collection. Until 0.1.14 that made all keywords look like synonyms.
+#[test]
+fn rare_pairs_are_found_in_a_one_topic_collection_but_synonyms_are_not() {
+    let mut conn = open_memory();
+    let mut items = Vec::new();
+    for i in 0..40 {
+        let common = if i % 3 == 0 { "" } else { "; diagnosis" };
+        items.push(paper(i, 2018 + (i % 5) as i32, &format!("tuberculosis; cough sound; audio{common}"), None));
+        // One concept under two names that authors never use together.
+        let name = if i % 2 == 0 { "radiograph" } else { "roentgen image" };
+        items.push(paper(100 + i, 2018 + (i % 5) as i32, &format!("tuberculosis; {name}; neural network; lesion{common}"), None));
+    }
+    insert_many(&mut conn, &items, "Test").unwrap();
+    let list = super::compute(&conn).unwrap();
+    let pairs: Vec<&[String]> = list.gaps.iter().filter(|g| g.kind == Kind::Matrix).map(|g| &g.terms[..2]).collect();
+    let has = |a: &str, b: &str| pairs.iter().any(|t| t.contains(&a.to_string()) && t.contains(&b.to_string()));
+    assert!(!pairs.is_empty(), "the two groups never meet");
+    assert!(!has("radiograph", "roentgen image"), "one concept under two names is no gap");
+    assert!(pairs.iter().all(|t| !t.contains(&"tuberculosis".to_string())), "the search term forms no gap");
+}

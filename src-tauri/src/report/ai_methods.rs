@@ -71,6 +71,13 @@ pub fn paragraph(u: &AiUsage, version: &str) -> String {
             format!("The full text of {} articles was read by {who} to fill {} cells of the literature matrix. Every entry carries a verbatim quote matched automatically against the text of the PDF, with its page, and entries whose quote was not found were not used.", u.pdf_reads, u.matrix_pdf_cells)
         ));
     }
+    if u.evidence_reads > 0 {
+        let who = who(&u.models.evidence);
+        out.push(tr!(
+            format!("Untuk peta bukti, dokumen yang belum terbaca oleh aturan kata dikelompokkan oleh {who} dari judul dan abstraknya ({} pembacaan, dihitung per aspek). Setiap kategori disertai kutipan yang dicocokkan otomatis dengan teks asli; {} pembacaan tanpa kutipan yang cocok tidak digunakan.", u.evidence_reads, u.evidence_rejected),
+            format!("For the evidence map, documents the word rules could not read were categorised by {who} from their titles and abstracts ({} readings, counted per aspect). Every category carries a quote matched automatically against the original text; {} readings without a matching quote were not used.", u.evidence_reads, u.evidence_rejected)
+        ));
+    }
     if u.vectors > 0 {
         let who = who(&u.models.vectors);
         out.push(tr!(

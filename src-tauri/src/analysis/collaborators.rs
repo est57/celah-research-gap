@@ -39,7 +39,7 @@ pub fn compute(conn: &Connection, key: &str) -> AppResult<Collaborators> {
     let list = super::gaps::compute(conn)?;
     let gap = list.gaps.iter().find(|g| g.key == key)
         .ok_or_else(|| AppError::Invalid(crate::tr!("celah tidak ditemukan dengan filter saat ini", "gap not found with the current filter").into()))?;
-    let terms = GapTerms { title: gap.title.clone(), terms: gap.terms.clone() };
+    let terms = GapTerms { title: gap.title.clone(), terms: gap.words.clone() };
     let mut stmt = conn.prepare(
         "SELECT id, year, cited_by, lower(COALESCE(title, '') || ' | ' || COALESCE(abstract, '') || ' | ' || COALESCE(keywords, '') || ' | ' || COALESCE(keywords_plus, '')) FROM papers",
     )?;

@@ -1,7 +1,7 @@
 //! Structural gaps: keyword clusters that are linked far less than their size predicts.
 
 use super::model::{part, slug, Draft, EvidenceRef, Kind, Signal};
-use super::Ctx;
+use super::{meeting, Ctx};
 use crate::tr;
 use crate::analysis::network;
 use std::collections::HashMap;
@@ -36,9 +36,13 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
         .filter(|b| b.ratio < MAX_RATIO)
         .filter_map(|b| {
             let (wa, wb) = (members(b.a), members(b.b));
-            // Clusters are named by their first member that is not a search term.
-            let named = |ws: &[usize]| ws.iter().copied().find(|&w| !ctx.anchor_like(&net.labels[w])).or_else(|| ws.iter().copied().find(|&w| !ctx.is_anchor(w)));
-            let (name_a, name_b) = (&net.labels[named(&wa)?], &net.labels[named(&wb)?]);
+            // Clusters are named by their first members that rarely meet, search terms and
+            // their variants only when nothing else is left.
+            let names = |ws: &[usize]| -> Vec<&str> {
+                let own = |keep: &dyn Fn(usize) -> bool| ws.iter().filter(|&&w| keep(w)).map(|&w| net.labels[w].as_str()).collect::<Vec<_>>();
+                Some(own(&|w| !ctx.anchor_like(&net.labels[w]))).filter(|v| !v.is_empty()).unwrap_or_else(|| own(&|w| !ctx.is_anchor(w)))
+            };
+            let (name_a, name_b) = meeting::apart(ctx, &names(&wa), &names(&wb))?;
             let (da, db) = (docs_of(&wa), docs_of(&wb));
             let both: Vec<usize> = da.iter().filter(|d| db.binary_search(d).is_ok()).copied().collect();
             let union: Vec<usize> = da.iter().chain(&db).copied().collect();
@@ -64,7 +68,7 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
             Some(Draft {
                 key: format!("structural:{}:{}", slug(name_a), slug(name_b)),
                 kind: Kind::Structural,
-                terms: vec![name_a.clone(), name_b.clone()],
+                terms: vec![name_a.to_string(), name_b.to_string()],
                 title: tr!(
                     format!("Kelompok topik {name_a} dan {name_b} belum saling terhubung"),
                     format!("Topic clusters {name_a} and {name_b} are not yet connected")
@@ -79,15 +83,15 @@ pub fn detect(ctx: &Ctx) -> Vec<Draft> {
                         words(&wa), words(&wb), b.links, b.ratio * 100.0
                     )
                 ),
-                signals: vec![Signal {
+                signals: std::iter::once(Signal {
                     analysis: tr!("Jaringan kata kunci", "Keyword network"),
                     finding: tr!(
-                        format!("{} tautan antar-kelompok, rasio {:.2} terhadap perkiraan", b.links, b.ratio),
+                        format!("{} tautan antar-kelompok, rasio {} terhadap perkiraan", b.links, crate::lang::decimal(b.ratio, 2)),
                         format!("{} links between clusters, ratio {:.2} to expected", b.links, b.ratio)
                     ),
                     screen: "conceptual",
                     tab: None,
-                }],
+                }).chain(meeting::signal(ctx, name_a, name_b)).collect(),
                 parts,
                 evidence: evidence.into_iter().take(6).collect(),
             })

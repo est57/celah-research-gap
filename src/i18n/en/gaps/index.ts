@@ -1,6 +1,7 @@
 // English texts for the gaps area, keyed by the Indonesian source text.
 import { MATRIX } from "./matrix";
 import { AI } from "./ai";
+import { EVIDENCE } from "./evidence";
 import { DEEP } from "./deep";
 import { AGENT } from "./agent";
 import { AUDIT } from "./audit";
@@ -48,6 +49,8 @@ const EXPLORER: Record<string, string> = {
   // Review panel
   "Skor dan review": "Score and review",
   "Skor celah": "Gap score",
+  "Kebaruan menunjukkan seberapa jarang gabungan ini dibahas, Bukti menunjukkan banyaknya data pendukung, dan Cakupan menunjukkan berapa banyak dokumen yang terbaca pada kedua aspek.":
+    "Novelty shows how rarely this combination is studied, Evidence how much supporting data there is, and Coverage how many documents are read on both aspects.",
   "Kebaruan menunjukkan seberapa jarang topik dibahas, Bukti menunjukkan banyaknya data pendukung, dan Momentum menunjukkan seberapa baru dokumennya dibandingkan koleksi.":
     "Novelty shows how rarely the topic is studied, Evidence how much supporting data there is, and Momentum how recent its documents are compared with the collection.",
   "Review": "Review",
@@ -87,4 +90,4 @@ const EXPLORER: Record<string, string> = {
   "Kontribusi terbesar skor berasal dari {part}.": "The largest share of the score comes from {part}.",
 };
 
-export const DICT: Record<string, string> = { ...EXPLORER, ...IDEAS, ...LABELS, ...PRISMA, ...OWN_THEMES, ...MATRIX, ...AI, ...DEEP, ...AGENT, ...AUDIT };
+export const DICT: Record<string, string> = { ...EXPLORER, ...IDEAS, ...LABELS, ...PRISMA, ...OWN_THEMES, ...MATRIX, ...AI, ...DEEP, ...AGENT, ...AUDIT, ...EVIDENCE };

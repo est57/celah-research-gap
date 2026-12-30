@@ -56,6 +56,7 @@ export const COMMANDS: Command[] = [
   c(tk("Akar sejarah (RPYS)"), tk("Intelektual"), "spektroskopi tahun rujukan klasik puncak reference publication year", "intellectual", "rpys"),
   c(tk("Tema peluang"), tk("Pencarian celah"), "tema baru muncul niche arah riset naik menurun", "opportunities"),
   c(tk("Gap Explorer"), tk("Pencarian celah"), "celah kandidat kombinasi jarang matriks struktural front", "gaps", "explorer"),
+  c(tk("Peta bukti"), tk("Pencarian celah"), "matriks metode populasi lokasi konteks evidence gap map", "gaps", "evidence"),
   c(tk("Uji ide celah"), tk("Pencarian celah"), "konsep gabungan ide sendiri cek", "gaps", "idea"),
   c(tk("Verifikasi celah"), tk("Pencarian celah"), "cek literatur terbaru", "verify"),
   c(tk("Riwayat review"), tk("Pencarian celah"), "diterima ditolak catatan", "gaps", "history"),

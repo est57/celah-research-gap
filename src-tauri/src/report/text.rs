@@ -39,6 +39,7 @@ pub fn claim(lang: Lang, kind: Kind, terms: &[String], cites: &str, variant: usi
         (Lang::Id, Kind::Structural, _) => format!("Penelitian tentang {a} dan tentang {b} berkembang relatif terpisah dan jarang saling merujuk{c}."),
         (Lang::Id, Kind::Idea, _) => format!("Kajian tentang {a} dan tentang {b} sama-sama tersedia, tetapi studi yang menggabungkan keduanya masih sangat terbatas{c}."),
         (Lang::Id, Kind::Front, _) => format!("Kelompok studi tentang {a} banyak disitasi, tetapi jarang merujuk literatur yang sama dengan front utama tentang {b}{c}."),
+        (Lang::Id, Kind::Evidence, _) => format!("Dalam literatur yang dikaji, penelitian yang menggabungkan \"{a}\" dan \"{b}\" masih jarang ditemukan{c}."),
         (Lang::Id, Kind::Explicit, _) => format!("Sejumlah penulis secara eksplisit menyatakan bahwa {a} masih memerlukan penelitian lanjutan{c}."),
         (Lang::En, Kind::Matrix, false) => format!("Although {a} and {b} are both widely studied, research combining the two remains scarce{c}."),
         (Lang::En, Kind::Matrix, true) => format!("{} and {b} each have a substantial literature, yet they are rarely examined together{c}.", capitalize(a)),
@@ -49,6 +50,7 @@ pub fn claim(lang: Lang, kind: Kind, terms: &[String], cites: &str, variant: usi
         (Lang::En, Kind::Structural, _) => format!("Research on {a} and on {b} has developed largely in parallel, with little cross-citation{c}."),
         (Lang::En, Kind::Idea, _) => format!("Studies on {a} and on {b} are both available, yet work combining the two remains very limited{c}."),
         (Lang::En, Kind::Front, _) => format!("Studies on {a} are highly cited, yet they share few references with the main research front on {b}{c}."),
+        (Lang::En, Kind::Evidence, _) => format!("In the literature reviewed, studies combining \"{a}\" and \"{b}\" remain rare{c}."),
         (Lang::En, Kind::Explicit, _) => format!("Several authors explicitly state that {a} still requires further research{c}."),
     }
 }
@@ -95,9 +97,11 @@ pub fn question(lang: Lang, kind: Kind, terms: &[String]) -> String {
     match (lang, kind) {
         (Lang::Id, Kind::Matrix | Kind::Structural | Kind::Idea) => format!("Oleh karena itu, penelitian ini dapat diarahkan untuk menjawab bagaimana temuan dan pendekatan pada {a} dapat diterapkan untuk {b}."),
         (Lang::Id, Kind::Emerging | Kind::Niche | Kind::Front) => format!("Oleh karena itu, penelitian ini dapat diarahkan untuk menjawab bagaimana {a} dapat dikaitkan dengan {b}."),
+        (Lang::Id, Kind::Evidence) => format!("Oleh karena itu, penelitian ini dapat diarahkan untuk menambah bukti pada gabungan \"{a}\" dan \"{b}\"."),
         (Lang::Id, Kind::Explicit) => format!("Oleh karena itu, penelitian ini dapat diarahkan untuk menjawab pertanyaan terbuka tentang {a} yang disebutkan dalam studi-studi tersebut."),
         (Lang::En, Kind::Matrix | Kind::Structural | Kind::Idea) => format!("This study therefore asks how findings and approaches from {a} can be applied to {b}."),
         (Lang::En, Kind::Emerging | Kind::Niche | Kind::Front) => format!("This study therefore asks how {a} can be linked to {b}."),
+        (Lang::En, Kind::Evidence) => format!("This study therefore aims to add evidence on the combination of \"{a}\" and \"{b}\"."),
         (Lang::En, Kind::Explicit) => format!("This study therefore addresses the open questions on {a} raised in these works."),
     }
 }

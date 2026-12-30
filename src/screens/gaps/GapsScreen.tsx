@@ -11,11 +11,13 @@ import { ReviewPanel } from "./ReviewPanel";
 import { AnchorNote } from "./AnchorNote";
 import { HistoryView } from "./HistoryView";
 import { IdeaView } from "./IdeaView";
+import { EvidenceView } from "./evidence/EvidenceView";
 
-export type GapsTab = "explorer" | "idea" | "history";
+export type GapsTab = "explorer" | "evidence" | "idea" | "history";
 
 const TABS: TabDef<GapsTab>[] = [
   { id: "explorer", label: tk("Kandidat celah") },
+  { id: "evidence", label: tk("Peta bukti") },
   { id: "idea", label: tk("Uji ide celah") },
   { id: "history", label: tk("Riwayat review") },
 ];
@@ -50,6 +52,7 @@ export function GapsScreen({ version, initialTab, initialIdea, onNavigate }: Pro
   let body: ReactNode;
   // The history lists stored reviews even when the current analysis has no candidates.
   if (tab === "history") body = <HistoryView version={version} onOpen={openInExplorer} onRemoved={reload} />;
+  else if (tab === "evidence") body = <EvidenceView version={version} onOpen={openInExplorer} onChanged={reload} />;
   else if (tab === "idea") body = <IdeaView onOpen={openInExplorer} onChanged={reload} initialA={initialIdea} />;
   else if (error) body = <ScreenMessage><span role="alert">{error}</span></ScreenMessage>;
   else if (!data) body = <ScreenMessage>{loading ? t("Mencari kandidat celah dari semua analisis...") : ""}</ScreenMessage>;
